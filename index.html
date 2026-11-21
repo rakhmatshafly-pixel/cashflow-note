@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cashflow Dashboard — Shafly & Ulfa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+  <!-- Navbar -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-slate-900 text-lg">Rp</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Cashflow Note Dashboard</h1>
+          <p class="text-xs text-slate-400">Monitoring Keuangan Shafly & Ulfa</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lastUpdated" class="text-xs text-slate-400 hidden sm:inline">Memuat data...</span>
+        <button onclick="fetchData()" class="bg-slate-800 hover:bg-slate-700 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+          <span>↻</span> Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- Alert Banner 50% & 80% -->
+    <div id="budgetAlertBanner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl flex items-start gap-3">
+      <span id="budgetAlertIcon" class="text-xl">⚠️</span>
+      <div>
+        <h4 id="budgetAlertTitle" class="text-sm font-bold text-amber-800">Peringatan Rasio Pengeluaran</h4>
+        <p id="budgetAlertDesc" class="text-xs text-amber-700 mt-0.5"></p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <section class="card p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Periode Waktu</label>
+          <select id="periodFilter" onchange="handlePeriodChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="this_month" selected>Bulan Ini</option>
+            <option value="last_month">Bulan Lalu</option>
+            <option value="last_7_days">7 Hari Terakhir</option>
+            <option value="today">Hari Ini</option>
+            <option value="this_year">Tahun Ini</option>
+            <option value="all">Semua Waktu</option>
+            <option value="custom">Custom Tanggal...</option>
+          </select>
+        </div>
+
+        <div id="customDateContainer" class="hidden sm:col-span-2 grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Dari Tanggal</label>
+            <input type="date" id="startDate" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Sampai Tanggal</label>
+            <input type="date" id="endDate" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Penginput</label>
+          <select id="userFilter" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Penginput</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kategori</label>
+          <select id="categoryFilter" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5 border-l-4 border-l-emerald-500">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Pemasukan</p>
+        <h2 id="kpiIncome" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h2>
+        <p id="kpiIncomeCount" class="text-xs text-slate-400 mt-1">0 transaksi</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-rose-500">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Pengeluaran Riil</p>
+        <h2 id="kpiExpense" class="text-2xl font-bold text-rose-600 mt-1">Rp 0</h2>
+        <p id="kpiExpenseCount" class="text-xs text-slate-400 mt-1">0 transaksi</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-indigo-500">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Tabungan & Investasi</p>
+        <h2 id="kpiInvest" class="text-2xl font-bold text-indigo-600 mt-1">Rp 0</h2>
+        <p id="kpiInvestRatio" class="text-xs text-slate-400 mt-1">0% dari pemasukan</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-slate-800">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Sisa Net Cashflow</p>
+        <h2 id="kpiNet" class="text-2xl font-bold text-slate-800 mt-1">Rp 0</h2>
+        <p class="text-xs text-slate-400 mt-1">Pemasukan - Keluar - Invest</p>
+      </div>
+    </section>
+
+    <!-- Charts Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <h3 class="font-bold text-sm text-slate-700 mb-4">Tren Pemasukan vs Pengeluaran Harian</h3>
+        <div class="h-64">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="font-bold text-sm text-slate-700 mb-4">Proporsi Pengeluaran per Kategori</h3>
+        <div class="h-64 flex items-center justify-center">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Breakdown Kategori & Metode -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <h3 class="font-bold text-sm text-slate-700 mb-3">Ringkasan Pengeluaran per Kategori</h3>
+        <div id="categoryBreakdownList" class="space-y-3">
+          <p class="text-sm text-slate-400">Belum ada data...</p>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="font-bold text-sm text-slate-700 mb-4">Metode Pembayaran</h3>
+        <div class="h-52 flex items-center justify-center">
+          <canvas id="methodChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Riwayat Transaksi -->
+    <section class="card overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h3 class="font-bold text-sm text-slate-700">Riwayat Transaksi Terfilter</h3>
+        <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Cari catatan (misal: kopi, krl, mcd)..." class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+              <th class="py-3 px-4">Tanggal</th>
+              <th class="py-3 px-4">User</th>
+              <th class="py-3 px-4">Kategori</th>
+              <th class="py-3 px-4">Catatan</th>
+              <th class="py-3 px-4">Metode</th>
+              <th class="py-3 px-4 text-right">Nominal</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTableBody" class="divide-y divide-slate-100 text-sm">
+            <tr><td colspan="6" class="py-8 text-center text-slate-400">Memuat data dari Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // GANTI DENGAN URL WEB APP (/exec) APPS SCRIPT ANDA
+    const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
+
+    let rawData = [];
+    let trendChartInstance = null;
+    let categoryChartInstance = null;
+    let methodChartInstance = null;
+
+    const formatRp = (num) => {
+      const prefix = num < 0 ? "-Rp " : "Rp ";
+      return prefix + Math.abs(Math.round(num)).toLocaleString("id-ID");
+    };
+
+    async function fetchData() {
+      const statusEl = document.getElementById("lastUpdated");
+      statusEl.textContent = "Menyinkronkan...";
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        rawData = json.map(row => ({
+          tanggal: String(row.Tanggal || "").trim().substring(0, 10),
+          user: String(row.User || "-").trim(),
+          tipe: String(row.Tipe || "Pengeluaran").trim(),
+          kategori: String(row.Kategori || "Lainnya").trim(),
+          nominal: Number(String(row.Nominal || "0").replace(/[^\d.-]/g, "")) || 0,
+          metode: String(row.Metode || "Lainnya").trim(),
+          catatan: String(row.Catatan || "-").trim()
+        }));
+
+        populateDropdowns();
+        applyFilters();
+        const now = new Date();
+        statusEl.textContent = "Update: " + now.toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Gagal memuat data";
+        document.getElementById("transactionTableBody").innerHTML =
+          `<tr><td colspan="6" class="py-8 text-center text-rose-500">Gagal terhubung ke Google Sheets. Pastikan API_URL benar dan akses Web App disetel ke "Anyone".</td></tr>`;
+      }
+    }
+
+    function populateDropdowns() {
+      const catSelect = document.getElementById("categoryFilter");
+      const currentCat = catSelect.value;
+      const categories = [...new Set(rawData.map(d => d.kategori))].filter(Boolean).sort();
+      catSelect.innerHTML = `<option value="ALL">Semua Kategori</option>` +
+        categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (categories.includes(currentCat)) catSelect.value = currentCat;
+
+      const userSelect = document.getElementById("userFilter");
+      const currentUser = userSelect.value;
+      const users = [...new Set(rawData.map(d => d.user))].filter(u => u && u !== "-").sort();
+      userSelect.innerHTML = `<option value="ALL">Semua (${users.join(" & ") || "Semua"})</option>` +
+        users.map(u => `<option value="${u}">${u}</option>`).join("");
+      if (users.includes(currentUser)) userSelect.value = currentUser;
+    }
+
+    function handlePeriodChange() {
+      const period = document.getElementById("periodFilter").value;
+      const customBox = document.getElementById("customDateContainer");
+      if (period === "custom") {
+        customBox.classList.remove("hidden");
+      } else {
+        customBox.classList.add("hidden");
+        applyFilters();
+      }
+    }
+
+    function getDateRange() {
+      const period = document.getElementById("periodFilter").value;
+      const now = new Date();
+      const toYMD = (d) => {
+        const offset = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - offset).toISOString().split("T")[0];
+      };
+
+      const todayStr = toYMD(now);
+
+      if (period === "today") return { start: todayStr, end: todayStr };
+      if (period === "last_7_days") {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 6);
+        return { start: toYMD(d), end: todayStr };
+      }
+      if (period === "this_month") {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        return { start: toYMD(start), end: toYMD(end) };
+      }
+      if (period === "last_month") {
+        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), 0);
+        return { start: toYMD(start), end: toYMD(end) };
+      }
+      if (period === "this_year") {
+        return { start: `${now.getFullYear()}-01-01`, end: `${now.getFullYear()}-12-31` };
+      }
+      if (period === "custom") {
+        return {
+          start: document.getElementById("startDate").value || "2000-01-01",
+          end: document.getElementById("endDate").value || "2099-12-31"
+        };
+      }
+      return { start: "2000-01-01", end: "2099-12-31" };
+    }
+
+    function applyFilters() {
+      const { start, end } = getDateRange();
+      const userVal = document.getElementById("userFilter").value;
+      const catVal = document.getElementById("categoryFilter").value;
+      const searchVal = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      const filtered = rawData.filter(item => {
+        if (item.tanggal < start || item.tanggal > end) return false;
+        if (userVal !== "ALL" && item.user !== userVal) return false;
+        if (catVal !== "ALL" && item.kategori !== catVal) return false;
+        if (searchVal && !item.catatan.toLowerCase().includes(searchVal) && !item.kategori.toLowerCase().includes(searchVal)) return false;
+        return true;
+      });
+
+      updateKPIs(filtered);
+      updateCharts(filtered);
+      updateTable(filtered);
+    }
+
+    function updateKPIs(data) {
+      let income = 0, incomeCount = 0;
+      let expense = 0, expenseCount = 0;
+      let invest = 0;
+
+      data.forEach(d => {
+        if (d.tipe === "Pemasukan") {
+          income += d.nominal;
+          incomeCount++;
+        } else {
+          if (d.kategori === "Tabungan & Investasi") {
+            invest += d.nominal;
+          } else {
+            expense += d.nominal;
+            expenseCount++;
+          }
+        }
+      });
+
+      const net = income - expense - invest;
+      const investRatio = income > 0 ? ((invest / income) * 100).toFixed(1) : 0;
+
+      document.getElementById("kpiIncome").textContent = formatRp(income);
+      document.getElementById("kpiIncomeCount").textContent = `${incomeCount} transaksi`;
+      document.getElementById("kpiExpense").textContent = formatRp(expense);
+      document.getElementById("kpiExpenseCount").textContent = `${expenseCount} transaksi`;
+      document.getElementById("kpiInvest").textContent = formatRp(invest);
+      document.getElementById("kpiInvestRatio").textContent = `${investRatio}% dari pemasukan`;
+
+      const netEl = document.getElementById("kpiNet");
+      netEl.textContent = formatRp(net);
+      netEl.className = `text-2xl font-bold mt-1 ${net >= 0 ? 'text-slate-800' : 'text-rose-600'}`;
+
+      // Update Banner Peringatan 50% & 80%
+      const bannerEl = document.getElementById("budgetAlertBanner");
+      const iconEl = document.getElementById("budgetAlertIcon");
+      const titleEl = document.getElementById("budgetAlertTitle");
+      const descEl = document.getElementById("budgetAlertDesc");
+
+      if (income > 0 && (expense / income) >= 0.5) {
+        const ratioPct = ((expense / income) * 100).toFixed(1);
+        bannerEl.classList.remove("hidden");
+        if (expense / income >= 0.8) {
+          bannerEl.className = "bg-rose-50 border-l-4 border-rose-500 p-4 rounded-xl flex items-start gap-3";
+          iconEl.textContent = "🚨";
+          titleEl.className = "text-sm font-bold text-rose-800";
+          descEl.className = "text-xs text-rose-700 mt-0.5";
+          titleEl.textContent = `Peringatan Ketat: Pengeluaran Sudah ${ratioPct}% dari Pemasukan!`;
+        } else {
+          bannerEl.className = "bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl flex items-start gap-3";
+          iconEl.textContent = "⚠️";
+          titleEl.className = "text-sm font-bold text-amber-800";
+          descEl.className = "text-xs text-amber-700 mt-0.5";
+          titleEl.textContent = `Reminder Budget: Pengeluaran Melewati 50% (${ratioPct}%)`;
+        }
+        descEl.textContent = `Total pengeluaran riil (${formatRp(expense)}) telah menggunakan ${ratioPct}% dari total pemasukan (${formatRp(income)}) pada periode terpilih.`;
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+    }
+
+    function updateCharts(data) {
+      const dailyMap = {};
+      data.forEach(d => {
+        if (!dailyMap[d.tanggal]) dailyMap[d.tanggal] = { in: 0, out: 0 };
+        if (d.tipe === "Pemasukan") dailyMap[d.tanggal].in += d.nominal;
+        else if (d.kategori !== "Tabungan & Investasi") dailyMap[d.tanggal].out += d.nominal;
+      });
+
+      const sortedDates = Object.keys(dailyMap).sort();
+      const inSeries = sortedDates.map(dt => dailyMap[dt].in);
+      const outSeries = sortedDates.map(dt => dailyMap[dt].out);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById("trendChart"), {
+        type: "bar",
+        data: {
+          labels: sortedDates.map(dt => dt.substring(5)),
+          datasets: [
+            { label: "Pemasukan", data: inSeries, backgroundColor: "#10b981", borderRadius: 4 },
+            { label: "Pengeluaran", data: outSeries, backgroundColor: "#f43f5e", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const catMap = {};
+      let totalExpenseOnly = 0;
+      data.forEach(d => {
+        if (d.tipe === "Pengeluaran" && d.kategori !== "Tabungan & Investasi") {
+          catMap[d.kategori] = (catMap[d.kategori] || 0) + d.nominal;
+          totalExpenseOnly += d.nominal;
+        }
+      });
+
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const palette = ["#f43f5e", "#f97316", "#eab308", "#10b981", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#64748b"];
+
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+          labels: sortedCats.map(c => c[0]),
+          datasets: [{
+            data: sortedCats.map(c => c[1]),
+            backgroundColor: palette,
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          cutout: "65%"
+        }
+      });
+
+      const listContainer = document.getElementById("categoryBreakdownList");
+      if (sortedCats.length === 0) {
+        listContainer.innerHTML = `<p class="text-sm text-slate-400">Tidak ada pengeluaran pada periode ini.</p>`;
+      } else {
+        listContainer.innerHTML = sortedCats.map(([cat, val], idx) => {
+          const pct = totalExpenseOnly > 0 ? ((val / totalExpenseOnly) * 100).toFixed(1) : 0;
+          const color = palette[idx % palette.length];
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">${cat}</span>
+                <span class="text-slate-600">${formatRp(val)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2">
+                <div class="h-2 rounded-full" style="width: ${pct}%; background-color: ${color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const methodMap = {};
+      data.forEach(d => {
+        if (d.tipe === "Pengeluaran") {
+          methodMap[d.metode] = (methodMap[d.metode] || 0) + d.nominal;
+        }
+      });
+      const sortedMethods = Object.entries(methodMap).sort((a, b) => b[1] - a[1]);
+
+      if (methodChartInstance) methodChartInstance.destroy();
+      methodChartInstance = new Chart(document.getElementById("methodChart"), {
+        type: "pie",
+        data: {
+          labels: sortedMethods.map(m => m[0]),
+          datasets: [{
+            data: sortedMethods.map(m => m[1]),
+            backgroundColor: ["#0ea5e9", "#10b981", "#f59e0b", "#6366f1", "#64748b"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function updateTable(data) {
+      const tbody = document.getElementById("transactionTableBody");
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada transaksi yang cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      const reversed = [...data].reverse();
+      tbody.innerHTML = reversed.map(d => {
+        const isIncome = d.tipe === "Pemasukan";
+        const badgeUser = d.user === "Ulfa"
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Ulfa</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-700">${d.user}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${d.tanggal}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${badgeUser}</td>
+            <td class="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">${d.kategori}</td>
+            <td class="py-3 px-4 text-slate-600">${d.catatan}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${d.metode}</td>
+            <td class="py-3 px-4 text-right font-semibold whitespace-nowrap ${isIncome ? 'text-emerald-600' : 'text-slate-800'}">
+              ${isIncome ? '+' : '-'} Rp ${d.nominal.toLocaleString("id-ID")}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
