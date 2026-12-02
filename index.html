@@ -400,7 +400,7 @@
         .filter(r => r.tipe === "Pengeluaran" && r.kategori === "Tabungan & Investasi")
         .reduce((acc, r) => acc + r.nominal, 0);
 
-    // Perbandingan dengan bulan sebelumnya (MoM) untuk Pemasukan & Pengeluaran Riil
+      // Perbandingan dengan bulan sebelumnya (MoM) untuk Pemasukan & Pengeluaran Riil
       const prevYM = getPreviousYearMonth(selectedMonth);
       let inMomLabel = selectedMonth === "ALL" ? "Seluruh periode tercatat" : `Periode ${selectedMonth}`;
       let outMomBadge = "";
@@ -431,14 +431,30 @@
       const outPct = totalIn > 0 ? ((totalOut / totalIn) * 100).toFixed(1) : "0.0";
       const investPct = totalIn > 0 ? ((totalInvest / totalIn) * 100).toFixed(1) : "0.0";
 
+      // 1. Kartu Pemasukan
       document.getElementById("statIn").textContent = formatRp(totalIn);
       document.getElementById("statInSub").textContent = inMomLabel;
 
+      // 2. Kartu Pengeluaran Riil
       document.getElementById("statOut").textContent = formatRp(totalOut);
       document.getElementById("statOutPct").textContent = `${outPct}%`;
       document.getElementById("statOutSplit").textContent = `Tetap: ${formatShortRp(fixedOut)} • Var: ${formatShortRp(variableOut)}${outMomBadge}`;
 
-      // Hitung Daily Safe-to-Spend dari Sisa Operasional & Rata-rata Pengeluaran Variabel
+      // 3. Kartu Tabungan & Investasi
+      document.getElementById("statInvest").textContent = formatRp(totalInvest);
+      document.getElementById("statInvestPct").textContent = `${investPct}%`;
+      document.getElementById("statInvestSub").textContent = `Total akumulasi: ${formatShortRp(allTimeInvest)}`;
+
+      // 4. Kartu Sisa Operasional & Net
+      const balEl = document.getElementById("statBalance");
+      balEl.textContent = formatRp(operationalBalance);
+      balEl.className = `text-lg font-bold mt-1 ${operationalBalance >= 0 ? "text-white" : "text-rose-400"}`;
+
+      const netSubEl = document.getElementById("statNetSub");
+      netSubEl.textContent = `Setelah Investasi: ${formatRp(netBalance)}`;
+      netSubEl.className = `text-[11px] mt-2 ${netBalance >= 0 ? "text-slate-400" : "text-amber-300"}`;
+
+      // 5. Kartu Batas Aman / Hari
       const dailyEl = document.getElementById("statDailySafe");
       const dailySubEl = document.getElementById("statDailySub");
       const now = new Date();
@@ -496,7 +512,7 @@
         `;
       }).join("");
     }
-
+    
     function updateCharts(rows) {
       const catMap = {};
       const metMap = {};
