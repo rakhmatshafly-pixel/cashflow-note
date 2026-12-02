@@ -400,18 +400,29 @@
         .filter(r => r.tipe === "Pengeluaran" && r.kategori === "Tabungan & Investasi")
         .reduce((acc, r) => acc + r.nominal, 0);
 
-      // Perbandingan dengan bulan sebelumnya (MoM)
+    // Perbandingan dengan bulan sebelumnya (MoM) untuk Pemasukan & Pengeluaran Riil
       const prevYM = getPreviousYearMonth(selectedMonth);
-      let momLabel = selectedMonth === "ALL" ? "Seluruh periode tercatat" : `Periode ${selectedMonth}`;
+      let inMomLabel = selectedMonth === "ALL" ? "Seluruh periode tercatat" : `Periode ${selectedMonth}`;
+      let outMomBadge = "";
+
       if (prevYM) {
         const prevRows = allTransactions.filter(t => t.tanggal.startsWith(prevYM));
+        const prevIn = prevRows
+          .filter(r => r.tipe === "Pemasukan")
+          .reduce((acc, r) => acc + r.nominal, 0);
         const prevOut = prevRows
           .filter(r => r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi")
           .reduce((acc, r) => acc + r.nominal, 0);
+
+        if (prevIn > 0) {
+          const inDiff = (((totalIn - prevIn) / prevIn) * 100).toFixed(0);
+          const inArrow = totalIn >= prevIn ? "↑" : "↓";
+          inMomLabel = `${inArrow} ${Math.abs(inDiff)}% vs ${prevYM} (${formatShortRp(prevIn)})`;
+        }
         if (prevOut > 0) {
-          const diffPct = (((totalOut - prevOut) / prevOut) * 100).toFixed(0);
-          const arrow = totalOut <= prevOut ? "↓" : "↑";
-          momLabel = `${arrow} ${Math.abs(diffPct)}% vs ${prevYM} (${formatShortRp(prevOut)})`;
+          const outDiff = (((totalOut - prevOut) / prevOut) * 100).toFixed(0);
+          const outArrow = totalOut <= prevOut ? "↓" : "↑";
+          outMomBadge = ` • ${outArrow} ${Math.abs(outDiff)}% vs ${prevYM}`;
         }
       }
 
@@ -421,23 +432,11 @@
       const investPct = totalIn > 0 ? ((totalInvest / totalIn) * 100).toFixed(1) : "0.0";
 
       document.getElementById("statIn").textContent = formatRp(totalIn);
-      document.getElementById("statInSub").textContent = momLabel;
+      document.getElementById("statInSub").textContent = inMomLabel;
 
       document.getElementById("statOut").textContent = formatRp(totalOut);
       document.getElementById("statOutPct").textContent = `${outPct}%`;
-      document.getElementById("statOutSplit").textContent = `Tetap: ${formatShortRp(fixedOut)} • Var: ${formatShortRp(variableOut)}`;
-
-      document.getElementById("statInvest").textContent = formatRp(totalInvest);
-      document.getElementById("statInvestPct").textContent = `${investPct}%`;
-      document.getElementById("statInvestSub").textContent = `Total akumulasi: ${formatShortRp(allTimeInvest)}`;
-
-      const balEl = document.getElementById("statBalance");
-      balEl.textContent = formatRp(operationalBalance);
-      balEl.className = `text-lg font-bold mt-1 ${operationalBalance >= 0 ? "text-white" : "text-rose-400"}`;
-
-      const netSubEl = document.getElementById("statNetSub");
-      netSubEl.textContent = `Setelah Investasi: ${formatRp(netBalance)}`;
-      netSubEl.className = `text-[11px] mt-2 ${netBalance >= 0 ? "text-slate-400" : "text-amber-300"}`;
+      document.getElementById("statOutSplit").textContent = `Tetap: ${formatShortRp(fixedOut)} • Var: ${formatShortRp(variableOut)}${outMomBadge}`;
 
       // Hitung Daily Safe-to-Spend dari Sisa Operasional & Rata-rata Pengeluaran Variabel
       const dailyEl = document.getElementById("statDailySafe");
