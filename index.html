@@ -45,7 +45,8 @@
       background-color: rgba(7, 13, 23, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.08);
     }
-    /* Custom subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #070D17; }
     ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
@@ -56,25 +57,25 @@
 
   <!-- Minimalist Sticky Glass Header -->
   <header class="border-b border-slate-800/70 bg-[#070D17]/80 sticky top-0 z-30 backdrop-blur-xl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Cashflow Note</h1>
-          <p class="text-xs text-slate-400">Neraca Keuangan Rumah Tangga</p>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white truncate">Cashflow Note</h1>
+          <p class="hidden sm:block text-xs text-slate-400">Neraca Keuangan Rumah Tangga</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="relative">
-          <select id="monthFilter" class="appearance-none bg-[#0E1624] hover:bg-[#142033] border border-slate-800 text-xs sm:text-sm font-medium text-slate-200 rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:border-sky-500/50 transition cursor-pointer">
+          <select id="monthFilter" class="appearance-none bg-[#0E1624] hover:bg-[#142033] border border-slate-800 text-xs sm:text-sm font-medium text-slate-200 rounded-xl pl-2.5 sm:pl-3.5 pr-7 sm:pr-8 py-2 focus:outline-none focus:border-sky-500/50 transition cursor-pointer">
             <option value="ALL">Semua Waktu</option>
           </select>
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
@@ -90,14 +91,14 @@
           </svg>
         </button>
 
-        <button onclick="loadData()" id="refreshBtn" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm shadow-sky-500/20 transition">
+        <button onclick="loadData()" id="refreshBtn" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl shadow-sm shadow-sky-500/20 transition">
           Refresh
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 space-y-7">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-7 space-y-6 sm:space-y-7">
 
     <!-- Loading Skeleton -->
     <div id="loadingState" class="surface-card rounded-2xl p-10 text-center space-y-3">
@@ -106,87 +107,87 @@
     </div>
 
     <!-- Dashboard Content -->
-    <div id="dashboardContent" class="hidden space-y-7">
+    <div id="dashboardContent" class="hidden space-y-6 sm:space-y-7">
 
       <!-- KPI Summary Grid (Clean 3x2) -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <!-- 1. Pemasukan -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">Pemasukan</span>
             <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
           </div>
-          <p id="statIn" class="num text-2xl font-bold text-white mt-2">Rp 0</p>
+          <p id="statIn" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statInSub" class="text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Periode terpilih</p>
         </div>
 
         <!-- 2. Pengeluaran Riil -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-slate-400">Pengeluaran Riil</span>
             <span id="statOutPct" class="mono-num text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/20">0%</span>
           </div>
-          <p id="statOut" class="num text-2xl font-bold text-white mt-2">Rp 0</p>
+          <p id="statOut" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statOutSplit" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Tetap: Rp 0 • Var: Rp 0</p>
         </div>
 
         <!-- 3. Tabungan & Investasi -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-slate-400">Tabungan & Investasi</span>
             <span id="statInvestPct" class="mono-num text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">0%</span>
           </div>
-          <p id="statInvest" class="num text-2xl font-bold text-sky-400 mt-2">Rp 0</p>
+          <p id="statInvest" class="num text-xl sm:text-2xl font-bold text-sky-400 mt-2">Rp 0</p>
           <p id="statInvestSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Total akumulasi: Rp 0</p>
         </div>
 
         <!-- 4. Sisa Operasional -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">Sisa Operasional</span>
             <span class="text-[11px] text-slate-500">Kas Berjalan</span>
           </div>
-          <p id="statBalance" class="num text-2xl font-bold text-white mt-2">Rp 0</p>
+          <p id="statBalance" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statNetSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Setelah Investasi: Rp 0</p>
         </div>
 
         <!-- 5. Batas Aman / Hari -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">Batas Aman / Hari</span>
             <span class="text-[11px] text-slate-500">Pagu Harian</span>
           </div>
-          <p id="statDailySafe" class="num text-2xl font-bold text-amber-300 mt-2">-</p>
+          <p id="statDailySafe" class="num text-xl sm:text-2xl font-bold text-amber-300 mt-2">-</p>
           <p id="statDailySub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Rata-rata var: Rp 0/hr</p>
         </div>
 
         <!-- 6. Proyeksi Akhir Bulan -->
-        <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-slate-400">Proyeksi Akhir Bulan</span>
             <span id="statForecastBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">-</span>
           </div>
-          <p id="statForecast" class="num text-2xl font-bold text-white mt-2">Rp 0</p>
+          <p id="statForecast" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statForecastSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Estimasi sisa operasional akhir bulan</p>
         </div>
       </section>
 
       <!-- Budget Cap Monitoring -->
-      <section class="surface-card rounded-2xl p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
+      <section class="surface-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4 sm:mb-5">
           <div>
             <h2 class="text-sm font-semibold text-white">Monitoring Budget Cap Kategori Kritis</h2>
             <p class="text-xs text-slate-400 mt-0.5">Batas pagu bulanan unit keluarga • Warning 75% • Limit 100%</p>
           </div>
         </div>
-        <div id="budgetCapsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="budgetCapsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4"></div>
       </section>
 
       <!-- Charts Row 1: Kategori & Sumber Bank + Kanal -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Doughnut Kategori -->
-        <div class="surface-card rounded-2xl p-6">
-          <div class="flex items-center justify-between gap-2 mb-5">
+        <div class="surface-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
               <h2 class="text-sm font-semibold text-white">Pengeluaran per Kategori</h2>
               <p id="catChartSub" class="text-xs text-slate-400 mt-0.5">Seluruh pengeluaran riil</p>
@@ -195,16 +196,16 @@
               Sembunyikan Cicilan/Tetap
             </button>
           </div>
-          <div class="relative h-64">
+          <div class="relative h-72 sm:h-64">
             <canvas id="categoryChart"></canvas>
           </div>
         </div>
 
         <!-- Sumber Bank & Pecahan Kanal -->
-        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
           <div class="mb-4">
             <h2 class="text-sm font-semibold text-white">Sumber Bank & Kanal Transaksi</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Distribusi rekening (Mandiri/BCA) dan kanal (QRIS, Transfer, Debit, Top-up)</p>
+            <p class="text-xs text-slate-400 mt-0.5">Distribusi rekening (Mandiri/BCA) dan kanal (QRIS, Transfer, Debit, Top-up, Cash)</p>
           </div>
           <div class="relative h-44">
             <canvas id="methodChart"></canvas>
@@ -213,28 +214,28 @@
           <div class="mt-5 pt-4 border-t border-slate-800/70">
             <div class="flex items-center justify-between mb-2.5">
               <span class="text-xs font-medium text-slate-300">Pecahan Kanal Pembayaran</span>
-              <span class="text-[11px] text-slate-500">QRIS • Transfer • Debit • Top-up</span>
+              <span class="hidden sm:inline text-[11px] text-slate-500">QRIS • Transfer • Debit • Top-up • Cash</span>
             </div>
-            <div id="channelBreakdownList" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            <div id="channelBreakdownList" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
           </div>
         </div>
       </section>
 
       <!-- Charts Row 2: Burn Rate & Top Merchant / Weekday-Weekend -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="surface-card rounded-2xl p-6 lg:col-span-2">
+        <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-2">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
             <div>
               <h2 class="text-sm font-semibold text-white">Laju Belanja Harian vs. Jalur Ideal</h2>
               <p id="burnChartSub" class="text-xs text-slate-400 mt-0.5">Akumulasi belanja variabel harian dibanding pagu sisa operasional</p>
             </div>
           </div>
-          <div class="relative h-64">
+          <div class="relative h-60 sm:h-64">
             <canvas id="burnRateChart"></canvas>
           </div>
         </div>
 
-        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+        <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 class="text-sm font-semibold text-white">Top 5 Merchant & Pola Hari</h2>
             <p class="text-xs text-slate-400 mt-0.5 mb-4">Belanja variabel periode terpilih</p>
@@ -262,33 +263,33 @@
       </section>
 
       <!-- Charts Row 3: Tren Bulanan -->
-      <section class="surface-card rounded-2xl p-6">
+      <section class="surface-card rounded-2xl p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
           <div>
             <h2 class="text-sm font-semibold text-white">Tren Arus Kas Bulanan (6 Bulan Terakhir)</h2>
             <p class="text-xs text-slate-400 mt-0.5">Perbandingan Pemasukan, Pengeluaran Riil, dan Tabungan & Investasi antar bulan</p>
           </div>
         </div>
-        <div class="relative h-64">
+        <div class="relative h-60 sm:h-64">
           <canvas id="trendChart"></canvas>
         </div>
       </section>
 
       <!-- Transaction Table -->
-      <section class="surface-card rounded-2xl p-6 space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 sm:space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
           <div>
             <h2 class="text-sm font-semibold text-white">Riwayat Transaksi</h2>
             <p id="txCountLabel" class="num text-xs text-slate-400 mt-0.5">0 transaksi ditampilkan</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="relative col-span-2 sm:w-48">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input type="text" id="searchInput" placeholder="Cari catatan / merchant..."
-                class="bg-[#070D17]/90 border border-slate-800 text-xs text-white rounded-xl pl-8 pr-3 py-2 w-48 focus:outline-none focus:border-sky-500/50 transition" />
+                class="w-full bg-[#070D17]/90 border border-slate-800 text-xs text-white rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:border-sky-500/50 transition" />
             </div>
 
             <select id="categoryFilter" class="bg-[#070D17]/90 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-sky-500/50 cursor-pointer">
@@ -305,6 +306,7 @@
               <option value="Transfer">Transfer</option>
               <option value="Debit">Debit</option>
               <option value="Top-up">Top-up</option>
+              <option value="Cash">Cash</option>
               <option value="Lainnya">Lainnya</option>
             </select>
 
@@ -314,13 +316,13 @@
           </div>
         </div>
 
-        <!-- Quick Filter Chips -->
-        <div id="quickChips" class="flex flex-wrap items-center gap-1.5">
-          <button data-chip="ALL" onclick="setQuickType('ALL')" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400/40 bg-sky-500/15 text-sky-300 transition">Semua</button>
-          <button data-chip="INCOME" onclick="setQuickType('INCOME')" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Pemasukan</button>
-          <button data-chip="FIXED" onclick="setQuickType('FIXED')" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Pengeluaran Tetap</button>
-          <button data-chip="VARIABLE" onclick="setQuickType('VARIABLE')" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Belanja Harian</button>
-          <button data-chip="INVEST" onclick="setQuickType('INVEST')" class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Tabungan & Investasi</button>
+        <!-- Quick Filter Chips (Swipeable on Mobile) -->
+        <div id="quickChips" class="flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap no-scrollbar pb-0.5">
+          <button data-chip="ALL" onclick="setQuickType('ALL')" class="chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400/40 bg-sky-500/15 text-sky-300 transition">Semua</button>
+          <button data-chip="INCOME" onclick="setQuickType('INCOME')" class="chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Pemasukan</button>
+          <button data-chip="FIXED" onclick="setQuickType('FIXED')" class="chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Pengeluaran Tetap</button>
+          <button data-chip="VARIABLE" onclick="setQuickType('VARIABLE')" class="chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Belanja Harian</button>
+          <button data-chip="INVEST" onclick="setQuickType('INVEST')" class="chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">Tabungan & Investasi</button>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-800/70">
@@ -404,7 +406,9 @@
     }
 
     function detectChannel(catatan, metode) {
+      const m = String(metode || "").trim().toLowerCase();
       const text = `${catatan} ${metode}`.toLowerCase();
+      if (m === "cash" || /\b(cash|tunai)\b/.test(text)) return "Cash";
       if (/\bqris\b/.test(text)) return "QRIS";
       if (/\b(transfer|tf|flip|bi-fast|bifast)\b/.test(text)) return "Transfer";
       if (/\b(debit|edc|kartu)\b/.test(text)) return "Debit";
@@ -447,8 +451,8 @@
       document.querySelectorAll(".chip-btn").forEach(btn => {
         const isActive = btn.dataset.chip === chip;
         btn.className = isActive
-          ? "chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400/40 bg-sky-500/15 text-sky-300 transition"
-          : "chip-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition";
+          ? "chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-sky-400/40 bg-sky-500/15 text-sky-300 transition"
+          : "chip-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-800 bg-[#070D17]/70 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition";
       });
       applyFilters();
     }
@@ -639,7 +643,7 @@
 
       const balEl = document.getElementById("statBalance");
       balEl.textContent = formatRp(operationalBalance);
-      balEl.className = `num text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-white" : "text-rose-400"}`;
+      balEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-white" : "text-rose-400"}`;
 
       const netSubEl = document.getElementById("statNetSub");
       netSubEl.textContent = `Setelah Investasi: ${formatRp(netBalance)}`;
@@ -663,7 +667,7 @@
         const safeDaily = operationalBalance / remainingDays;
 
         dailyEl.textContent = operationalBalance > 0 ? formatRp(safeDaily) : formatRp(0);
-        dailyEl.className = `num text-2xl font-bold mt-2 ${safeDaily >= avgVarDaily ? "text-emerald-400" : "text-amber-300"}`;
+        dailyEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${safeDaily >= avgVarDaily ? "text-emerald-400" : "text-amber-300"}`;
         dailySubEl.textContent = `Var: ${formatShortRp(avgVarDaily)}/hr (${remainingDays} hr tersisa)`;
 
         const projectedRemainingVar = avgVarDaily * futureDays;
@@ -671,15 +675,15 @@
 
         forecastEl.textContent = formatRp(projectedEndBalance);
         if (projectedEndBalance >= totalInvest && projectedEndBalance > 0) {
-          forecastEl.className = "num text-2xl font-bold text-emerald-400 mt-2";
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-emerald-400 mt-2";
           forecastBadgeEl.textContent = "Aman";
           forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
         } else if (projectedEndBalance >= 0) {
-          forecastEl.className = "num text-2xl font-bold text-amber-300 mt-2";
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-amber-300 mt-2";
           forecastBadgeEl.textContent = "Ketat";
           forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20";
         } else {
-          forecastEl.className = "num text-2xl font-bold text-rose-400 mt-2";
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-rose-400 mt-2";
           forecastBadgeEl.textContent = "Defisit";
           forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/20";
         }
@@ -687,11 +691,11 @@
       } else {
         const daysCount = selectedMonth === "ALL" ? Math.max(1, new Set(rows.map(r => r.tanggal)).size) : 30;
         dailyEl.textContent = formatRp(variableOut / daysCount);
-        dailyEl.className = "num text-2xl font-bold text-slate-300 mt-2";
+        dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-300 mt-2";
         dailySubEl.textContent = "Rata-rata belanja variabel/hari";
 
         forecastEl.textContent = formatRp(operationalBalance);
-        forecastEl.className = `num text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-slate-200" : "text-rose-400"}`;
+        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-slate-200" : "text-rose-400"}`;
         forecastBadgeEl.textContent = "Aktual";
         forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
         forecastSubEl.textContent = "Saldo operasional final periode ini";
@@ -896,7 +900,7 @@
     function updateCharts(rows) {
       const catMap = {};
       const metMap = {};
-      const chanMap = { "QRIS": 0, "Transfer": 0, "Debit": 0, "Top-up": 0, "Lainnya": 0 };
+      const chanMap = { "QRIS": 0, "Transfer": 0, "Debit": 0, "Top-up": 0, "Cash": 0, "Lainnya": 0 };
       let totalExpenseForChan = 0;
 
       rows.forEach(r => {
@@ -911,12 +915,13 @@
         }
       });
 
-      const channelOrder = ["QRIS", "Transfer", "Debit", "Top-up", "Lainnya"];
+      const channelOrder = ["QRIS", "Transfer", "Debit", "Top-up", "Cash", "Lainnya"];
       const channelColors = {
         "QRIS": "text-sky-400",
         "Transfer": "text-emerald-400",
         "Debit": "text-violet-400",
         "Top-up": "text-amber-300",
+        "Cash": "text-teal-300",
         "Lainnya": "text-slate-400"
       };
 
@@ -938,6 +943,7 @@
       const catSorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
       const catTotal = catSorted.reduce((sum, item) => sum + item[1], 0);
       const metSorted = Object.entries(metMap).sort((a, b) => b[1] - a[1]);
+      const isMobile = window.innerWidth < 640;
 
       const palette = ["#38BDF8", "#34D399", "#FBBF24", "#A78BFA", "#FB7185", "#22D3EE", "#F472B6", "#64748B"];
 
@@ -981,11 +987,17 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "68%",
+          cutout: "66%",
           plugins: {
             legend: {
-              position: "right",
-              labels: { color: "#CBD5E1", font: { family: "Plus Jakarta Sans", size: 11 }, usePointStyle: true, boxWidth: 8, padding: 12 }
+              position: isMobile ? "bottom" : "right",
+              labels: {
+                color: "#CBD5E1",
+                font: { family: "Plus Jakarta Sans", size: isMobile ? 10 : 11 },
+                usePointStyle: true,
+                boxWidth: 8,
+                padding: isMobile ? 8 : 12
+              }
             },
             tooltip: {
               backgroundColor: "#0E1624",
@@ -1158,7 +1170,7 @@
         const amountClass = isIncome ? "text-emerald-400" : (isInvest ? "text-sky-400" : "text-slate-100");
         const prefix = isIncome ? "+" : "-";
         const badgeStyle = getCategoryBadgeStyle(r.kategori, r.tipe);
-        const kanalTag = r.kanal !== "Lainnya"
+        const kanalTag = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase())
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-slate-800/90 text-[10px] font-medium text-slate-300 border border-slate-700/80">${r.kanal}</span>`
           : "";
 
