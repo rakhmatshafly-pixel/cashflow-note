@@ -19,6 +19,7 @@
       --yellow-card: #FCE570;
       --pink-card: #F5D5FA;
       --mint-card: #E3F5EC;
+      --blue-card: #E0F2FE;
       --green-pill-bg: #E2F6EA;
       --green-pill-fg: #15803D;
       --amber-pill-bg: #FEF3C7;
@@ -264,12 +265,7 @@
     .sched-yellow { background: var(--yellow-card); }
     .sched-pink { background: var(--pink-card); }
     .sched-mint { background: var(--mint-card); }
-    .sched-ico {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.78);
-      display: flex; align-items: center; justify-content: center;
-      color: #854D0E; flex-shrink: 0;
-    }
+    .sched-blue { background: var(--blue-card); }
 
     /* Checklist Tagihan Rutin */
     .bill-item {
@@ -312,7 +308,7 @@
       font-size: 10.5px; color: #4A4F47; margin-top: 4px; font-weight: 600;
     }
 
-    /* Proporsi Kanal Pembayaran */
+    /* Proporsi Kanal Pembayaran & Weekday vs Weekend */
     .stacked-bar {
       display: flex; width: 100%; height: 11px; border-radius: 99px;
       overflow: hidden; background: rgba(255,255,255,0.7);
@@ -326,6 +322,13 @@
       border: 1px solid transparent;
     }
     .channel-pill-card:hover { background: #FFFFFF; border-color: var(--forest); }
+
+    .ww-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .ww-pill-card {
+      background: rgba(255, 255, 255, 0.84);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
 
     /* Table & Mobile Cards */
     .filter-select-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
@@ -383,7 +386,7 @@
         <nav class="top-nav">
           <a href="#topSection" class="nav-pill active">Overview</a>
           <a href="#perfSection" class="nav-pill">Burning Rate &amp; Tren</a>
-          <a href="#scheduleSection" class="nav-pill">Tagihan, Pagu &amp; Kanal</a>
+          <a href="#scheduleSection" class="nav-pill">Pagu, Kanal &amp; Pola</a>
           <a href="#historySection" class="nav-pill">Riwayat</a>
         </nav>
       </div>
@@ -523,17 +526,17 @@
           </div>
         </div>
 
-        <!-- RIGHT: TAGIHAN RUTIN (CURRENT ONLY) + PAGU KRITIS (CURRENT ONLY) + PROPORSI KANAL PEMBAYARAN -->
+        <!-- RIGHT: TAGIHAN (CURRENT ONLY) + PAGU (CURRENT ONLY) + KANAL + WEEKDAY VS WEEKEND -->
         <div id="scheduleSection" class="card">
           <div class="card-head" style="margin-bottom:10px">
             <div>
-              <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Kanal</h2>
+              <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Pola</h2>
               <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
             </div>
             <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
           </div>
 
-          <!-- Wrapper Khusus Bulan Berjalan (Disembunyikan otomatis saat Bulan Lalu atau Semua Waktu) -->
+          <!-- Wrapper Khusus Bulan Berjalan -->
           <div id="currentOnlyBlocks">
             <!-- Yellow Card: Checklist Tagihan Rutin -->
             <div id="recurringGroupLabel" class="sched-group-lbl">Checklist Tagihan Rutin Bulan Ini</div>
@@ -551,10 +554,16 @@
             </div>
           </div>
 
-          <!-- Mint Card: Proporsi Kanal Pembayaran & Bank (Selalu tampil di semua mode) -->
+          <!-- Mint Card: Proporsi Kanal Pembayaran & Bank -->
           <div id="channelGroupLabel" class="sched-group-lbl">Proporsi Kanal Pembayaran (Tap untuk Filter)</div>
-          <div class="sched-block sched-mint" style="display:block;margin-bottom:0">
+          <div class="sched-block sched-mint" style="display:block">
             <div id="paymentChannelContainer"></div>
+          </div>
+
+          <!-- Blue Card: Perbandingan Spending Weekday vs Weekend -->
+          <div id="wwGroupLabel" class="sched-group-lbl" style="margin-top:10px">Pola Belanja: Weekday vs Weekend</div>
+          <div class="sched-block sched-blue" style="display:block;margin-bottom:0">
+            <div id="weekdayWeekendContainer"></div>
           </div>
         </div>
 
@@ -633,7 +642,7 @@
     </a>
     <a href="#scheduleSection" class="mob-nav-item" data-mobnav="scheduleSection">
       <span class="ico">💳</span>
-      <span>Pagu &amp; Kanal</span>
+      <span>Kanal &amp; Pola</span>
     </a>
     <a href="#historySection" class="mob-nav-item" data-mobnav="historySection">
       <span class="ico">🧾</span>
@@ -643,7 +652,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v7";
+    const CACHE_KEY = "cashflow_emitly_cache_v8";
 
     const CATEGORY_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -797,15 +806,15 @@
       const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
       if (mode === "ALL") {
-        document.getElementById("scheduleCardTitle").textContent = "Proporsi Kanal & Sumber Dana";
+        document.getElementById("scheduleCardTitle").textContent = "Kanal Pembayaran & Pola Hari";
         document.getElementById("calMonthTitle").textContent = "Akumulasi Sepanjang Waktu";
         document.getElementById("periodDateLabel").textContent = "Seluruh riwayat transaksi tercatat";
       } else if (mode === "PAST") {
-        document.getElementById("scheduleCardTitle").textContent = "Proporsi Kanal & Sumber Dana";
+        document.getElementById("scheduleCardTitle").textContent = "Kanal Pembayaran & Pola Hari";
         document.getElementById("calMonthTitle").textContent = `Arsip Periode • ${formatMonthNameID(selectedMonth)}`;
         document.getElementById("periodDateLabel").textContent = `Rekap tutup buku penuh ${formatMonthNameID(selectedMonth)}`;
       } else {
-        document.getElementById("scheduleCardTitle").textContent = "Tagihan, Pagu & Kanal";
+        document.getElementById("scheduleCardTitle").textContent = "Tagihan, Pagu & Pola";
         document.getElementById("calMonthTitle").textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
         document.getElementById("periodDateLabel").textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
       }
@@ -943,7 +952,7 @@
       } else {
         modeBadge.className = "mode-badge mode-all";
         modeBadge.textContent = "∞ Semua Waktu";
-        pageSub.innerHTML = "<strong>Rekap kumulatif lintas bulan</strong>, rata-rata pengeluaran bulanan, dan proporsi kanal sepanjang waktu.";
+        pageSub.innerHTML = "<strong>Rekap kumulatif lintas bulan</strong>, rata-rata pengeluaran bulanan, dan pola belanja sepanjang waktu.";
         cards.forEach(c => c.classList.add("mode-all-accent"));
       }
 
@@ -964,6 +973,7 @@
 
       const analytics = updateKPIsAndSchedule(periodRows, selectedMonth, mode);
       renderPaymentChannels(periodRows, mode);
+      renderWeekdayWeekend(periodRows);
       renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
       renderEmitlyBarChart(selectedMonth);
 
@@ -1103,7 +1113,6 @@
           }).join("");
         }
 
-        // Pagu Kategori Kritis dengan Time-Pace Marker
         const dayOfMonth = now.getDate();
         const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         const remDays = Math.max(1, daysInMonth - dayOfMonth + 1);
@@ -1288,6 +1297,72 @@
         <div class="channel-grid">${channelCards}</div>
         <div class="num" style="font-size:10.5px;color:#3F4A44;margin-top:9px;padding-top:7px;border-top:1px dashed rgba(19,66,55,0.18)">
           <strong>Sumber Dana:</strong> ${bankSummaryStr}
+        </div>
+      `;
+    }
+
+    // PERBANDINGAN SPENDING WEEKDAY VS WEEKEND
+    function renderWeekdayWeekend(periodRows) {
+      const box = document.getElementById("weekdayWeekendContainer");
+      let wdTotal = 0, weTotal = 0;
+      const wdDates = new Set(), weDates = new Set();
+
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+            const [y, m, d] = r.tanggal.split("-").map(Number);
+            const dayIdx = new Date(y, m - 1, d).getDay();
+            if (dayIdx === 0 || dayIdx === 6) {
+              weTotal += r.nominal;
+              weDates.add(r.tanggal);
+            } else {
+              wdTotal += r.nominal;
+              wdDates.add(r.tanggal);
+            }
+          }
+        }
+      });
+
+      const grand = wdTotal + weTotal;
+      if (grand === 0) {
+        box.innerHTML = `<div style="font-size:12px;color:#0369A1">Belum ada data pengeluaran pada periode ini.</div>`;
+        return;
+      }
+
+      const wdPct = Math.round((wdTotal / grand) * 100);
+      const wePct = 100 - wdPct;
+      const wdAvg = wdDates.size > 0 ? wdTotal / wdDates.size : 0;
+      const weAvg = weDates.size > 0 ? weTotal / weDates.size : 0;
+      const dominanTxt = weAvg > wdAvg
+        ? `Weekend ${(weAvg / Math.max(1, wdAvg)).toFixed(1)}× lebih tinggi/hr`
+        : `Weekday ${(wdAvg / Math.max(1, weAvg)).toFixed(1)}× lebih tinggi/hr`;
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#0369A1">
+          <span>Weekday ${wdPct}% vs Weekend ${wePct}%</span>
+          <span class="num">${dominanTxt}</span>
+        </div>
+        <div class="stacked-bar" style="margin:7px 0 9px">
+          <div style="width:${wdPct}%;background:#0284C7;height:100%" title="Weekday: ${wdPct}%"></div>
+          <div style="width:${wePct}%;background:#F97316;height:100%" title="Weekend: ${wePct}%"></div>
+        </div>
+        <div class="ww-grid">
+          <div class="ww-pill-card">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#0369A1">
+              <span>Senin – Jumat</span>
+              <span class="num">${wdPct}%</span>
+            </div>
+            <div class="num" style="font-size:13px;font-weight:700;margin-top:2px;color:#181A17">${formatShortRp(wdTotal)}</div>
+            <div class="num" style="font-size:10.5px;color:#575D53;margin-top:1px">Avg ${formatShortRp(wdAvg)}/hr (${wdDates.size} hr)</div>
+          </div>
+          <div class="ww-pill-card">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#C2410C">
+              <span>Sabtu – Minggu</span>
+              <span class="num">${wePct}%</span>
+            </div>
+            <div class="num" style="font-size:13px;font-weight:700;margin-top:2px;color:#181A17">${formatShortRp(weTotal)}</div>
+            <div class="num" style="font-size:10.5px;color:#575D53;margin-top:1px">Avg ${formatShortRp(weAvg)}/hr (${weDates.size} hr)</div>
+          </div>
         </div>
       `;
     }
