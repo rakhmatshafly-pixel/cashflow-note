@@ -157,6 +157,21 @@
     .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .page-sub strong { color: var(--ink); font-weight: 600; }
 
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .mode-live { background: var(--green-pill-bg); color: var(--green-pill-fg); }
+    .mode-past { background: #EDE9FE; color: #5B21B6; }
+    .mode-all { background: #E0F2FE; color: #0369A1; }
+
     .btn-forest {
       background: var(--forest); color: #fff; border: 0;
       border-radius: 11px; padding: 10px 18px;
@@ -205,14 +220,52 @@
     .delta-up { background: var(--green-pill-bg); color: var(--green-pill-fg); }
     .delta-warn { background: var(--amber-pill-bg); color: var(--amber-pill-fg); }
     .delta-down { background: var(--red-pill-bg); color: var(--red-pill-fg); }
+    .delta-neutral { background: var(--bg-subtle); color: #4A4F47; }
     .kpi-foot { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
     .kpi-foot-sub { font-size: 11px; color: #575D53; font-weight: 600; margin-top: 2px; }
 
     /* Middle 2-Column Split */
     .mid-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 1024px) { .mid-grid { grid-template-columns: 1.15fr 1fr; } }
+    @media (min-width: 1024px) { .mid-grid { grid-template-columns: 1.18fr 1fr; } }
 
     .big-figure { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; }
+
+    /* Chart Sub-box */
+    .chart-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .chart-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .chart-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
 
     .cal-strip {
       display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
@@ -339,7 +392,7 @@
         <a href="#topSection" class="logo">cashflow.</a>
         <nav class="top-nav">
           <a href="#topSection" class="nav-pill active">Overview</a>
-          <a href="#perfSection" class="nav-pill">Performa Bulanan</a>
+          <a href="#perfSection" class="nav-pill">Burning Rate &amp; Tren</a>
           <a href="#scheduleSection" class="nav-pill">Tagihan &amp; Pagu</a>
           <a href="#historySection" class="nav-pill">Riwayat Transaksi</a>
         </nav>
@@ -375,8 +428,11 @@
       <!-- HEADER ROW -->
       <div class="page-header">
         <div>
-          <h1 class="page-title">Dashboard</h1>
-          <p class="page-sub"><strong>Ringkasan keuangan</strong>, pantau arus kas masuk, keluar, dan proyeksi realistis.</p>
+          <h1 class="page-title">
+            Dashboard
+            <span id="viewModeBadge" class="mode-badge mode-live">● Mode Bulan Ini</span>
+          </h1>
+          <p id="pageSubDesc" class="page-sub"><strong>Ringkasan keuangan</strong>, pantau arus kas masuk, keluar, dan proyeksi realistis.</p>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
           <select id="monthFilter" class="pill-select"><option value="ALL">Semua Waktu</option></select>
@@ -391,7 +447,7 @@
       <section class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Arus Kas Periode</h2>
+            <h2 id="kpiCardTitle" class="card-title">Arus Kas Periode</h2>
             <p id="periodDateLabel" class="card-date">Memuat periode...</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center">
@@ -427,9 +483,9 @@
             <div id="statInvestSub" class="kpi-foot num">Akumulasi total Rp 0</div>
           </div>
 
-          <!-- KPI 4: Batas Aman Harian + Trimmed Daily Rate & Proyeksi Akhir Bulan -->
+          <!-- KPI 4: Adaptif sesuai Mode (Bulan Ini vs Bulan Lalu vs Semua Waktu) -->
           <div class="kpi-cell">
-            <div class="kpi-label">Batas Aman Harian</div>
+            <div id="kpi4Label" class="kpi-label">Batas Aman Harian</div>
             <div class="kpi-value-row">
               <span id="statDailySafe" class="kpi-num num">Rp 0</span>
               <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
@@ -443,28 +499,46 @@
       <!-- MIDDLE 2-COLUMN SECTION -->
       <section class="mid-grid">
 
-        <!-- LEFT: 6-MONTH BAR CHART + AVG LINE -->
+        <!-- LEFT: BURNING RATE CHART (IDEAL VS PENGELUARAN) + 6-MONTH BAR CHART -->
         <div id="perfSection" class="card">
-          <div class="card-head" style="margin-bottom:8px">
+          <div class="card-head" style="margin-bottom:6px">
             <div>
-              <h2 class="card-title">Sisa Operasional &amp; Tren</h2>
+              <h2 id="balanceCardTitle" class="card-title">Sisa Operasional &amp; Burning Rate</h2>
               <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
                 <span id="statBalance" class="big-figure num">Rp 0</span>
                 <span id="balanceDeltaPill" class="delta-pill delta-up">↑ Surplus</span>
-                <span style="font-size:12px;color:var(--muted)">kas bersih</span>
+                <span id="balanceContextTxt" style="font-size:12px;color:var(--muted)">kas bersih</span>
               </div>
-              <p id="chartSubDate" class="card-date">Pengeluaran riil 6 bulan terakhir (batang oranye = bulan aktif)</p>
             </div>
           </div>
 
-          <div id="monthlyBarSvg" style="width:100%;height:230px;margin-top:10px"></div>
+          <!-- 1. GRAFIK BURNING RATE: IDEAL VS AKTUAL PENGELUARAN -->
+          <div class="chart-box">
+            <div class="chart-box-head">
+              <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
+              <div id="burnLegendRow" class="legend-row">
+                <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
+                <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
+              </div>
+            </div>
+            <div id="burningRateSvg" style="width:100%;height:155px"></div>
+          </div>
+
+          <!-- 2. GRAFIK BATANG 6 BULAN TERAKHIR -->
+          <div class="chart-box" style="margin-top:12px">
+            <div class="chart-box-head">
+              <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
+              <span style="font-size:11px;color:var(--muted)">Klik batang untuk pindah bulan</span>
+            </div>
+            <div id="monthlyBarSvg" style="width:100%;height:145px"></div>
+          </div>
         </div>
 
         <!-- RIGHT: CALENDAR STRIP + PASTEL CARDS -->
         <div id="scheduleSection" class="card">
           <div class="card-head" style="margin-bottom:6px">
             <div>
-              <h2 class="card-title">Tagihan &amp; Pagu Kritis</h2>
+              <h2 id="scheduleCardTitle" class="card-title">Tagihan &amp; Pagu Kritis</h2>
               <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
             </div>
             <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
@@ -472,8 +546,8 @@
 
           <div id="weekCalendarStrip" class="cal-strip"></div>
 
-          <!-- Yellow Card: Checklist Tagihan Rutin (Lunas vs Sebagian vs Cadangkan) -->
-          <div class="sched-group-lbl">Checklist Tagihan Rutin Bulan Ini</div>
+          <!-- Yellow Card: Checklist Tagihan Rutin (Adaptif per Mode) -->
+          <div id="recurringGroupLabel" class="sched-group-lbl">Checklist Tagihan Rutin Bulan Ini</div>
           <div class="sched-block sched-yellow">
             <div style="display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1">
               <div class="sched-ico">⚡</div>
@@ -484,8 +558,8 @@
             </div>
           </div>
 
-          <!-- Pink-Lavender Card: Pagu Kategori Kritis + Time-Pace Marker -->
-          <div class="sched-group-lbl" style="margin-top:12px">Pagu Kategori Kritis</div>
+          <!-- Pink-Lavender Card: Pagu Kategori Kritis (Adaptif per Mode) -->
+          <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:12px">Pagu Kategori Kritis</div>
           <div class="sched-block sched-pink" style="display:block">
             <div id="budgetCapsContainer"></div>
           </div>
@@ -552,7 +626,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v3";
+    const CACHE_KEY = "cashflow_emitly_cache_v4";
 
     const CATEGORY_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -609,6 +683,19 @@
       return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
     }
 
+    function getViewMode(selectedMonth) {
+      if (selectedMonth === "ALL") return "ALL";
+      if (selectedMonth === getCurrentYM()) return "CURRENT";
+      return "PAST";
+    }
+
+    function formatMonthNameID(ym) {
+      const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      if (!ym || ym === "ALL") return "Semua Waktu";
+      const [y, m] = ym.split("-");
+      return `${monthNames[Number(m) - 1] || m} ${y}`;
+    }
+
     function toggleExcludeFixed() {
       excludeFixed = !excludeFixed;
       const btn = document.getElementById("toggleFixedBtn");
@@ -645,10 +732,28 @@
       renderTable(filteredTransactions);
     }
 
-    function renderWeekStrip() {
+    function renderWeekStrip(selectedMonth) {
       const now = new Date();
+      const mode = getViewMode(selectedMonth);
       const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const stripEl = document.getElementById("weekCalendarStrip");
+
+      if (mode === "ALL") {
+        document.getElementById("calMonthTitle").textContent = "Akumulasi Sepanjang Waktu";
+        document.getElementById("periodDateLabel").textContent = "Seluruh riwayat transaksi tercatat";
+        stripEl.classList.add("hidden");
+        return;
+      }
+
+      if (mode === "PAST") {
+        document.getElementById("calMonthTitle").textContent = `Arsip Periode • ${formatMonthNameID(selectedMonth)}`;
+        document.getElementById("periodDateLabel").textContent = `Rekap penuh bulan ${formatMonthNameID(selectedMonth)}`;
+        stripEl.classList.add("hidden");
+        return;
+      }
+
+      stripEl.classList.remove("hidden");
       document.getElementById("calMonthTitle").textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById("periodDateLabel").textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
@@ -669,7 +774,7 @@
           </div>
         `;
       }
-      document.getElementById("weekCalendarStrip").innerHTML = html;
+      stripEl.innerHTML = html;
     }
 
     function loadViaJsonp(url) {
@@ -784,7 +889,27 @@
 
     function applyFilters() {
       const selectedMonth = document.getElementById("monthFilter").value;
+      const mode = getViewMode(selectedMonth);
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      // Update Mode Badge & Header Copy
+      const modeBadge = document.getElementById("viewModeBadge");
+      const pageSub = document.getElementById("pageSubDesc");
+      if (mode === "CURRENT") {
+        modeBadge.className = "mode-badge mode-live";
+        modeBadge.textContent = "● Mode Bulan Ini";
+        pageSub.innerHTML = "<strong>Kontrol harian aktif</strong>, pantau batas aman, burning rate ideal, dan proyeksi akhir bulan.";
+      } else if (mode === "PAST") {
+        modeBadge.className = "mode-badge mode-past";
+        modeBadge.textContent = `◷ Evaluasi ${formatMonthNameID(selectedMonth)}`;
+        pageSub.innerHTML = `<strong>Mode evaluasi historis</strong> untuk periode <strong>${formatMonthNameID(selectedMonth)}</strong> (data tutup buku penuh).`;
+      } else {
+        modeBadge.className = "mode-badge mode-all";
+        modeBadge.textContent = "∞ Mode Semua Waktu";
+        pageSub.innerHTML = "<strong>Rekap kumulatif lintas bulan</strong>, rata-rata pengeluaran bulanan, dan total akumulasi aset.";
+      }
+
+      renderWeekStrip(selectedMonth);
 
       const periodRows = selectedMonth === "ALL"
         ? allTransactions
@@ -799,7 +924,8 @@
       const hasFilter = catVal !== "ALL" || metVal !== "ALL" || chanVal !== "ALL" || activeChip !== "ALL" || q !== "";
       document.getElementById("resetFilterBtn").classList.toggle("hidden", !hasFilter);
 
-      updateKPIsAndSchedule(periodRows, selectedMonth);
+      const analytics = updateKPIsAndSchedule(periodRows, selectedMonth, mode);
+      renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
       renderEmitlyBarChart(selectedMonth);
 
       filteredTransactions = periodRows.filter(t => {
@@ -817,7 +943,7 @@
       renderTable(filteredTransactions);
     }
 
-    function updateKPIsAndSchedule(rows, selectedMonth) {
+    function updateKPIsAndSchedule(rows, selectedMonth, mode) {
       let totalIn = 0, totalOut = 0, fixedOut = 0, varOut = 0, totalInvest = 0, catSpend = {};
       let expenseList = [];
 
@@ -836,13 +962,14 @@
         }
       });
 
+      const distinctMonths = Math.max(1, new Set(allTransactions.map(t => t.tanggal.slice(0, 7))).size);
       const allTimeInvest = allTransactions
         .filter(r => r.tipe === "Pengeluaran" && r.kategori === "Tabungan & Investasi")
         .reduce((a, r) => a + r.nominal, 0);
 
       const prevYM = getPrevYM(selectedMonth);
-      let inPctText = "+0% ▲";
-      if (prevYM) {
+      let inPctText = mode === "ALL" ? `${distinctMonths} bln` : "Periode";
+      if (mode !== "ALL" && prevYM) {
         const prevIn = allTransactions.filter(t => t.tanggal.startsWith(prevYM) && t.tipe === "Pemasukan").reduce((a, r) => a + r.nominal, 0);
         if (prevIn > 0) {
           const diff = (((totalIn - prevIn) / prevIn) * 100).toFixed(1);
@@ -856,47 +983,68 @@
 
       document.getElementById("statIn").textContent = formatShortRp(totalIn);
       document.getElementById("inDeltaPill").textContent = inPctText;
+      document.getElementById("statInSub").textContent = mode === "ALL"
+        ? `Rata-rata ${formatShortRp(totalIn / distinctMonths)}/bln`
+        : "Total kas masuk periode ini";
+
       document.getElementById("statOut").textContent = formatShortRp(totalOut);
       document.getElementById("outRatioPill").textContent = `${outPct}% ▼`;
       document.getElementById("statOutSub").textContent = `Tetap ${formatShortRp(fixedOut)} • Var ${formatShortRp(varOut)}`;
+
       document.getElementById("statInvest").textContent = formatShortRp(totalInvest);
       document.getElementById("investRatePill").textContent = `${invPct}% ▲`;
-      document.getElementById("statInvestSub").textContent = `Total akumulasi ${formatShortRp(allTimeInvest)}`;
+      document.getElementById("statInvestSub").textContent = mode === "ALL"
+        ? `Rata-rata ${formatShortRp(totalInvest / distinctMonths)}/bln`
+        : `Total akumulasi ${formatShortRp(allTimeInvest)}`;
+
       document.getElementById("statBalance").textContent = formatRp(opBalance);
 
-      // 2. STATUS CHECKLIST TAGIHAN RUTIN (Lunas >= 90% vs Sebagian vs Cadangkan)
+      // STATUS CHECKLIST TAGIHAN RUTIN (Adaptif per Mode)
       const now = new Date();
-      const curYM = getCurrentYM();
-      const isCurrentMonth = selectedMonth === curYM;
-
       let unpaidReserve = 0;
       const billItems = (recurringBills || []).map(b => {
         const paid = expenseList
           .filter(r => b.keywords.some(kw => `${r.catatan} ${r.kategori}`.toLowerCase().includes(kw.toLowerCase())))
           .reduce((s, r) => s + r.nominal, 0);
-        const isPaid = paid >= b.estimate * 0.9;
+        const targetEst = mode === "ALL" ? b.estimate * distinctMonths : b.estimate;
+        const isPaid = paid >= targetEst * 0.9;
         const isPartial = !isPaid && paid > 0;
-        const rem = isPaid ? 0 : Math.max(0, b.estimate - paid);
+        const rem = isPaid ? 0 : Math.max(0, targetEst - paid);
 
-        if (isCurrentMonth && !isPaid) {
+        if (mode === "CURRENT" && !isPaid) {
           unpaidReserve += rem;
         }
         return {
           name: b.name,
-          estimate: b.estimate,
+          estimate: targetEst,
           paid,
           rem,
-          status: isPaid ? "Lunas" : (isPartial ? "Sebagian" : "Cadangkan")
+          status: mode === "ALL"
+            ? "Akumulasi"
+            : (isPaid ? "Lunas" : (isPartial ? "Sebagian" : (mode === "PAST" ? "Terlewat" : "Cadangkan")))
         };
       });
 
       const reserveBadge = document.getElementById("reserveSummaryBadge");
-      if (unpaidReserve > 0) {
-        reserveBadge.className = "delta-pill delta-warn";
-        reserveBadge.textContent = `Cadangan: ${formatShortRp(unpaidReserve)}`;
+      const recGroupLbl = document.getElementById("recurringGroupLabel");
+      if (mode === "CURRENT") {
+        recGroupLbl.textContent = "Checklist Tagihan Rutin Bulan Ini";
+        if (unpaidReserve > 0) {
+          reserveBadge.className = "delta-pill delta-warn";
+          reserveBadge.textContent = `Cadangan: ${formatShortRp(unpaidReserve)}`;
+        } else {
+          reserveBadge.className = "delta-pill delta-up";
+          reserveBadge.textContent = "Tagihan Lunas ✓";
+        }
+      } else if (mode === "PAST") {
+        recGroupLbl.textContent = `Realisasi Tagihan Rutin (${formatMonthNameID(selectedMonth)})`;
+        const lunasCount = billItems.filter(b => b.status === "Lunas").length;
+        reserveBadge.className = "delta-pill delta-neutral";
+        reserveBadge.textContent = `${lunasCount}/${billItems.length} Lunas`;
       } else {
-        reserveBadge.className = "delta-pill delta-up";
-        reserveBadge.textContent = "Tagihan Lunas ✓";
+        recGroupLbl.textContent = `Akumulasi Tagihan Rutin (${distinctMonths} Bulan)`;
+        reserveBadge.className = "delta-pill delta-neutral";
+        reserveBadge.textContent = `${distinctMonths} Periode`;
       }
 
       const recBox = document.getElementById("recurringSummaryBox");
@@ -907,10 +1055,14 @@
         `;
       } else {
         recBox.innerHTML = billItems.map(b => {
-          const badgeCls = b.status === "Lunas" ? "bill-lunas" : (b.status === "Sebagian" ? "bill-sebagian" : "bill-cadang");
-          const rightInfo = b.status === "Lunas"
-            ? `${formatShortRp(b.paid)}`
-            : (b.status === "Sebagian" ? `Terbayar ${formatShortRp(b.paid)} • Sisa ${formatShortRp(b.rem)}` : `Est. ${formatShortRp(b.estimate)}`);
+          const badgeCls = b.status === "Lunas"
+            ? "bill-lunas"
+            : (b.status === "Sebagian" || b.status === "Terlewat" ? "bill-sebagian" : "bill-cadang");
+          const rightInfo = mode === "ALL"
+            ? `Total terbayar: ${formatShortRp(b.paid)}`
+            : (b.status === "Lunas"
+                ? `Terbayar ${formatShortRp(b.paid)}`
+                : (b.status === "Sebagian" ? `Terbayar ${formatShortRp(b.paid)} • Sisa ${formatShortRp(b.rem)}` : `Est. ${formatShortRp(b.estimate)}`));
           return `
             <div class="bill-item">
               <div style="min-width:0">
@@ -923,19 +1075,19 @@
         }).join("");
       }
 
-      // 1. PROYEKSI AKHIR BULAN REALISTIS (TRIMMED DAILY RATE) & POSISI SETELAH INVESTASI
+      // KPI 4 & PROYEKSI: BERBEDA ANTARA BULAN INI, BULAN LALU, DAN SEMUA WAKTU
       const dayOfMonth = now.getDate();
-      const daysInMonth = isCurrentMonth
+      const daysInMonth = mode === "CURRENT"
         ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-        : (selectedMonth !== "ALL" && selectedMonth.length === 7
+        : (mode === "PAST"
             ? new Date(Number(selectedMonth.slice(0, 4)), Number(selectedMonth.slice(5, 7)), 0).getDate()
             : 30);
 
-      const elapsedDays = isCurrentMonth ? Math.max(1, dayOfMonth) : daysInMonth;
-      const remDays = isCurrentMonth ? Math.max(1, daysInMonth - dayOfMonth + 1) : 30;
-      const remAfterToday = isCurrentMonth ? Math.max(0, daysInMonth - dayOfMonth) : 0;
+      const elapsedDays = mode === "CURRENT" ? Math.max(1, dayOfMonth) : daysInMonth;
+      const remDays = mode === "CURRENT" ? Math.max(1, daysInMonth - dayOfMonth + 1) : 0;
+      const remAfterToday = mode === "CURRENT" ? Math.max(0, daysInMonth - dayOfMonth) : 0;
 
-      // Kecualikan tagihan rutin & 2 outlier variabel terbesar untuk laju belanja harian realistis
+      // Trimmed Daily Rate
       const nonRecurringVars = expenseList
         .filter(e => !e.isFixed && !(recurringBills || []).some(b => b.keywords.some(kw => `${e.catatan} ${e.kategori}`.toLowerCase().includes(kw.toLowerCase()))))
         .map(e => e.nominal)
@@ -948,66 +1100,277 @@
       const trimmedDailyRate = trimmedVarTotal / elapsedDays;
 
       const freeBal = opBalance - unpaidReserve;
-      const safeDaily = isCurrentMonth ? Math.max(0, freeBal / remDays) : Math.max(0, opBalance / 30);
-
-      const projectedMonthEnd = isCurrentMonth
-        ? (opBalance - unpaidReserve - (trimmedDailyRate * remAfterToday))
-        : opBalance;
+      const safeDaily = Math.max(0, freeBal / Math.max(1, remDays));
+      const projectedMonthEnd = opBalance - unpaidReserve - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      document.getElementById("statDailySafe").textContent = formatShortRp(safeDaily);
-      document.getElementById("statForecastSub").textContent = isCurrentMonth
-        ? `Proyeksi akhir: ${formatShortRp(projectedMonthEnd)} (laju ${formatShortRp(trimmedDailyRate)}/hr)`
-        : `Periode ${selectedMonth} • Sisa ${remDays} hr`;
-      document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
-
+      const kpi4Lbl = document.getElementById("kpi4Label");
       const statusPill = document.getElementById("statusOrbPill");
       const balPill = document.getElementById("balanceDeltaPill");
-      if (freeBal > 0 && projectedMonthEnd >= 0) {
-        statusPill.className = "delta-pill delta-up";
-        statusPill.textContent = "AMAN ▲";
-        balPill.className = "delta-pill delta-up";
-        balPill.textContent = "↑ Surplus";
-      } else if (freeBal > 0) {
-        statusPill.className = "delta-pill delta-warn";
-        statusPill.textContent = "WASPADA •";
-        balPill.className = "delta-pill delta-up";
-        balPill.textContent = "↑ Surplus";
+      const balCtx = document.getElementById("balanceContextTxt");
+
+      if (mode === "CURRENT") {
+        kpi4Lbl.textContent = "Batas Aman Harian";
+        document.getElementById("statDailySafe").textContent = formatShortRp(safeDaily);
+        document.getElementById("statForecastSub").textContent = `Proyeksi akhir: ${formatShortRp(projectedMonthEnd)} (laju ${formatShortRp(trimmedDailyRate)}/hr)`;
+        document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
+        balCtx.textContent = `sisa operasional (${remDays} hr lagi)`;
+
+        if (freeBal > 0 && projectedMonthEnd >= 0) {
+          statusPill.className = "delta-pill delta-up";
+          statusPill.textContent = "AMAN ▲";
+          balPill.className = "delta-pill delta-up";
+          balPill.textContent = "↑ Surplus";
+        } else if (freeBal > 0) {
+          statusPill.className = "delta-pill delta-warn";
+          statusPill.textContent = "WASPADA •";
+          balPill.className = "delta-pill delta-up";
+          balPill.textContent = "↑ Surplus";
+        } else {
+          statusPill.className = "delta-pill delta-down";
+          statusPill.textContent = "KETAT ▼";
+          balPill.className = "delta-pill delta-down";
+          balPill.textContent = "↓ Defisit";
+        }
+      } else if (mode === "PAST") {
+        const avgDailyActual = totalOut / daysInMonth;
+        const netFinal = opBalance - totalInvest;
+        kpi4Lbl.textContent = "Rata-rata Keluar / Hari";
+        document.getElementById("statDailySafe").textContent = formatShortRp(avgDailyActual);
+        document.getElementById("statForecastSub").textContent = `Realisasi sisa ops: ${formatShortRp(opBalance)} (${daysInMonth} hari)`;
+        document.getElementById("statNetForecastSub").textContent = `Net akhir setelah invest: ${formatShortRp(netFinal)}`;
+        balCtx.textContent = `realisasi ${formatMonthNameID(selectedMonth)}`;
+
+        statusPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
+        statusPill.textContent = opBalance >= 0 ? "SURPLUS ✓" : "DEFISIT !";
+        balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
+        balPill.textContent = opBalance >= 0 ? "↑ Surplus" : "↓ Defisit";
       } else {
-        statusPill.className = "delta-pill delta-down";
-        statusPill.textContent = "KETAT ▼";
-        balPill.className = "delta-pill delta-down";
-        balPill.textContent = "↓ Defisit";
+        const avgMonthlyOut = totalOut / distinctMonths;
+        const netAllTime = opBalance - totalInvest;
+        kpi4Lbl.textContent = "Rata-rata Keluar / Bulan";
+        document.getElementById("statDailySafe").textContent = formatShortRp(avgMonthlyOut);
+        document.getElementById("statForecastSub").textContent = `Rata-rata surplus ops: ${formatShortRp(opBalance / distinctMonths)}/bln`;
+        document.getElementById("statNetForecastSub").textContent = `Net kumulatif setelah invest: ${formatShortRp(netAllTime)}`;
+        balCtx.textContent = `surplus kumulatif (${distinctMonths} bulan)`;
+
+        statusPill.className = "delta-pill delta-neutral";
+        statusPill.textContent = `${distinctMonths} BULAN`;
+        balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
+        balPill.textContent = opBalance >= 0 ? "↑ Surplus Total" : "↓ Defisit Total";
       }
 
-      // 3. INDIKATOR LAJU HARI (TIME-PACE MARKER) & JATAH HARIAN DI BUDGET CAP KRITIS
-      const timePacePct = isCurrentMonth ? Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100)) : 100;
+      // PAGU KATEGORI KRITIS (Adaptif per Mode)
+      const timePacePct = mode === "CURRENT" ? Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100)) : 100;
+      const capsLbl = document.getElementById("capsGroupLabel");
+      capsLbl.textContent = mode === "CURRENT"
+        ? "Pagu Kategori Kritis (dengan Penanda Laju Hari)"
+        : (mode === "PAST" ? `Realisasi Pagu Kategori (${formatMonthNameID(selectedMonth)})` : `Akumulasi Kategori Kritis (${distinctMonths} Bulan)`);
 
-      document.getElementById("budgetCapsContainer").innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
+      document.getElementById("budgetCapsContainer").innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, baseCap]) => {
         const spent = catSpend[cat] || 0;
-        const sisa = cap - spent;
-        const ratio = spent / cap;
+        const effectiveCap = mode === "ALL" ? baseCap * distinctMonths : baseCap;
+        const sisa = effectiveCap - spent;
+        const ratio = spent / effectiveCap;
         const pct = Math.min(100, Math.round(ratio * 100));
-        const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
-        const jatahHarian = sisa > 0 ? `${formatShortRp(sisa / remDays)}/hr` : "Habis";
+
+        const barCol = mode === "CURRENT"
+          ? (ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237"))
+          : (ratio >= 1 ? "#DC2626" : "#134237");
+
+        let leftMeta = "", rightMeta = "";
+        if (mode === "CURRENT") {
+          leftMeta = `Posisi hari: ${timePacePct}%`;
+          rightMeta = sisa > 0 ? `Jatah: ${formatShortRp(sisa / remDays)}/hr` : "Pagu Habis";
+        } else if (mode === "PAST") {
+          leftMeta = ratio >= 1 ? `Over ${formatShortRp(Math.abs(sisa))}` : `Hemat ${formatShortRp(sisa)}`;
+          rightMeta = `Rata-rata ${formatShortRp(spent / daysInMonth)}/hr`;
+        } else {
+          leftMeta = `Rata-rata ${formatShortRp(spent / distinctMonths)}/bln`;
+          rightMeta = `Pagu total ${formatShortRp(effectiveCap)}`;
+        }
 
         return `
           <div class="cap-row" onclick="filterByCategory('${cat}')">
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
               <span>${cat}</span>
-              <span class="num">${formatShortRp(spent)} / ${formatShortRp(cap)} (${pct}%)</span>
+              <span class="num">${formatShortRp(spent)} / ${formatShortRp(effectiveCap)} (${pct}%)</span>
             </div>
             <div class="bar-bg">
               <div class="bar-fg" style="width:${pct}%;background:${barCol}"></div>
-              ${isCurrentMonth ? `<div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>` : ""}
+              ${mode === "CURRENT" ? `<div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>` : ""}
             </div>
             <div class="cap-meta-row num">
-              <span>Posisi hari: ${timePacePct}%</span>
-              <span>Jatah: ${jatahHarian}</span>
+              <span>${leftMeta}</span>
+              <span>${rightMeta}</span>
             </div>
           </div>
         `;
       }).join("");
+
+      return { totalIn, totalOut, unpaidReserve, daysInMonth, dayOfMonth };
+    }
+
+    // 1. GRAFIK BURNING RATE: IDEAL VS PENGELUARAN RIIL
+    function renderBurningRateChart(periodRows, selectedMonth, mode, analytics) {
+      const box = document.getElementById("burningRateSvg");
+      const titleEl = document.getElementById("burnChartTitle");
+      const legendEl = document.getElementById("burnLegendRow");
+
+      // Mode ALL: Tampilkan Tren Akumulasi Pemasukan vs Pengeluaran Bulanan
+      if (mode === "ALL") {
+        titleEl.textContent = "Tren Bulanan: Pemasukan vs Pengeluaran Riil";
+        legendEl.innerHTML = `
+          <span><i class="legend-dot" style="background:#134237"></i>Pemasukan</span>
+          <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
+        `;
+
+        const monthMap = {};
+        allTransactions.forEach(r => {
+          if (r.tanggal.length < 7) return;
+          const ym = r.tanggal.slice(0, 7);
+          if (!monthMap[ym]) monthMap[ym] = { inc: 0, out: 0 };
+          if (r.tipe === "Pemasukan") monthMap[ym].inc += r.nominal;
+          else if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+            if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+              monthMap[ym].out += r.nominal;
+            }
+          }
+        });
+
+        const keys = Object.keys(monthMap).sort();
+        if (keys.length === 0) {
+          box.innerHTML = `<div style="text-align:center;padding:48px 0;font-size:12px;color:var(--muted)">Belum ada data transaksi.</div>`;
+          return;
+        }
+
+        const maxY = Math.max(100000, ...keys.map(k => Math.max(monthMap[k].inc, monthMap[k].out)));
+        const W = 520, H = 150, padL = 54, padR = 14, padT = 14, padB = 24;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const stepX = keys.length > 1 ? plotW / (keys.length - 1) : plotW / 2;
+
+        const incPts = keys.map((k, i) => {
+          const x = padL + (keys.length > 1 ? i * stepX : plotW / 2);
+          const y = padT + plotH - (monthMap[k].inc / maxY) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+
+        const outPts = keys.map((k, i) => {
+          const x = padL + (keys.length > 1 ? i * stepX : plotW / 2);
+          const y = padT + plotH - (monthMap[k].out / maxY) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+
+        const xLabels = keys.map((k, i) => {
+          if (keys.length > 8 && i % 2 !== 0 && i !== keys.length - 1) return "";
+          const x = padL + (keys.length > 1 ? i * stepX : plotW / 2);
+          return `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#7C8278">${k.slice(2)}</text>`;
+        }).join("");
+
+        box.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
+            <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#D5DBD0"/>
+            <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#7C8278">${formatShortRp(maxY)}</text>
+            <text x="${padL - 6}" y="${padT + plotH / 2 + 3}" text-anchor="end" font-size="9" fill="#7C8278">${formatShortRp(maxY / 2)}</text>
+            <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#7C8278">0</text>
+            <polyline fill="none" stroke="#134237" stroke-width="2.2" points="${incPts}"/>
+            <polyline fill="none" stroke="#FF784E" stroke-width="2.4" points="${outPts}"/>
+            ${xLabels}
+          </svg>
+        `;
+        return;
+      }
+
+      // Mode CURRENT & PAST: Grafik Burning Rate Kumulatif (Garis Ideal vs Area Pengeluaran Riil)
+      titleEl.textContent = mode === "CURRENT"
+        ? "Burning Rate Bulan Ini (Ideal vs Pengeluaran Riil)"
+        : `Burning Rate Historis (${formatMonthNameID(selectedMonth)})`;
+      legendEl.innerHTML = `
+        <span><i class="legend-dot" style="background:#FF784E"></i>Aktual Kumulatif</span>
+        <span><i class="legend-dot" style="background:#134237"></i>Jalur Ideal</span>
+      `;
+
+      const daysInMonth = analytics.daysInMonth;
+      const cutoffDay = mode === "CURRENT" ? Math.min(daysInMonth, analytics.dayOfMonth) : daysInMonth;
+
+      const dailySpend = new Array(daysInMonth + 1).fill(0);
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+            const d = Number(r.tanggal.slice(8, 10));
+            if (d >= 1 && d <= daysInMonth) dailySpend[d] += r.nominal;
+          }
+        }
+      });
+
+      const cumActual = [];
+      let running = 0;
+      for (let d = 1; d <= cutoffDay; d++) {
+        running += dailySpend[d];
+        cumActual.push({ day: d, val: running });
+      }
+
+      // Target plafond ideal bulan tersebut: Pemasukan (jika ada) atau total pengeluaran akhir bulan
+      const idealCeiling = analytics.totalIn > 0
+        ? Math.max(0, analytics.totalIn - (mode === "CURRENT" ? analytics.unpaidReserve : 0))
+        : Math.max(100000, running);
+
+      const maxY = Math.max(100000, idealCeiling, running);
+      const W = 520, H = 150, padL = 54, padR = 14, padT = 14, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const getX = (day) => padL + ((day - 1) / Math.max(1, daysInMonth - 1)) * plotW;
+      const getY = (val) => padT + plotH - (val / maxY) * plotH;
+
+      // Garis Ideal (Hari 1 = 0 hingga Hari Terakhir = idealCeiling)
+      const idealX1 = getX(1).toFixed(1), idealY1 = getY(0).toFixed(1);
+      const idealX2 = getX(daysInMonth).toFixed(1), idealY2 = getY(idealCeiling).toFixed(1);
+
+      // Kurva & Area Aktual
+      const pts = cumActual.map(p => `${getX(p.day).toFixed(1)},${getY(p.val).toFixed(1)}`).join(" ");
+      const lastPt = cumActual[cumActual.length - 1] || { day: 1, val: 0 };
+      const lastX = getX(lastPt.day).toFixed(1);
+      const lastY = getY(lastPt.val).toFixed(1);
+      const areaPts = `${getX(1).toFixed(1)},${getY(0).toFixed(1)} ${pts} ${lastX},${getY(0).toFixed(1)}`;
+
+      // Status warna titik terakhir dibanding jalur ideal pada hari tersebut
+      const idealAtCutoff = (idealCeiling * cutoffDay) / daysInMonth;
+      const isOverIdeal = lastPt.val > idealAtCutoff;
+      const strokeCol = isOverIdeal ? "#DC2626" : "#FF784E";
+
+      const tickDays = [1, 8, 15, 22, daysInMonth];
+      const xTicks = tickDays.map(d => `
+        <text x="${getX(d).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#7C8278">Tgl ${d}</text>
+      `).join("");
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">
+          <defs>
+            <linearGradient id="burnAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#D5DBD0"/>
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#7C8278">${formatShortRp(maxY)}</text>
+          <text x="${padL - 6}" y="${padT + plotH / 2 + 3}" text-anchor="end" font-size="9" fill="#7C8278">${formatShortRp(maxY / 2)}</text>
+          <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#7C8278">0</text>
+
+          <!-- Garis Jalur Ideal -->
+          <line x1="${idealX1}" y1="${idealY1}" x2="${idealX2}" y2="${idealY2}" stroke="#134237" stroke-width="1.8" stroke-dasharray="4,4"/>
+
+          <!-- Area & Garis Aktual Pengeluaran -->
+          <polygon fill="url(#burnAreaGrad)" points="${areaPts}"/>
+          <polyline fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/>
+          <circle cx="${lastX}" cy="${lastY}" r="4" fill="${strokeCol}" stroke="#FFFFFF" stroke-width="1.5"/>
+
+          ${xTicks}
+        </svg>
+      `;
     }
 
     function renderEmitlyBarChart(selectedMonth) {
@@ -1031,20 +1394,20 @@
       const maxVal = Math.max(100000, ...vals);
       const avgVal = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
 
-      const W = 520, H = 220, padL = 14, padR = 14, padT = 16, padB = 28;
+      const W = 520, H = 140, padL = 10, padR = 10, padT = 12, padB = 22;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const colW = plotW / keys.length;
-      const barW = Math.min(54, colW * 0.68);
+      const barW = Math.min(50, colW * 0.66);
       const activeYM = selectedMonth === "ALL" ? curYM : selectedMonth;
 
       const barsSvg = keys.map((ym, i) => {
         const val = map[ym];
         const ratio = val / maxVal;
-        const h = Math.max(26, ratio * plotH);
+        const h = Math.max(22, ratio * plotH);
         const x = padL + colW * i + (colW - barW) / 2;
         const y = padT + plotH - h;
         const isHighlight = ym === activeYM;
-        const fill = isHighlight ? "#FF784E" : "#F3F1ED";
+        const fill = isHighlight ? "#FF784E" : "#E5E8E0";
         const textCol = isHighlight ? "#FFFFFF" : "#4A4F47";
         const monthIdx = Number(ym.split("-")[1]) - 1;
         const mLabel = monthNames[monthIdx] || ym.slice(5);
@@ -1052,9 +1415,9 @@
 
         return `
           <g style="cursor:pointer" onclick="document.getElementById('monthFilter').value='${ym}';applyFilters()">
-            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="11" fill="${fill}"/>
-            <text x="${(x + barW / 2).toFixed(1)}" y="${(y + 18).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${textCol}">${pctLabel}</text>
-            <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="${isHighlight ? "700" : "500"}" fill="${isHighlight ? "#181A17" : "#7C8278"}">${mLabel}</text>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="9" fill="${fill}"/>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${textCol}">${pctLabel}</text>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-weight="${isHighlight ? "700" : "500"}" fill="${isHighlight ? "#181A17" : "#7C8278"}">${mLabel}</text>
           </g>
         `;
       }).join("");
@@ -1062,9 +1425,9 @@
       const avgY = (padT + plotH - (avgVal / maxVal) * plotH).toFixed(1);
       const avgTag = `
         <line x1="${padL}" y1="${avgY}" x2="${W - padR}" y2="${avgY}" stroke="#A3ABA0" stroke-width="1.2" stroke-dasharray="3,3"/>
-        <g transform="translate(${padL + 2}, ${Math.max(2, Number(avgY) - 11)})">
-          <rect width="98" height="21" rx="5" fill="#134237"/>
-          <text x="49" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Avg ${formatShortRp(avgVal)}</text>
+        <g transform="translate(${padL + 2}, ${Math.max(2, Number(avgY) - 10)})">
+          <rect width="92" height="19" rx="5" fill="#134237"/>
+          <text x="46" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">Avg ${formatShortRp(avgVal)}</text>
         </g>
       `;
 
@@ -1159,7 +1522,6 @@
     document.getElementById("channelFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("searchInput").addEventListener("input", () => { showAllRows = false; applyFilters(); });
 
-    renderWeekStrip();
     loadData();
   </script>
 </body>
