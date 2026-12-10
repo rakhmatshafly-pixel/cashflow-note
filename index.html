@@ -109,7 +109,7 @@
     <!-- Dashboard Content -->
     <div id="dashboardContent" class="hidden space-y-6 sm:space-y-7">
 
-      <!-- KPI Summary Grid (Clean 3x2) -->
+      <!-- KPI Summary Grid (Clean 3x2 Adaptive) -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <!-- 1. Pemasukan -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
@@ -145,26 +145,26 @@
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">Sisa Operasional</span>
-            <span class="text-[11px] text-slate-500">Kas Berjalan</span>
+            <span id="statBalanceBadge" class="text-[11px] text-slate-500">Kas Berjalan</span>
           </div>
           <p id="statBalance" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statNetSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Setelah Investasi: Rp 0</p>
         </div>
 
-        <!-- 5. Batas Aman / Hari -->
+        <!-- 5. Adaptive: Batas Aman / Hari (Bulan Ini) vs Rata-rata Belanja (Lampau / Semua Waktu) -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-400">Batas Aman / Hari</span>
-            <span class="text-[11px] text-slate-500">Pagu Harian</span>
+            <span id="statDailyTitle" class="text-xs font-medium text-slate-400">Batas Aman / Hari</span>
+            <span id="statDailyBadge" class="text-[11px] text-slate-500">Pagu Harian</span>
           </div>
           <p id="statDailySafe" class="num text-xl sm:text-2xl font-bold text-amber-300 mt-2">-</p>
           <p id="statDailySub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Rata-rata var: Rp 0/hr</p>
         </div>
 
-        <!-- 6. Proyeksi Akhir Bulan -->
+        <!-- 6. Adaptive: Proyeksi Akhir Bulan (Bulan Ini) vs Surplus Bersih (-Invest) (Lampau / Semua Waktu) -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-slate-400">Proyeksi Akhir Bulan</span>
+            <span id="statForecastTitle" class="text-xs font-medium text-slate-400">Proyeksi Akhir Bulan</span>
             <span id="statForecastBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">-</span>
           </div>
           <p id="statForecast" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
@@ -172,8 +172,8 @@
         </div>
       </section>
 
-      <!-- Budget Cap Monitoring -->
-      <section class="surface-card rounded-2xl p-5 sm:p-6">
+      <!-- Budget Cap Monitoring (Otomatis sembunyi pada mode "Semua Waktu") -->
+      <section id="budgetCapsSection" class="surface-card rounded-2xl p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4 sm:mb-5">
           <div>
             <h2 class="text-sm font-semibold text-white">Monitoring Budget Cap Kategori Kritis</h2>
@@ -223,7 +223,7 @@
 
       <!-- Charts Row 2: Burn Rate & Top Merchant / Weekday-Weekend -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-2">
+        <div id="burnRateCard" class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-2">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
             <div>
               <h2 class="text-sm font-semibold text-white">Laju Belanja Harian vs. Jalur Ideal</h2>
@@ -235,7 +235,7 @@
           </div>
         </div>
 
-        <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div id="topMerchantsCard" class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 class="text-sm font-semibold text-white">Top 5 Merchant & Pola Hari</h2>
             <p class="text-xs text-slate-400 mt-0.5 mb-4">Belanja variabel periode terpilih</p>
@@ -600,8 +600,11 @@
         .filter(r => r.tipe === "Pengeluaran" && r.kategori === "Tabungan & Investasi")
         .reduce((acc, r) => acc + r.nominal, 0);
 
+      const distinctMonthsCount = Math.max(1, new Set(rows.map(r => r.tanggal.slice(0, 7))).size);
       const prevYM = getPreviousYearMonth(selectedMonth);
-      let inMomLabel = selectedMonth === "ALL" ? "Seluruh periode tercatat" : `Periode ${selectedMonth}`;
+      let inMomLabel = selectedMonth === "ALL"
+        ? `Akumulasi ${distinctMonthsCount} bulan tercatat`
+        : `Periode ${selectedMonth}`;
       let outMomBadge = "";
 
       if (prevYM) {
@@ -642,23 +645,34 @@
       document.getElementById("statInvestSub").textContent = `Total akumulasi: ${formatShortRp(allTimeInvest)}`;
 
       const balEl = document.getElementById("statBalance");
+      const balBadgeEl = document.getElementById("statBalanceBadge");
       balEl.textContent = formatRp(operationalBalance);
       balEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-white" : "text-rose-400"}`;
+      balBadgeEl.textContent = selectedMonth === "ALL" ? "Total Operasional" : "Kas Berjalan";
 
       const netSubEl = document.getElementById("statNetSub");
       netSubEl.textContent = `Setelah Investasi: ${formatRp(netBalance)}`;
       netSubEl.className = `num text-xs mt-3 pt-2.5 border-t border-slate-800/70 ${netBalance >= 0 ? "text-slate-400" : "text-amber-300"}`;
 
+      // Adaptive Card 5 & Card 6
+      const dailyTitleEl = document.getElementById("statDailyTitle");
+      const dailyBadgeEl = document.getElementById("statDailyBadge");
       const dailyEl = document.getElementById("statDailySafe");
       const dailySubEl = document.getElementById("statDailySub");
+
+      const forecastTitleEl = document.getElementById("statForecastTitle");
       const forecastEl = document.getElementById("statForecast");
       const forecastSubEl = document.getElementById("statForecastSub");
       const forecastBadgeEl = document.getElementById("statForecastBadge");
 
+      const capsSection = document.getElementById("budgetCapsSection");
       const now = new Date();
       const currentYM = getCurrentYearMonth();
 
       if (selectedMonth === currentYM) {
+        // MODE 1: BULAN BERJALAN
+        capsSection.classList.remove("hidden");
+
         const dayOfMonth = now.getDate();
         const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         const remainingDays = Math.max(1, daysInMonth - dayOfMonth + 1);
@@ -666,6 +680,8 @@
         const avgVarDaily = variableOut / Math.max(1, dayOfMonth);
         const safeDaily = operationalBalance / remainingDays;
 
+        dailyTitleEl.textContent = "Batas Aman / Hari";
+        dailyBadgeEl.textContent = "Pagu Harian";
         dailyEl.textContent = operationalBalance > 0 ? formatRp(safeDaily) : formatRp(0);
         dailyEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${safeDaily >= avgVarDaily ? "text-emerald-400" : "text-amber-300"}`;
         dailySubEl.textContent = `Var: ${formatShortRp(avgVarDaily)}/hr (${remainingDays} hr tersisa)`;
@@ -673,6 +689,7 @@
         const projectedRemainingVar = avgVarDaily * futureDays;
         const projectedEndBalance = operationalBalance - projectedRemainingVar;
 
+        forecastTitleEl.textContent = "Proyeksi Akhir Bulan";
         forecastEl.textContent = formatRp(projectedEndBalance);
         if (projectedEndBalance >= totalInvest && projectedEndBalance > 0) {
           forecastEl.className = "num text-xl sm:text-2xl font-bold text-emerald-400 mt-2";
@@ -688,52 +705,84 @@
           forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/20";
         }
         forecastSubEl.textContent = `Est. belanja ${futureDays} hr ke depan: ${formatShortRp(projectedRemainingVar)}`;
-      } else {
-        const daysCount = selectedMonth === "ALL" ? Math.max(1, new Set(rows.map(r => r.tanggal)).size) : 30;
-        dailyEl.textContent = formatRp(variableOut / daysCount);
-        dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-300 mt-2";
-        dailySubEl.textContent = "Rata-rata belanja variabel/hari";
 
-        forecastEl.textContent = formatRp(operationalBalance);
-        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${operationalBalance >= 0 ? "text-slate-200" : "text-rose-400"}`;
-        forecastBadgeEl.textContent = "Aktual";
+      } else if (selectedMonth === "ALL") {
+        // MODE 2: SEMUA WAKTU (Sembunyikan Budget Cap Bulanan & Ubah Card 5-6 ke Metrik Historis)
+        capsSection.classList.add("hidden");
+
+        const avgMonthlyOut = totalOut / distinctMonthsCount;
+        const avgMonthlyVar = variableOut / distinctMonthsCount;
+
+        dailyTitleEl.textContent = "Rata-rata Belanja / Bulan";
+        dailyBadgeEl.textContent = "Historis";
+        dailyEl.textContent = formatRp(avgMonthlyOut);
+        dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-200 mt-2";
+        dailySubEl.textContent = `Var: ${formatShortRp(avgMonthlyVar)}/bln (${distinctMonthsCount} bln)`;
+
+        forecastTitleEl.textContent = "Surplus Bersih (-Invest)";
+        forecastEl.textContent = formatRp(netBalance);
+        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${netBalance >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+        forecastBadgeEl.textContent = "Akumulasi";
+        forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20";
+        forecastSubEl.textContent = `Rasio tabungan: ${investPct}% dari pemasukan`;
+
+      } else {
+        // MODE 3: BULAN LAMPAU SPESIFIK
+        capsSection.classList.remove("hidden");
+
+        const [y, m] = selectedMonth.split("-").map(Number);
+        const daysInPastMonth = new Date(y, m, 0).getDate();
+        const avgVarDaily = variableOut / daysInPastMonth;
+
+        dailyTitleEl.textContent = "Rata-rata Belanja / Hari";
+        dailyBadgeEl.textContent = "Aktual";
+        dailyEl.textContent = formatRp(avgVarDaily);
+        dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-200 mt-2";
+        dailySubEl.textContent = `Total var dibagi ${daysInPastMonth} hari`;
+
+        forecastTitleEl.textContent = "Surplus Bersih (-Invest)";
+        forecastEl.textContent = formatRp(netBalance);
+        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${netBalance >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+        forecastBadgeEl.textContent = "Final";
         forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
-        forecastSubEl.textContent = "Saldo operasional final periode ini";
+        forecastSubEl.textContent = `Rasio tabungan bulan ini: ${investPct}%`;
       }
 
-      const capsContainer = document.getElementById("budgetCapsContainer");
-      capsContainer.innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
-        const spent = catSpend[cat] || 0;
-        const ratio = spent / cap;
-        const pct = Math.min(100, (ratio * 100)).toFixed(0);
-        const sisa = cap - spent;
+      if (selectedMonth !== "ALL") {
+        const capsContainer = document.getElementById("budgetCapsContainer");
+        capsContainer.innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
+          const spent = catSpend[cat] || 0;
+          const ratio = spent / cap;
+          const pct = Math.min(100, (ratio * 100)).toFixed(0);
+          const sisa = cap - spent;
 
-        let barColor = "bg-sky-400";
-        let badgeClass = "text-slate-300 bg-slate-800/80";
-        if (ratio >= 1) {
-          barColor = "bg-rose-500";
-          badgeClass = "text-rose-300 bg-rose-500/15 border border-rose-500/30";
-        } else if (ratio >= 0.75) {
-          barColor = "bg-amber-400";
-          badgeClass = "text-amber-300 bg-amber-500/15 border border-amber-500/30";
-        }
+          let barColor = "bg-sky-400";
+          let badgeClass = "text-slate-300 bg-slate-800/80";
+          if (ratio >= 1) {
+            barColor = "bg-rose-500";
+            badgeClass = "text-rose-300 bg-rose-500/15 border border-rose-500/30";
+          } else if (ratio >= 0.75) {
+            barColor = "bg-amber-400";
+            badgeClass = "text-amber-300 bg-amber-500/15 border border-amber-500/30";
+          }
 
-        return `
-          <div class="inner-tile rounded-xl p-4">
-            <div class="flex justify-between items-center text-xs mb-2.5">
-              <span class="font-semibold text-slate-100">${cat}</span>
-              <span class="mono-num text-[11px] px-2 py-0.5 rounded-full ${badgeClass}">${(ratio * 100).toFixed(0)}%</span>
+          return `
+            <div class="inner-tile rounded-xl p-4">
+              <div class="flex justify-between items-center text-xs mb-2.5">
+                <span class="font-semibold text-slate-100">${cat}</span>
+                <span class="mono-num text-[11px] px-2 py-0.5 rounded-full ${badgeClass}">${(ratio * 100).toFixed(0)}%</span>
+              </div>
+              <div class="w-full bg-slate-800/90 h-1.5 rounded-full overflow-hidden mb-3">
+                <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="num flex justify-between text-[11px] text-slate-400">
+                <span>Terpakai: <strong class="text-slate-200 font-medium">${formatRp(spent)}</strong></span>
+                <span>${sisa >= 0 ? "Sisa: " + formatRp(sisa) : "Over: " + formatRp(Math.abs(sisa))}</span>
+              </div>
             </div>
-            <div class="w-full bg-slate-800/90 h-1.5 rounded-full overflow-hidden mb-3">
-              <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-            <div class="num flex justify-between text-[11px] text-slate-400">
-              <span>Terpakai: <strong class="text-slate-200 font-medium">${formatRp(spent)}</strong></span>
-              <span>${sisa >= 0 ? "Sisa: " + formatRp(sisa) : "Over: " + formatRp(Math.abs(sisa))}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
 
     function updateBurnRateAndInsights(rows, selectedMonth) {
@@ -802,9 +851,22 @@
         `).join("");
       }
 
+      // Sembunyikan grafik Burn Rate Harian saat "Semua Waktu" agar tidak tumpang tindih lintas bulan
+      const burnCard = document.getElementById("burnRateCard");
+      const merchantCard = document.getElementById("topMerchantsCard");
+
+      if (selectedMonth === "ALL") {
+        burnCard.classList.add("hidden");
+        merchantCard.classList.add("lg:col-span-3");
+        return;
+      } else {
+        burnCard.classList.remove("hidden");
+        merchantCard.classList.remove("lg:col-span-3");
+      }
+
       const now = new Date();
       const currentYM = getCurrentYearMonth();
-      const targetYM = selectedMonth === "ALL" ? currentYM : selectedMonth;
+      const targetYM = selectedMonth;
       const [y, m] = targetYM.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
       const cutoffDay = targetYM === currentYM ? now.getDate() : daysInMonth;
