@@ -603,7 +603,7 @@
       return trimmedSum / Math.max(1, dayOfMonth);
     }
 
-    async function loadData() {
+   async function loadData() {
       const icon = document.getElementById("refreshIcon");
       const syncBanner = document.getElementById("syncBanner");
       const syncDot = document.getElementById("syncDot");
@@ -613,11 +613,10 @@
       syncBanner.classList.remove("hidden", "bg-[#EA6D52]/15", "text-[#C4452B]");
       syncBanner.classList.add("bg-[#F4ECE6]", "text-[#6E6761]");
       syncDot.className = "w-2 h-2 rounded-full bg-[#F4B740] animate-ping";
-      syncText.textContent = "Menyinkronkan data terbaru dari Google Sheets...";
+      syncText.textContent = "Menyinkronkan data dari Google Sheets...";
 
       try {
-        const res = await fetch(`${API_URL}?t=${Date.now()}`, { redirect: "follow" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(API_URL);
         const payload = await res.json();
 
         const raw = Array.isArray(payload) ? payload : (payload.transactions || []);
@@ -643,13 +642,13 @@
         syncBanner.classList.remove("hidden", "bg-[#F4ECE6]", "text-[#6E6761]");
         syncBanner.classList.add("bg-[#EA6D52]/15", "text-[#C4452B]");
         syncDot.className = "w-2 h-2 rounded-full bg-[#EA6D52]";
-        syncText.textContent = `Gagal sinkronisasi (${err.message}). Klik Muat Ulang untuk mencoba lagi.`;
+        syncText.textContent = "Gagal sinkronisasi. Pastikan Brave Shields tidak memblokir script.google.com atau klik Muat Ulang.";
         console.error(err);
       } finally {
         if (icon) icon.classList.remove("animate-spin");
       }
     }
-
+    
     function populateMonthFilter() {
       const monthSelect = document.getElementById("monthFilter");
       const currentSelection = monthSelect.value;
