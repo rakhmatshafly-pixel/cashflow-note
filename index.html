@@ -8,7 +8,6 @@
     :root {
       --bg-outer: #DCE5DC;
       --bg-canvas: #F7F8F4;
-      --bg-sidebar: #F2F4EE;
       --bg-card: #FFFFFF;
       --bg-subtle: #F3F4EF;
       --border: #E8ECE4;
@@ -20,6 +19,8 @@
       --pink-card: #F5D5FA;
       --green-pill-bg: #E2F6EA;
       --green-pill-fg: #15803D;
+      --amber-pill-bg: #FEF3C7;
+      --amber-pill-fg: #B45309;
       --red-pill-bg: #FDE8E8;
       --red-pill-fg: #B91C1C;
       --ink: #181A17;
@@ -36,9 +37,8 @@
     .num { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
-    /* App Shell */
     .app-frame {
-      max-width: 1340px;
+      max-width: 1240px;
       margin: 0 auto;
       background: var(--bg-canvas);
       min-height: 100vh;
@@ -55,93 +55,67 @@
         overflow: hidden;
       }
     }
-    @media (min-width: 1024px) {
-      .app-frame { flex-direction: row; }
-    }
 
-    /* Sidebar */
-    .sidebar {
-      display: none;
-      width: 245px;
-      flex-shrink: 0;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      padding: 24px 18px;
-      flex-direction: column;
+    /* Top Bar (Tanpa Sidebar) */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-canvas);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    @media (min-width: 1024px) { .sidebar { display: flex; } }
+    @media (min-width: 1024px) { .topbar { padding: 14px 30px; } }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
     .logo {
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.04em;
       color: var(--ink);
-      padding: 0 10px 18px;
+      text-decoration: none;
     }
-    .workspace-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
+    .top-nav {
+      display: none;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-    .ws-icon {
-      width: 30px; height: 30px; border-radius: 9px;
+      gap: 6px;
       background: var(--bg-subtle);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700; color: var(--forest);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
-    .nav-menu { display: flex; flex-direction: column; gap: 4px; }
-    .nav-link {
-      display: flex; align-items: center; gap: 11px;
-      padding: 11px 14px; border-radius: 12px;
-      text-decoration: none; color: #4A4F47;
-      font-size: 13.5px; font-weight: 500; transition: .15s;
+    @media (min-width: 900px) { .top-nav { display: flex; } }
+
+    .nav-pill {
+      padding: 6px 13px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4A4F47;
+      transition: .15s;
     }
-    .nav-link:hover { background: rgba(255,255,255,.7); color: var(--ink); }
-    .nav-link.active {
+    .nav-pill:hover { color: var(--ink); }
+    .nav-pill.active {
       background: var(--lime);
       color: var(--ink);
       font-weight: 700;
     }
-    .nav-ico { width: 17px; height: 17px; opacity: 0.85; flex-shrink: 0; }
 
-    .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .avatar-circle {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--forest); color: #fff;
-      font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; flex-shrink: 0;
-    }
-    .online-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #22C55E; border: 2px solid var(--bg-sidebar);
-      position: absolute; bottom: -1px; right: -1px;
-    }
-
-    /* Main Workspace */
-    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-    .topbar {
-      height: 66px;
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--bg-canvas);
-    }
     .search-pill {
       display: flex; align-items: center; gap: 8px;
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 11px; padding: 7px 12px; width: 100%; max-width: 300px;
+      border-radius: 11px; padding: 7px 12px; width: 100%; max-width: 260px;
     }
     .search-pill input {
       border: 0; outline: 0; background: transparent;
@@ -160,10 +134,22 @@
     }
     .circle-btn:hover { border-color: var(--ink); color: var(--ink); }
 
+    .avatar-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--forest); color: #fff;
+      font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; flex-shrink: 0;
+    }
+    .online-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #22C55E; border: 2px solid var(--bg-canvas);
+      position: absolute; bottom: -1px; right: -1px;
+    }
+
     .content-pad { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
     @media (min-width: 1024px) { .content-pad { padding: 26px 30px 36px; } }
 
-    /* Page Title Row */
     .page-header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
@@ -185,7 +171,6 @@
       font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; outline: none;
     }
 
-    /* White Cards */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -199,7 +184,7 @@
     .card-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* 4-Column Top KPI Strip (Performance Over Time style) */
+    /* 4-Column Top KPI Strip */
     .kpi-grid {
       display: grid; grid-template-columns: 1fr; gap: 18px;
     }
@@ -218,16 +203,17 @@
       display: inline-flex; align-items: center; gap: 3px;
     }
     .delta-up { background: var(--green-pill-bg); color: var(--green-pill-fg); }
+    .delta-warn { background: var(--amber-pill-bg); color: var(--amber-pill-fg); }
     .delta-down { background: var(--red-pill-bg); color: var(--red-pill-fg); }
     .kpi-foot { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+    .kpi-foot-sub { font-size: 11px; color: #575D53; font-weight: 600; margin-top: 2px; }
 
-    /* Middle 2-Column Split (Campaign Performance + Schedule Campaign style) */
+    /* Middle 2-Column Split */
     .mid-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
     @media (min-width: 1024px) { .mid-grid { grid-template-columns: 1.15fr 1fr; } }
 
     .big-figure { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; }
 
-    /* Week Calendar Strip inside Right Card */
     .cal-strip {
       display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
       margin: 14px 0 18px; gap: 4px;
@@ -242,11 +228,10 @@
       background: #EDE9FE; color: #5B21B6; font-weight: 700;
     }
 
-    /* Pastel Schedule Blocks (Yellow & Pink-Lavender) */
     .sched-group-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
     .sched-block {
       border-radius: 14px; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
       margin-bottom: 12px;
     }
     .sched-yellow { background: var(--yellow-card); }
@@ -258,11 +243,60 @@
       font-weight: 700; font-size: 13px; flex-shrink: 0;
     }
 
-    /* Progress Bars for Caps */
-    .cap-row { margin-bottom: 11px; cursor: pointer; }
+    /* Checklist Tagihan Rutin */
+    .bill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(24, 26, 23, 0.12);
+      font-size: 12px;
+    }
+    .bill-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .bill-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .bill-lunas { background: #DCFCE7; color: #166534; }
+    .bill-sebagian { background: #FEF9C3; color: #854D0E; border: 1px solid #FACC15; }
+    .bill-cadang { background: rgba(255,255,255,0.75); color: #3F3F46; }
+
+    /* Budget Caps + Time-Pace Marker */
+    .cap-row { margin-bottom: 13px; cursor: pointer; }
     .cap-row:last-child { margin-bottom: 0; }
-    .bar-bg { width: 100%; height: 7px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin-top: 5px; }
-    .bar-fg { height: 7px; border-radius: 99px; transition: width .3s; }
+    .bar-bg {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.72);
+      border-radius: 99px;
+      overflow: visible;
+      margin-top: 6px;
+    }
+    .bar-fg { height: 8px; border-radius: 99px; transition: width .3s; }
+    .pace-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2.5px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(24, 26, 23, 0.45);
+      border-radius: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .cap-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #4A4F47;
+      margin-top: 4px;
+      font-weight: 600;
+    }
 
     /* Table & Filters */
     .chip-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
@@ -297,271 +331,228 @@
   </style>
 </head>
 <body>
-  <div class="app-frame">
+  <div id="topSection" class="app-frame">
 
-    <!-- LEFT SIDEBAR (Emitly Style) -->
-    <aside class="sidebar">
-      <div>
-        <div class="logo">cashflow.</div>
-
-        <div class="workspace-box">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="ws-icon">S&amp;U</div>
-            <div>
-              <div style="font-size:12.5px;font-weight:700">Kas Keluarga</div>
-              <div style="font-size:11px;color:var(--muted)">Google Sheets Live</div>
-            </div>
-          </div>
-          <span style="font-size:11px;color:var(--muted)">⌄</span>
-        </div>
-
-        <nav class="nav-menu">
-          <a href="#topSection" class="nav-link active">
-            <svg class="nav-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Overview
-          </a>
-          <a href="#perfSection" class="nav-link">
-            <svg class="nav-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            Performa Bulanan
-          </a>
-          <a href="#scheduleSection" class="nav-link">
-            <svg class="nav-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Tagihan &amp; Pagu
-          </a>
-          <a href="#historySection" class="nav-link">
-            <svg class="nav-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-            Riwayat Transaksi
-          </a>
+    <!-- TOP BAR (Tanpa Sidebar) -->
+    <header class="topbar">
+      <div class="brand-group">
+        <a href="#topSection" class="logo">cashflow.</a>
+        <nav class="top-nav">
+          <a href="#topSection" class="nav-pill active">Overview</a>
+          <a href="#perfSection" class="nav-pill">Performa Bulanan</a>
+          <a href="#scheduleSection" class="nav-pill">Tagihan &amp; Pagu</a>
+          <a href="#historySection" class="nav-pill">Riwayat Transaksi</a>
         </nav>
       </div>
 
-      <div class="sidebar-footer">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          <div class="avatar-circle">S<span class="online-dot"></span></div>
-          <div style="min-width:0">
-            <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Shafly &amp; Ulfa</div>
-            <div style="font-size:11px;color:var(--muted)">Bekasi • Rumah Tangga</div>
-          </div>
-        </div>
-        <button onclick="togglePrivacy()" title="Sembunyikan/Tampilkan Angka" style="background:none;border:0;cursor:pointer;color:var(--muted);font-size:14px">👁</button>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div id="topSection" class="main-area">
-
-      <!-- TOP BAR -->
-      <header class="topbar">
+      <div class="top-actions">
         <div class="search-pill">
           <span style="color:var(--muted);font-size:13px">🔍</span>
-          <input type="text" id="searchInput" placeholder="Cari transaksi / merchant..." />
+          <input type="text" id="searchInput" placeholder="Cari transaksi..." />
           <span class="kbd-tag">⌘ K</span>
         </div>
-
-        <div class="top-actions">
-          <button class="circle-btn" onclick="togglePrivacy()" title="Mode Privasi Angka">👁</button>
-          <button class="circle-btn" onclick="exportCSV()" title="Download CSV">↓</button>
-          <div style="display:flex;align-items:center;gap:8px;padding-left:6px">
-            <div class="avatar-circle" style="width:32px;height:32px;font-size:11px">S&amp;U</div>
-            <div class="hidden" style="display:block">
-              <div style="font-size:12px;font-weight:700;line-height:1.2">Shafly &amp; Ulfa</div>
-              <div id="syncMiniLabel" style="font-size:10.5px;color:var(--muted)">Sinkron otomatis</div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <!-- BODY -->
-      <div class="content-pad">
-
-        <!-- Sync Banner (Only shows when loading/error) -->
-        <div id="syncBanner" class="sync-pill hidden">
-          <span id="syncText">Menyinkronkan data dari Google Sheets...</span>
-          <button onclick="loadData()" style="background:none;border:0;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit">Coba Lagi</button>
-        </div>
-
-        <!-- HEADER ROW -->
-        <div class="page-header">
+        <button class="circle-btn" onclick="togglePrivacy()" title="Mode Privasi Angka">👁</button>
+        <button class="circle-btn" onclick="exportCSV()" title="Download CSV">↓</button>
+        <div style="display:flex;align-items:center;gap:8px;padding-left:4px">
+          <div class="avatar-circle">S&amp;U<span class="online-dot"></span></div>
           <div>
-            <h1 class="page-title">Dashboard</h1>
-            <p class="page-sub"><strong>Ringkasan keuangan</strong>, pantau arus kas masuk, keluar, dan batas harian.</p>
+            <div style="font-size:12px;font-weight:700;line-height:1.2">Shafly &amp; Ulfa</div>
+            <div id="syncMiniLabel" style="font-size:10.5px;color:var(--muted)">Sinkron otomatis</div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <select id="monthFilter" class="pill-select"><option value="ALL">Semua Waktu</option></select>
-            <button class="btn-forest" onclick="loadData()">
-              <span>↻</span>
-              <span>Sinkron Data</span>
-            </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BODY -->
+    <div class="content-pad">
+
+      <!-- Sync Banner -->
+      <div id="syncBanner" class="sync-pill hidden">
+        <span id="syncText">Menyinkronkan data dari Google Sheets...</span>
+        <button onclick="loadData()" style="background:none;border:0;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit">Coba Lagi</button>
+      </div>
+
+      <!-- HEADER ROW -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub"><strong>Ringkasan keuangan</strong>, pantau arus kas masuk, keluar, dan proyeksi realistis.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <select id="monthFilter" class="pill-select"><option value="ALL">Semua Waktu</option></select>
+          <button class="btn-forest" onclick="loadData()">
+            <span>↻</span>
+            <span>Sinkron Data</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 1: 4 KPI COLUMNS -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Arus Kas Periode</h2>
+            <p id="periodDateLabel" class="card-date">Memuat periode...</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button onclick="toggleExcludeFixed()" id="toggleFixedBtn" class="pill-select" style="font-weight:500">Sembunyikan Tetap</button>
           </div>
         </div>
 
-        <!-- CARD 1: PERFORMANCE OVER TIME (4 KPI COLUMNS) -->
-        <section class="card">
-          <div class="card-head">
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-label">Pemasukan</div>
+            <div class="kpi-value-row">
+              <span id="statIn" class="kpi-num num">Rp 0</span>
+              <span id="inDeltaPill" class="delta-pill delta-up">+0% ▲</span>
+            </div>
+            <div id="statInSub" class="kpi-foot">Total kas masuk</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">Pengeluaran Riil</div>
+            <div class="kpi-value-row">
+              <span id="statOut" class="kpi-num num">Rp 0</span>
+              <span id="outRatioPill" class="delta-pill delta-down">0% ▼</span>
+            </div>
+            <div id="statOutSub" class="kpi-foot num">Tetap Rp 0 • Var Rp 0</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-label">Tabungan &amp; Invest</div>
+            <div class="kpi-value-row">
+              <span id="statInvest" class="kpi-num num">Rp 0</span>
+              <span id="investRatePill" class="delta-pill delta-up">0% ▲</span>
+            </div>
+            <div id="statInvestSub" class="kpi-foot num">Akumulasi total Rp 0</div>
+          </div>
+
+          <!-- KPI 4: Batas Aman Harian + Trimmed Daily Rate & Proyeksi Akhir Bulan -->
+          <div class="kpi-cell">
+            <div class="kpi-label">Batas Aman Harian</div>
+            <div class="kpi-value-row">
+              <span id="statDailySafe" class="kpi-num num">Rp 0</span>
+              <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
+            </div>
+            <div id="statForecastSub" class="kpi-foot num">Proyeksi akhir: Rp 0</div>
+            <div id="statNetForecastSub" class="kpi-foot-sub num">Net setelah invest: Rp 0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIDDLE 2-COLUMN SECTION -->
+      <section class="mid-grid">
+
+        <!-- LEFT: 6-MONTH BAR CHART + AVG LINE -->
+        <div id="perfSection" class="card">
+          <div class="card-head" style="margin-bottom:8px">
             <div>
-              <h2 class="card-title">Arus Kas Periode</h2>
-              <p id="periodDateLabel" class="card-date">Memuat periode...</p>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <button onclick="toggleExcludeFixed()" id="toggleFixedBtn" class="pill-select" style="font-weight:500">Sembunyikan Tetap</button>
+              <h2 class="card-title">Sisa Operasional &amp; Tren</h2>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+                <span id="statBalance" class="big-figure num">Rp 0</span>
+                <span id="balanceDeltaPill" class="delta-pill delta-up">↑ Surplus</span>
+                <span style="font-size:12px;color:var(--muted)">kas bersih</span>
+              </div>
+              <p id="chartSubDate" class="card-date">Pengeluaran riil 6 bulan terakhir (batang oranye = bulan aktif)</p>
             </div>
           </div>
 
-          <div class="kpi-grid">
-            <div class="kpi-cell">
-              <div class="kpi-label">Pemasukan</div>
-              <div class="kpi-value-row">
-                <span id="statIn" class="kpi-num num">Rp 0</span>
-                <span id="inDeltaPill" class="delta-pill delta-up">+0% ▲</span>
-              </div>
-              <div id="statInSub" class="kpi-foot">Total kas masuk</div>
-            </div>
+          <div id="monthlyBarSvg" style="width:100%;height:230px;margin-top:10px"></div>
+        </div>
 
-            <div class="kpi-cell">
-              <div class="kpi-label">Pengeluaran Riil</div>
-              <div class="kpi-value-row">
-                <span id="statOut" class="kpi-num num">Rp 0</span>
-                <span id="outRatioPill" class="delta-pill delta-down">0% ▼</span>
-              </div>
-              <div id="statOutSub" class="kpi-foot num">Tetap Rp 0 • Var Rp 0</div>
-            </div>
-
-            <div class="kpi-cell">
-              <div class="kpi-label">Tabungan &amp; Invest</div>
-              <div class="kpi-value-row">
-                <span id="statInvest" class="kpi-num num">Rp 0</span>
-                <span id="investRatePill" class="delta-pill delta-up">0% ▲</span>
-              </div>
-              <div id="statInvestSub" class="kpi-foot num">Akumulasi total Rp 0</div>
-            </div>
-
-            <div class="kpi-cell">
-              <div class="kpi-label">Batas Aman Harian</div>
-              <div class="kpi-value-row">
-                <span id="statDailySafe" class="kpi-num num">Rp 0</span>
-                <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
-              </div>
-              <div id="statForecastSub" class="kpi-foot num">Proyeksi akhir: Rp 0</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- MIDDLE 2-COLUMN SECTION -->
-        <section class="mid-grid">
-
-          <!-- LEFT: CAMPAIGN PERFORMANCE STYLE (6-MONTH BAR CHART + AVG LINE) -->
-          <div id="perfSection" class="card">
-            <div class="card-head" style="margin-bottom:8px">
-              <div>
-                <h2 class="card-title">Sisa Operasional &amp; Tren</h2>
-                <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
-                  <span id="statBalance" class="big-figure num">Rp 0</span>
-                  <span id="balanceDeltaPill" class="delta-pill delta-up">↑ Sehat</span>
-                  <span style="font-size:12px;color:var(--muted)">kas bersih</span>
-                </div>
-                <p id="chartSubDate" class="card-date">Pengeluaran riil 6 bulan terakhir (batang oranye = bulan aktif)</p>
-              </div>
-            </div>
-
-            <!-- Native SVG Rounded Bar Chart -->
-            <div id="monthlyBarSvg" style="width:100%;height:225px;margin-top:10px"></div>
-          </div>
-
-          <!-- RIGHT: SCHEDULE CAMPAIGN STYLE (CALENDAR STRIP + PASTEL CARDS) -->
-          <div id="scheduleSection" class="card">
-            <div class="card-head" style="margin-bottom:6px">
-              <div>
-                <h2 class="card-title">Tagihan &amp; Pagu Kritis</h2>
-                <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
-              </div>
-              <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
-            </div>
-
-            <!-- 7-Day Week Strip -->
-            <div id="weekCalendarStrip" class="cal-strip"></div>
-
-            <!-- Yellow Card: Tagihan Rutin -->
-            <div class="sched-group-lbl">Tagihan Rutin Bulan Ini</div>
-            <div class="sched-block sched-yellow">
-              <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-                <div class="sched-ico">⚡</div>
-                <div id="recurringSummaryBox" style="min-width:0;flex:1">
-                  <div style="font-size:13.5px;font-weight:700">Memuat Tagihan Rutin...</div>
-                  <div style="font-size:11.5px;color:#57534E">Sinkron dengan tab Tagihan_Rutin</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Pink-Lavender Card: Pagu Kategori Kritis -->
-            <div class="sched-group-lbl" style="margin-top:12px">Pagu Kategori Kritis</div>
-            <div class="sched-block sched-pink" style="display:block">
-              <div id="budgetCapsContainer"></div>
-            </div>
-          </div>
-
-        </section>
-
-        <!-- BOTTOM: TRANSACTION HISTORY TABLE -->
-        <section id="historySection" class="card">
-          <div class="card-head">
+        <!-- RIGHT: CALENDAR STRIP + PASTEL CARDS -->
+        <div id="scheduleSection" class="card">
+          <div class="card-head" style="margin-bottom:6px">
             <div>
-              <div style="display:flex;align-items:center;gap:8px">
-                <h2 class="card-title">Riwayat Transaksi</h2>
-                <button id="resetFilterBtn" onclick="resetFilters()" class="delta-pill delta-down hidden" style="border:0;cursor:pointer">× Reset</button>
+              <h2 class="card-title">Tagihan &amp; Pagu Kritis</h2>
+              <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
+            </div>
+            <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
+          </div>
+
+          <div id="weekCalendarStrip" class="cal-strip"></div>
+
+          <!-- Yellow Card: Checklist Tagihan Rutin (Lunas vs Sebagian vs Cadangkan) -->
+          <div class="sched-group-lbl">Checklist Tagihan Rutin Bulan Ini</div>
+          <div class="sched-block sched-yellow">
+            <div style="display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1">
+              <div class="sched-ico">⚡</div>
+              <div id="recurringSummaryBox" style="min-width:0;flex:1">
+                <div style="font-size:13.5px;font-weight:700">Memuat Tagihan Rutin...</div>
+                <div style="font-size:11.5px;color:#57534E">Sinkron dengan tab Tagihan_Rutin</div>
               </div>
-              <p id="txCountLabel" class="card-date num">0 transaksi ditampilkan</p>
-            </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:8px">
-              <select id="categoryFilter" class="pill-select"><option value="ALL">Semua Kategori</option></select>
-              <select id="methodFilter" class="pill-select"><option value="ALL">Semua Bank</option></select>
-              <select id="channelFilter" class="pill-select">
-                <option value="ALL">Semua Kanal</option>
-                <option value="QRIS">QRIS</option>
-                <option value="Transfer">Transfer</option>
-                <option value="Debit">Debit</option>
-                <option value="Top-up">Top-up</option>
-                <option value="Cash">Cash</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
             </div>
           </div>
 
-          <div class="chip-row">
-            <button class="chip active" data-chip="ALL" onclick="setQuickChip('ALL')">Semua</button>
-            <button class="chip" data-chip="INCOME" onclick="setQuickChip('INCOME')">Pemasukan</button>
-            <button class="chip" data-chip="FIXED" onclick="setQuickChip('FIXED')">Pengeluaran Tetap</button>
-            <button class="chip" data-chip="VARIABLE" onclick="setQuickChip('VARIABLE')">Belanja Harian</button>
-            <button class="chip" data-chip="INVEST" onclick="setQuickChip('INVEST')">Tabungan &amp; Investasi</button>
+          <!-- Pink-Lavender Card: Pagu Kategori Kritis + Time-Pace Marker -->
+          <div class="sched-group-lbl" style="margin-top:12px">Pagu Kategori Kritis</div>
+          <div class="sched-block sched-pink" style="display:block">
+            <div id="budgetCapsContainer"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- BOTTOM: TRANSACTION HISTORY TABLE -->
+      <section id="historySection" class="card">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <h2 class="card-title">Riwayat Transaksi</h2>
+              <button id="resetFilterBtn" onclick="resetFilters()" class="delta-pill delta-down hidden" style="border:0;cursor:pointer">× Reset</button>
+            </div>
+            <p id="txCountLabel" class="card-date num">0 transaksi ditampilkan</p>
           </div>
 
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Kategori</th>
-                  <th>Catatan</th>
-                  <th>Bank &amp; Kanal</th>
-                  <th style="text-align:right">Nominal</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody"></tbody>
-            </table>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <select id="categoryFilter" class="pill-select"><option value="ALL">Semua Kategori</option></select>
+            <select id="methodFilter" class="pill-select"><option value="ALL">Semua Bank</option></select>
+            <select id="channelFilter" class="pill-select">
+              <option value="ALL">Semua Kanal</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Debit">Debit</option>
+              <option value="Top-up">Top-up</option>
+              <option value="Cash">Cash</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
           </div>
+        </div>
 
-          <div id="paginationWrap" class="hidden" style="text-align:center;margin-top:14px">
-            <button id="showAllBtn" class="pill-select" onclick="toggleShowAll()">Tampilkan Semua</button>
-          </div>
-        </section>
+        <div class="chip-row">
+          <button class="chip active" data-chip="ALL" onclick="setQuickChip('ALL')">Semua</button>
+          <button class="chip" data-chip="INCOME" onclick="setQuickChip('INCOME')">Pemasukan</button>
+          <button class="chip" data-chip="FIXED" onclick="setQuickChip('FIXED')">Pengeluaran Tetap</button>
+          <button class="chip" data-chip="VARIABLE" onclick="setQuickChip('VARIABLE')">Belanja Harian</button>
+          <button class="chip" data-chip="INVEST" onclick="setQuickChip('INVEST')">Tabungan &amp; Investasi</button>
+        </div>
 
-      </div>
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Catatan</th>
+                <th>Bank &amp; Kanal</th>
+                <th style="text-align:right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="paginationWrap" class="hidden" style="text-align:center;margin-top:14px">
+          <button id="showAllBtn" class="pill-select" onclick="toggleShowAll()">Tampilkan Semua</button>
+        </div>
+      </section>
+
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v1";
+    const CACHE_KEY = "cashflow_emitly_cache_v3";
 
     const CATEGORY_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -654,7 +645,6 @@
       renderTable(filteredTransactions);
     }
 
-    // Render Week Calendar Strip (Emitly right card top)
     function renderWeekStrip() {
       const now = new Date();
       const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -662,7 +652,6 @@
       document.getElementById("calMonthTitle").textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById("periodDateLabel").textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
-      // Monday as first day of week
       const currentDay = now.getDay();
       const diffToMon = currentDay === 0 ? -6 : 1 - currentDay;
       const monday = new Date(now);
@@ -683,12 +672,11 @@
       document.getElementById("weekCalendarStrip").innerHTML = html;
     }
 
-    // JSONP Loader (Kebal CORS / Brave Shields)
     function loadViaJsonp(url) {
       return new Promise((resolve, reject) => {
         const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
         const script = document.createElement("script");
-        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 6000);
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 6500);
         function cleanup() {
           clearTimeout(timer);
           delete window[cb];
@@ -706,12 +694,12 @@
       recurringBills = Array.isArray(payload) ? [] : (payload.bills || []);
 
       allTransactions = raw.map(row => {
-        const tanggal = String(row["Tanggal"] || "").trim();
+        const tanggal = String(row["Tanggal"] || "").trim().slice(0, 10);
         const tipe = String(row["Tipe"] || "").trim();
         const kategori = String(row["Kategori"] || "Lainnya").trim();
         const metode = String(row["Metode"] || "Lainnya").trim();
         const catatan = String(row["Catatan"] || "-").trim();
-        const nominal = Number(String(row["Nominal"] || "0").replace(/[^\d.-]/g, "")) || 0;
+        const nominal = Number(String(row["Nominal"] || "0").replace(/\./g, "").replace(/[^\d-]/g, "")) || 0;
         const kanal = detectChannel(catatan, metode);
         return { tanggal, tipe, kategori, metode, catatan, nominal, kanal };
       }).filter(r => r.tanggal && r.nominal > 0);
@@ -754,7 +742,7 @@
         if (!hasCache) {
           banner.classList.remove("hidden");
           banner.classList.add("err");
-          syncText.textContent = "Gagal terhubung ke Apps Script. Pastikan Code.gs sudah di-Deploy ulang dengan dukungan callback & akses Anyone.";
+          syncText.textContent = "Gagal terhubung ke Apps Script. Pastikan Code.gs sudah di-Deploy ulang sebagai New version dengan akses Anyone.";
         }
       }
     }
@@ -831,6 +819,7 @@
 
     function updateKPIsAndSchedule(rows, selectedMonth) {
       let totalIn = 0, totalOut = 0, fixedOut = 0, varOut = 0, totalInvest = 0, catSpend = {};
+      let expenseList = [];
 
       rows.forEach(r => {
         if (r.tipe === "Pemasukan") totalIn += r.nominal;
@@ -838,9 +827,11 @@
           if (r.kategori === "Tabungan & Investasi") totalInvest += r.nominal;
           else {
             totalOut += r.nominal;
-            if (FIXED_CATEGORIES.has(r.kategori)) fixedOut += r.nominal;
+            const isFixed = FIXED_CATEGORIES.has(r.kategori);
+            if (isFixed) fixedOut += r.nominal;
             else varOut += r.nominal;
             catSpend[r.kategori] = (catSpend[r.kategori] || 0) + r.nominal;
+            expenseList.push({ ...r, isFixed });
           }
         }
       });
@@ -873,22 +864,40 @@
       document.getElementById("statInvestSub").textContent = `Total akumulasi ${formatShortRp(allTimeInvest)}`;
       document.getElementById("statBalance").textContent = formatRp(opBalance);
 
-      // Evaluate Recurring Bills
-      const expenseRows = rows.filter(r => r.tipe === "Pengeluaran");
+      // 2. STATUS CHECKLIST TAGIHAN RUTIN (Lunas >= 90% vs Sebagian vs Cadangkan)
+      const now = new Date();
+      const curYM = getCurrentYM();
+      const isCurrentMonth = selectedMonth === curYM;
+
       let unpaidReserve = 0;
       const billItems = (recurringBills || []).map(b => {
-        const paid = expenseRows
+        const paid = expenseList
           .filter(r => b.keywords.some(kw => `${r.catatan} ${r.kategori}`.toLowerCase().includes(kw.toLowerCase())))
           .reduce((s, r) => s + r.nominal, 0);
         const isPaid = paid >= b.estimate * 0.9;
+        const isPartial = !isPaid && paid > 0;
         const rem = isPaid ? 0 : Math.max(0, b.estimate - paid);
-        if (!isPaid) unpaidReserve += rem;
-        return { name: b.name, paid, rem, isPaid };
+
+        if (isCurrentMonth && !isPaid) {
+          unpaidReserve += rem;
+        }
+        return {
+          name: b.name,
+          estimate: b.estimate,
+          paid,
+          rem,
+          status: isPaid ? "Lunas" : (isPartial ? "Sebagian" : "Cadangkan")
+        };
       });
 
-      document.getElementById("reserveSummaryBadge").textContent = unpaidReserve > 0
-        ? `Cadangan: ${formatShortRp(unpaidReserve)}`
-        : "Tagihan Lunas ✓";
+      const reserveBadge = document.getElementById("reserveSummaryBadge");
+      if (unpaidReserve > 0) {
+        reserveBadge.className = "delta-pill delta-warn";
+        reserveBadge.textContent = `Cadangan: ${formatShortRp(unpaidReserve)}`;
+      } else {
+        reserveBadge.className = "delta-pill delta-up";
+        reserveBadge.textContent = "Tagihan Lunas ✓";
+      }
 
       const recBox = document.getElementById("recurringSummaryBox");
       if (billItems.length === 0) {
@@ -897,36 +906,71 @@
           <div style="font-size:11.5px;color:#57534E">Tambahkan tab Tagihan_Rutin di Google Sheets untuk cadangan otomatis</div>
         `;
       } else {
-        const unpaidList = billItems.filter(b => !b.isPaid);
-        const titleStr = unpaidList.length > 0
-          ? `${unpaidList.length} Tagihan Belum Lunas (${unpaidList.map(x => x.name).join(", ")})`
-          : `Semua ${billItems.length} Tagihan Rutin Lunas`;
-        const subStr = billItems.map(b => `${b.name}: ${b.isPaid ? "Lunas" : "Sisa " + formatShortRp(b.rem)}`).join(" • ");
-        recBox.innerHTML = `
-          <div style="font-size:13px;font-weight:700">${titleStr}</div>
-          <div class="num" style="font-size:11.5px;color:#57534E;margin-top:2px">${subStr}</div>
-        `;
+        recBox.innerHTML = billItems.map(b => {
+          const badgeCls = b.status === "Lunas" ? "bill-lunas" : (b.status === "Sebagian" ? "bill-sebagian" : "bill-cadang");
+          const rightInfo = b.status === "Lunas"
+            ? `${formatShortRp(b.paid)}`
+            : (b.status === "Sebagian" ? `Terbayar ${formatShortRp(b.paid)} • Sisa ${formatShortRp(b.rem)}` : `Est. ${formatShortRp(b.estimate)}`);
+          return `
+            <div class="bill-item">
+              <div style="min-width:0">
+                <div style="font-weight:700;color:#181A17">${b.name}</div>
+                <div class="num" style="font-size:11px;color:#57534E">${rightInfo}</div>
+              </div>
+              <span class="bill-badge ${badgeCls}">${b.status}</span>
+            </div>
+          `;
+        }).join("");
       }
 
-      // Daily Safe Limit & Forecast
-      const now = new Date();
-      const curYM = getCurrentYM();
+      // 1. PROYEKSI AKHIR BULAN REALISTIS (TRIMMED DAILY RATE) & POSISI SETELAH INVESTASI
       const dayOfMonth = now.getDate();
-      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const remDays = Math.max(1, daysInMonth - dayOfMonth + 1);
+      const daysInMonth = isCurrentMonth
+        ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+        : (selectedMonth !== "ALL" && selectedMonth.length === 7
+            ? new Date(Number(selectedMonth.slice(0, 4)), Number(selectedMonth.slice(5, 7)), 0).getDate()
+            : 30);
+
+      const elapsedDays = isCurrentMonth ? Math.max(1, dayOfMonth) : daysInMonth;
+      const remDays = isCurrentMonth ? Math.max(1, daysInMonth - dayOfMonth + 1) : 30;
+      const remAfterToday = isCurrentMonth ? Math.max(0, daysInMonth - dayOfMonth) : 0;
+
+      // Kecualikan tagihan rutin & 2 outlier variabel terbesar untuk laju belanja harian realistis
+      const nonRecurringVars = expenseList
+        .filter(e => !e.isFixed && !(recurringBills || []).some(b => b.keywords.some(kw => `${e.catatan} ${e.kategori}`.toLowerCase().includes(kw.toLowerCase()))))
+        .map(e => e.nominal)
+        .sort((a, b) => b - a);
+
+      let trimmedVarTotal = nonRecurringVars.reduce((s, v) => s + v, 0);
+      if (elapsedDays >= 5 && nonRecurringVars.length >= 4) {
+        trimmedVarTotal -= (nonRecurringVars[0] + nonRecurringVars[1]);
+      }
+      const trimmedDailyRate = trimmedVarTotal / elapsedDays;
+
       const freeBal = opBalance - unpaidReserve;
-      const safeDaily = selectedMonth === curYM ? Math.max(0, freeBal / remDays) : Math.max(0, opBalance / 30);
+      const safeDaily = isCurrentMonth ? Math.max(0, freeBal / remDays) : Math.max(0, opBalance / 30);
+
+      const projectedMonthEnd = isCurrentMonth
+        ? (opBalance - unpaidReserve - (trimmedDailyRate * remAfterToday))
+        : opBalance;
+      const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
       document.getElementById("statDailySafe").textContent = formatShortRp(safeDaily);
-      document.getElementById("statForecastSub").textContent = selectedMonth === curYM
-        ? `Sisa ${remDays} hari • Bebas tagihan: ${formatShortRp(freeBal)}`
-        : `Periode ${selectedMonth}`;
+      document.getElementById("statForecastSub").textContent = isCurrentMonth
+        ? `Proyeksi akhir: ${formatShortRp(projectedMonthEnd)} (laju ${formatShortRp(trimmedDailyRate)}/hr)`
+        : `Periode ${selectedMonth} • Sisa ${remDays} hr`;
+      document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
 
       const statusPill = document.getElementById("statusOrbPill");
       const balPill = document.getElementById("balanceDeltaPill");
-      if (freeBal > 0) {
+      if (freeBal > 0 && projectedMonthEnd >= 0) {
         statusPill.className = "delta-pill delta-up";
         statusPill.textContent = "AMAN ▲";
+        balPill.className = "delta-pill delta-up";
+        balPill.textContent = "↑ Surplus";
+      } else if (freeBal > 0) {
+        statusPill.className = "delta-pill delta-warn";
+        statusPill.textContent = "WASPADA •";
         balPill.className = "delta-pill delta-up";
         balPill.textContent = "↑ Surplus";
       } else {
@@ -936,12 +980,17 @@
         balPill.textContent = "↓ Defisit";
       }
 
-      // Budget Caps inside Pink Card
+      // 3. INDIKATOR LAJU HARI (TIME-PACE MARKER) & JATAH HARIAN DI BUDGET CAP KRITIS
+      const timePacePct = isCurrentMonth ? Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100)) : 100;
+
       document.getElementById("budgetCapsContainer").innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
         const spent = catSpend[cat] || 0;
+        const sisa = cap - spent;
         const ratio = spent / cap;
         const pct = Math.min(100, Math.round(ratio * 100));
-        const barCol = ratio >= 1 ? "#DC2626" : (ratio >= 0.75 ? "#D97706" : "#134237");
+        const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
+        const jatahHarian = sisa > 0 ? `${formatShortRp(sisa / remDays)}/hr` : "Habis";
+
         return `
           <div class="cap-row" onclick="filterByCategory('${cat}')">
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
@@ -950,13 +999,17 @@
             </div>
             <div class="bar-bg">
               <div class="bar-fg" style="width:${pct}%;background:${barCol}"></div>
+              ${isCurrentMonth ? `<div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>` : ""}
+            </div>
+            <div class="cap-meta-row num">
+              <span>Posisi hari: ${timePacePct}%</span>
+              <span>Jatah: ${jatahHarian}</span>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // Native SVG Rounded Bar Chart (Matches Emitly Campaign Performance)
     function renderEmitlyBarChart(selectedMonth) {
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
       const map = {};
@@ -978,7 +1031,7 @@
       const maxVal = Math.max(100000, ...vals);
       const avgVal = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
 
-      const W = 520, H = 215, padL = 14, padR = 14, padT = 16, padB = 28;
+      const W = 520, H = 220, padL = 14, padR = 14, padT = 16, padB = 28;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const colW = plotW / keys.length;
       const barW = Math.min(54, colW * 0.68);
@@ -1010,8 +1063,8 @@
       const avgTag = `
         <line x1="${padL}" y1="${avgY}" x2="${W - padR}" y2="${avgY}" stroke="#A3ABA0" stroke-width="1.2" stroke-dasharray="3,3"/>
         <g transform="translate(${padL + 2}, ${Math.max(2, Number(avgY) - 11)})">
-          <rect width="96" height="21" rx="5" fill="#134237"/>
-          <text x="48" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Avg ${formatShortRp(avgVal)}</text>
+          <rect width="98" height="21" rx="5" fill="#134237"/>
+          <text x="49" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Avg ${formatShortRp(avgVal)}</text>
         </g>
       `;
 
@@ -1086,7 +1139,13 @@
       URL.revokeObjectURL(url);
     }
 
-    // Keyboard shortcut Cmd/Ctrl + K for search
+    document.querySelectorAll(".nav-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".nav-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+      });
+    });
+
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
