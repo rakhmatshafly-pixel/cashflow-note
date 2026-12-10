@@ -4,414 +4,538 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cashflow Note — Dashboard Keluarga</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-outer: #E8DDD5;
       --bg-sidebar: #F4ECE6;
       --bg-main: #FFFFFF;
       --bg-mint: #E4F1EE;
-      --accent-teal: #6AB9AD;
-      --accent-coral: #EA6D52;
-      --accent-gold: #F4B740;
-      --text-ink: #1E1C1A;
-      --text-muted: #938C86;
+      --bg-soft: #F9F6F3;
+      --border: #EFEAE6;
+      --border-warm: #E6DBD3;
+      --teal: #6AB9AD;
+      --teal-dark: #2E7D70;
+      --coral: #EA6D52;
+      --gold: #F4B740;
+      --blue: #5299D3;
+      --ink: #1E1C1A;
+      --muted: #8C847E;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-outer);
-      color: var(--text-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
     }
-    .font-serif-editorial {
-      font-family: 'Fraunces', Georgia, serif;
+    .serif {
+      font-family: Georgia, "Times New Roman", serif;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
     }
     .num { font-variant-numeric: tabular-nums; }
-    .soft-card {
-      background-color: #FFFFFF;
-      border: 1px solid #EFEAE6;
-      box-shadow: 0 10px 28px -8px rgba(30, 28, 26, 0.06);
+    .hidden { display: none !important; }
+
+    /* Shell Layout */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .floating-tile {
-      background-color: #FFFFFF;
-      box-shadow: 0 12px 26px -6px rgba(30, 28, 26, 0.07);
+    @media (min-width: 640px) {
+      body { padding: 16px; }
+      .shell { border-radius: 30px; min-height: calc(100vh - 32px); box-shadow: 0 20px 50px -15px rgba(30,28,26,.12); overflow: hidden; }
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #F4ECE6; }
-    ::-webkit-scrollbar-thumb { background: #D5C8BE; border-radius: 9999px; }
+    @media (min-width: 1024px) {
+      body { padding: 24px; }
+      .shell { flex-direction: row; min-height: calc(100vh - 48px); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: none;
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      padding: 36px 24px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (min-width: 1024px) { .sidebar { display: flex; } }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-dots { display: grid; grid-template-columns: repeat(2, 6px); gap: 4px; }
+    .dot-sm { width: 6px; height: 6px; border-radius: 99px; }
+    .dot-lg { width: 6px; height: 12px; border-radius: 99px; }
+    .profile { text-align: center; margin-top: 32px; }
+    .avatar {
+      width: 76px; height: 76px; margin: 0 auto 10px;
+      border-radius: 50%; background: #E6D7CC; border: 4px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    }
+    .nav-list { margin-top: 28px; display: flex; flex-direction: column; gap: 6px; text-align: center; }
+    .nav-list a {
+      text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 500;
+      padding: 9px 12px; border-radius: 12px; transition: .15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .nav-list a:hover, .nav-list a.active { color: var(--ink); font-weight: 700; }
+    .pill-coral {
+      background: var(--coral); color: #fff; font-size: 10px; font-weight: 700;
+      width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-ghost {
+      background: transparent; border: 0; color: #6E6761; font-size: 12px; font-weight: 600;
+      padding: 10px; border-radius: 12px; cursor: pointer; width: 100%;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.6); color: var(--ink); }
+
+    /* Main Content */
+    .main { flex: 1; padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+    @media (min-width: 768px) { .main { padding: 34px 40px 48px; gap: 34px; } }
+
+    .mobile-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 1024px) { .mobile-bar { display: none; } }
+
+    .sync-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 16px; border-radius: 99px; background: var(--bg-sidebar);
+      font-size: 12px; color: #6E6761;
+    }
+    .sync-bar.error { background: rgba(234,109,82,.14); color: #C4452B; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); display: inline-block; }
+
+    /* Grid Helpers */
+    .grid-hero { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    @media (min-width: 1200px) { .grid-hero { grid-template-columns: 7fr 5fr; } }
+
+    .grid-mid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+    @media (min-width: 1024px) { .grid-mid { grid-template-columns: 7fr 5fr; } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: 5fr 7fr; } }
+
+    .grid-trend { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 1024px) { .grid-trend { grid-template-columns: 8fr 4fr; } }
+
+    /* Hero Header & 3 KPIs */
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .hero-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .hero-title { font-size: 32px; font-weight: 700; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-warm);
+      background: #fff; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px;
+    }
+    .icon-btn:hover { border-color: var(--ink); color: var(--ink); }
+    select, input[type="text"] {
+      background: #fff; border: 1px solid var(--border-warm); border-radius: 99px;
+      padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--ink); outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--ink); }
+
+    .kpi-row { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 22px; }
+    @media (min-width: 640px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; padding-right: 12px; font-size: 12px; color: var(--muted); }
+    .arrow-badge { width: 16px; height: 16px; border-radius: 50%; color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* Warm Beige Banner */
+    .banner {
+      position: relative; overflow: hidden; border-radius: 26px; background: #EFE5DC;
+      padding: 24px 26px; display: flex; align-items: center; justify-content: space-between; min-height: 164px;
+    }
+    .arc { position: absolute; border-radius: 50%; pointer-events: none; }
+    .arc-1 { right: -56px; bottom: -64px; width: 220px; height: 220px; border: 14px solid rgba(150,185,179,.75); }
+    .arc-2 { right: -28px; bottom: -36px; width: 168px; height: 168px; border: 14px solid rgba(244,183,64,.88); }
+    .arc-3 { right: 0; bottom: -8px; width: 114px; height: 114px; border: 14px solid #2C2825; }
+    .arc-top { left: 40px; top: -22px; width: 76px; height: 38px; border-radius: 0 0 99px 99px; background: rgba(126,196,182,.7); }
+    .banner-text { position: relative; z-index: 2; max-width: 66%; }
+    .banner-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #7D756F; }
+    .rp-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .banner-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
+    .banner-safe { font-size: 12px; font-weight: 600; color: #5E5752; }
+    .banner-proj { font-size: 11px; color: #8A817A; margin-top: 2px; }
+    .status-orb {
+      position: relative; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      background: var(--coral); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 10px 22px rgba(234,109,82,.3); text-align: center; flex-shrink: 0;
+    }
+    .status-orb.ok { background: var(--teal); box-shadow: 0 10px 22px rgba(106,185,173,.3); }
+    .status-orb.warn { background: var(--gold); color: var(--ink); box-shadow: 0 10px 22px rgba(244,183,64,.3); }
+
+    /* Cards & Strips */
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 24px;
+      padding: 22px; box-shadow: 0 8px 24px -8px rgba(30,28,26,.05);
+    }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .sec-title { font-size: 19px; font-weight: 700; }
+    .sec-sub { font-size: 12px; color: var(--muted); }
+
+    /* Top Categories List */
+    .cat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 10px; margin: 0 -10px; border-radius: 16px; cursor: pointer; transition: .15s;
+    }
+    .cat-item:hover { background: var(--bg-soft); }
+    .cat-ava {
+      width: 38px; height: 38px; border-radius: 50%; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Mint Strip */
+    .mint-strip {
+      background: var(--bg-mint); border-radius: 26px; padding: 24px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    @media (min-width: 1200px) { .mint-strip { flex-direction: row; align-items: center; } }
+    .mint-intro { flex-shrink: 0; }
+    @media (min-width: 1200px) { .mint-intro { width: 185px; } }
+    .mint-cards { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .mint-cards { grid-template-columns: repeat(4, 1fr); } }
+    .tile {
+      background: #fff; border-radius: 18px; padding: 16px 12px; text-align: center;
+      box-shadow: 0 10px 22px -6px rgba(30,28,26,.06); cursor: pointer; transition: .15s;
+    }
+    .tile:hover { transform: translateY(-2px); }
+    .tile.active { outline: 2px solid var(--ink); }
+    .tile-ico {
+      width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700;
+      margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .mint-cta {
+      background: var(--teal); color: #fff; border: 0; border-radius: 18px; padding: 16px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-weight: 700;
+    }
+    @media (min-width: 1200px) { .mint-cta { width: 108px; flex-direction: column; align-items: flex-start; min-height: 138px; } }
+    .cta-arrow { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--teal); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    /* Progress & Bills */
+    .caps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .caps-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cap-box { background: var(--bg-soft); border-radius: 18px; padding: 14px; cursor: pointer; transition: .15s; }
+    .cap-box:hover { background: #F2ECE6; }
+    .bar-track { position: relative; width: 100%; height: 8px; background: #E5DCD4; border-radius: 99px; margin: 10px 0 8px; }
+    .bar-fill { height: 8px; border-radius: 99px; transition: width .3s; }
+    .pace-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+    .bill-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-soft); padding: 10px 14px; border-radius: 14px; margin-bottom: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; display: inline-block; }
+
+    /* Chips & Table */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .chip {
+      border: 0; border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600;
+      background: var(--bg-sidebar); color: #6E6761; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--ink); color: #fff; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { background: var(--bg-soft); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 14px; border-bottom: 1px solid #F4EFEA; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: var(--bg-soft); }
+    .btn-dark { background: var(--ink); color: #fff; border: 0; border-radius: 99px; padding: 7px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border-warm); border-radius: 99px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen sm:p-4 lg:p-7">
+<body>
+  <div class="shell">
 
-  <div class="max-w-[1320px] mx-auto bg-white sm:rounded-[32px] shadow-[0_24px_60px_-15px_rgba(30,28,26,0.12)] overflow-hidden flex flex-col lg:flex-row min-h-[92vh]">
-
-    <!-- LEFT WARM BEIGE SIDEBAR -->
-    <aside class="hidden lg:flex lg:w-[250px] shrink-0 bg-[#F4ECE6] px-7 py-9 flex-col justify-between">
-      <div class="space-y-9">
-        <div class="flex items-center justify-center gap-2.5">
-          <div class="grid grid-cols-2 gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#EA6D52]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#F4B740]"></span>
-            <span class="w-1.5 h-3 rounded-full bg-[#EA6D52]"></span>
-            <span class="w-1.5 h-3 rounded-full bg-[#5299D3]"></span>
+    <!-- LEFT WARM SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-dots">
+            <span class="dot-sm" style="background:var(--coral)"></span>
+            <span class="dot-sm" style="background:var(--gold)"></span>
+            <span class="dot-lg" style="background:var(--coral)"></span>
+            <span class="dot-lg" style="background:var(--blue)"></span>
           </div>
-          <span class="font-bold text-lg tracking-tight text-[#1E1C1A]">Cashflow</span>
+          <span>Cashflow</span>
         </div>
 
-        <div class="text-center space-y-2.5">
-          <div class="w-20 h-20 mx-auto rounded-full bg-[#E6D7CC] border-4 border-white shadow-sm flex items-center justify-center overflow-hidden">
-            <span class="font-serif-editorial text-xl font-bold text-[#1E1C1A]">S&amp;U</span>
-          </div>
-          <div>
-            <h2 class="font-serif-editorial text-base font-bold text-[#1E1C1A]">Shafly &amp; Ulfa</h2>
-            <p class="text-xs text-[#938C86] mt-0.5">Neraca Rumah Tangga</p>
-          </div>
+        <div class="profile">
+          <div class="avatar serif">S&amp;U</div>
+          <div class="serif" style="font-weight:700;font-size:16px">Shafly &amp; Ulfa</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Neraca Rumah Tangga</div>
         </div>
 
-        <nav class="space-y-1 pt-2 text-center">
-          <a href="#topDashboard" class="flex items-center justify-center gap-2 py-2.5 text-xs font-bold text-[#1E1C1A] transition">
-            <span>Dashboard</span>
-            <span class="w-4 h-4 rounded-full bg-[#EA6D52] text-white text-[10px] font-bold inline-flex items-center justify-center">1</span>
-          </a>
-          <a href="#billsAndCaps" class="block py-2.5 text-xs font-medium text-[#938C86] hover:text-[#1E1C1A] transition">Tagihan &amp; Pagu</a>
-          <a href="#analyticsSection" class="block py-2.5 text-xs font-medium text-[#938C86] hover:text-[#1E1C1A] transition">Analitik</a>
-          <a href="#channelsStrip" class="block py-2.5 text-xs font-medium text-[#938C86] hover:text-[#1E1C1A] transition">Kanal &amp; Bank</a>
-          <a href="#historySection" class="block py-2.5 text-xs font-medium text-[#938C86] hover:text-[#1E1C1A] transition">Riwayat Transaksi</a>
+        <nav class="nav-list">
+          <a href="#topDashboard" class="active">Dashboard <span class="pill-coral">1</span></a>
+          <a href="#billsAndCaps">Tagihan &amp; Pagu</a>
+          <a href="#analyticsSection">Analitik</a>
+          <a href="#channelsStrip">Kanal &amp; Bank</a>
+          <a href="#historySection">Riwayat Transaksi</a>
         </nav>
       </div>
 
-      <div class="space-y-2.5 pt-6 border-t border-[#E6DBD3]">
-        <button onclick="togglePrivacy()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium text-[#7D756F] hover:text-[#1E1C1A] hover:bg-white/60 transition">
-          <span class="w-5 h-5 rounded-full bg-[#1E1C1A] text-white inline-flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </span>
-          <span id="sidebarPrivacyLabel">Sembunyikan Angka</span>
-        </button>
+      <div style="border-top:1px solid var(--border-warm);padding-top:16px">
+        <button class="btn-ghost" onclick="togglePrivacy()" id="privacyBtnLabel">Sembunyikan Angka</button>
       </div>
     </aside>
 
-    <!-- MAIN WHITE CANVAS -->
-    <div id="topDashboard" class="flex-1 bg-white px-5 sm:px-9 lg:px-11 py-6 sm:py-9 space-y-8 overflow-x-hidden">
+    <!-- MAIN CANVAS -->
+    <main id="topDashboard" class="main">
 
-      <!-- Mobile Header -->
-      <div class="flex lg:hidden items-center justify-between pb-4 border-b border-[#EFEAE6]">
-        <div class="flex items-center gap-2">
-          <div class="grid grid-cols-2 gap-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#EA6D52]"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#F4B740]"></span>
-            <span class="w-1.5 h-2.5 rounded-full bg-[#EA6D52]"></span>
-            <span class="w-1.5 h-2.5 rounded-full bg-[#5299D3]"></span>
+      <!-- Mobile Top Bar -->
+      <div class="mobile-bar">
+        <div class="brand" style="font-size:16px">
+          <div class="brand-dots">
+            <span class="dot-sm" style="background:var(--coral)"></span>
+            <span class="dot-sm" style="background:var(--gold)"></span>
+            <span class="dot-lg" style="background:var(--coral)"></span>
+            <span class="dot-lg" style="background:var(--blue)"></span>
           </div>
-          <span class="font-bold text-base text-[#1E1C1A]">Cashflow Note</span>
+          <span>Cashflow Note</span>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="togglePrivacy()" class="p-2 rounded-full bg-[#F4ECE6] text-[#1E1C1A]" title="Mode Privasi">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline" onclick="togglePrivacy()">Privasi</button>
+          <button class="btn-dark" onclick="loadData()">Refresh</button>
+        </div>
+      </div>
+
+      <!-- Non-blocking Sync Bar -->
+      <div id="syncBanner" class="sync-bar hidden">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="syncDot" class="pulse-dot"></span>
+          <span id="syncText">Menyinkronkan data...</span>
+        </div>
+        <button onclick="loadData()" style="background:none;border:0;font-weight:700;cursor:pointer;color:inherit;text-decoration:underline">Muat Ulang</button>
+      </div>
+
+      <!-- ROW 1: HERO & BANNER -->
+      <section class="grid-hero">
+        <div>
+          <div class="hero-top">
+            <div class="hero-title-wrap">
+              <h1 class="hero-title serif">Dashboard</h1>
+              <span id="alertPillCount" class="pill-coral">0</span>
+              <button class="icon-btn" onclick="loadData()" title="Refresh Data">↻</button>
+            </div>
+            <select id="monthFilter"><option value="ALL">Semua Waktu</option></select>
+          </div>
+
+          <div class="kpi-row">
+            <div>
+              <div class="kpi-head">
+                <span>Pemasukan</span>
+                <span class="arrow-badge" style="background:var(--teal)">↑</span>
+              </div>
+              <div id="statIn" class="kpi-val serif">Rp 0</div>
+              <div id="statInSub" class="kpi-sub">Periode berjalan</div>
+            </div>
+
+            <div>
+              <div class="kpi-head">
+                <span>Pengeluaran Riil</span>
+                <span class="arrow-badge" style="background:var(--coral)">↓</span>
+              </div>
+              <div id="statOut" class="kpi-val serif">Rp 0</div>
+              <div id="statOutSplit" class="kpi-sub num">0% • Tetap &amp; Var</div>
+            </div>
+
+            <div>
+              <div class="kpi-head">
+                <span>Tabungan &amp; Invest</span>
+                <span class="arrow-badge" style="background:var(--teal)">↑</span>
+              </div>
+              <div id="statInvest" class="kpi-val serif">Rp 0</div>
+              <div id="statInvestSub" class="kpi-sub num">Rasio 0% • Akumulasi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Beige Banner -->
+        <div class="banner">
+          <div class="arc arc-1"></div>
+          <div class="arc arc-2"></div>
+          <div class="arc arc-3"></div>
+          <div class="arc arc-top"></div>
+
+          <div class="banner-text">
+            <div class="banner-lbl"><span class="rp-dot">Rp</span> <span id="bannerTopLabel">Sisa Operasional</span></div>
+            <div id="statBalance" class="banner-val serif">Rp 0</div>
+            <div id="statDailySafeLine" class="banner-safe num">Batas aman: Rp 0/hr</div>
+            <div id="statForecastLine" class="banner-proj num">Proyeksi akhir bulan: Rp 0</div>
+          </div>
+
+          <div id="statusCircleBadge" class="status-orb ok">
+            <span id="statusCircleText" style="font-size:11px;font-weight:800;letter-spacing:.03em">AMAN</span>
+            <span id="statusCircleSub" style="font-size:9px;opacity:.9">Kas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 2: NATIVE SVG BURN-RATE CURVE & TOP CATEGORIES -->
+      <section id="analyticsSection" class="grid-mid">
+        <div>
+          <div class="sec-head">
+            <div>
+              <span class="sec-title serif">Laju Belanja</span>
+              <span class="sec-sub" style="margin-left:8px">Akumulasi variabel vs jalur ideal</span>
+            </div>
+            <button id="toggleFixedBtn" class="btn-outline" onclick="toggleExcludeFixed()">Sembunyikan Tetap</button>
+          </div>
+          <!-- Pure Inline SVG Chart (0 KB External Library) -->
+          <div id="burnSvgContainer" style="width:100%;height:215px"></div>
+        </div>
+
+        <div>
+          <div class="sec-head">
+            <h2 class="sec-title serif">Kategori Terbesar</h2>
+            <span id="catTotalBadge" class="sec-sub">Total Rp 0</span>
+          </div>
+          <div id="topCategoriesList"></div>
+          <button onclick="resetTableFilters();document.getElementById('historySection').scrollIntoView({behavior:'smooth'})" style="background:none;border:0;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;margin-top:10px">
+            Lihat Semua Transaksi ›
           </button>
-          <button onclick="loadData()" class="px-3.5 py-1.5 rounded-full bg-[#1E1C1A] text-white text-xs font-semibold">Refresh</button>
         </div>
-      </div>
+      </section>
 
-      <!-- Sync Status Bar -->
-      <div id="syncBanner" class="flex items-center justify-between gap-2 px-4 py-2 rounded-full bg-[#F4ECE6] text-xs text-[#6E6761]">
-        <div class="flex items-center gap-2">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#F4B740] animate-ping"></span>
-          <span id="syncText">Menyinkronkan data dari Google Sheets...</span>
+      <!-- ROW 3: SOFT MINT CONTAINER STRIP -->
+      <section id="channelsStrip" class="mint-strip">
+        <div class="mint-intro">
+          <h2 class="sec-title serif">Kanal &amp; Tagihan</h2>
+          <p style="font-size:12px;color:#5D6E6A;margin-top:6px">Distribusi metode transaksi dan cadangan tagihan rutin.</p>
         </div>
-        <button onclick="loadData()" class="font-bold text-[#1E1C1A] hover:underline">Muat Ulang</button>
-      </div>
+        <div id="mintCardsContainer" class="mint-cards"></div>
+        <button class="mint-cta" onclick="document.getElementById('historySection').scrollIntoView({behavior:'smooth'})">
+          <span class="serif" style="font-size:15px;line-height:1.25">Detail<br>Riwayat</span>
+          <span class="cta-arrow">›</span>
+        </button>
+      </section>
 
-      <!-- Dashboard Content -->
-      <div id="dashboardContent" class="space-y-9">
-
-        <!-- ROW 1: HERO TITLE + 3 KPI + BANNER -->
-        <section class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
-          <div class="xl:col-span-7 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <h1 class="font-serif-editorial text-3xl sm:text-[34px] font-bold text-[#1E1C1A]">Dashboard</h1>
-                <span id="alertPillCount" class="w-5 h-5 rounded-full bg-[#EA6D52] text-white text-[11px] font-bold inline-flex items-center justify-center">0</span>
-                <button onclick="loadData()" id="refreshBtn" title="Refresh Data" class="w-7 h-7 rounded-full border border-[#E6DBD3] text-[#938C86] hover:text-[#1E1C1A] hover:border-[#1E1C1A] inline-flex items-center justify-center transition">
-                  <svg id="refreshIcon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="relative">
-                <select id="monthFilter" class="appearance-none bg-white border border-[#E6DBD3] hover:border-[#1E1C1A] text-xs font-semibold text-[#1E1C1A] rounded-full pl-4 pr-8 py-2 focus:outline-none cursor-pointer transition">
-                  <option value="ALL">Semua Waktu</option>
-                </select>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#938C86] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-1">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between pr-2">
-                  <span class="text-xs font-medium text-[#938C86]">Pemasukan</span>
-                  <span class="w-4 h-4 rounded-full bg-[#6AB9AD] text-white text-[9px] inline-flex items-center justify-center">↑</span>
-                </div>
-                <p id="statIn" class="font-serif-editorial text-2xl sm:text-[26px] font-bold text-[#1E1C1A]">Rp 0</p>
-                <p id="statInSub" class="text-[11px] text-[#938C86]">Memuat periode...</p>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between pr-2">
-                  <span class="text-xs font-medium text-[#938C86]">Pengeluaran Riil</span>
-                  <span class="w-4 h-4 rounded-full bg-[#EA6D52] text-white text-[9px] inline-flex items-center justify-center">↓</span>
-                </div>
-                <p id="statOut" class="font-serif-editorial text-2xl sm:text-[26px] font-bold text-[#1E1C1A]">Rp 0</p>
-                <p id="statOutSplit" class="num text-[11px] text-[#938C86]">0% • Tetap &amp; Var</p>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between pr-2">
-                  <span class="text-xs font-medium text-[#938C86]">Tabungan &amp; Invest</span>
-                  <span class="w-4 h-4 rounded-full bg-[#6AB9AD] text-white text-[9px] inline-flex items-center justify-center">↑</span>
-                </div>
-                <p id="statInvest" class="font-serif-editorial text-2xl sm:text-[26px] font-bold text-[#1E1C1A]">Rp 0</p>
-                <p id="statInvestSub" class="num text-[11px] text-[#938C86]">Rasio 0% • Akumulasi</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="xl:col-span-5 relative overflow-hidden rounded-[26px] bg-[#EFE5DC] p-6 sm:p-7 flex items-center justify-between min-h-[168px]">
-            <div class="pointer-events-none absolute -right-14 -bottom-16 w-56 h-56 rounded-full border-[14px] border-[#96B9B3]/70"></div>
-            <div class="pointer-events-none absolute -right-7 -bottom-9 rounded-full border-[14px] border-[#F4B740]/85" style="width: 10.5rem; height: 10.5rem;"></div>
-            <div class="pointer-events-none absolute right-0 -bottom-2 w-28 h-28 rounded-full border-[14px] border-[#2C2825]"></div>
-            <div class="pointer-events-none absolute left-10 -top-6 w-20 h-10 rounded-b-full bg-[#7EC4B6]/70"></div>
-
-            <div class="relative z-10 max-w-[65%] space-y-1.5">
-              <div class="inline-flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full bg-[#6AB9AD] text-white text-[10px] font-bold inline-flex items-center justify-center">Rp</span>
-                <span id="bannerTopLabel" class="text-[11px] font-semibold uppercase tracking-wider text-[#7D756F]">Sisa Operasional</span>
-              </div>
-              <h2 id="statBalance" class="font-serif-editorial text-2xl sm:text-[28px] font-bold text-[#1E1C1A] leading-tight">Rp 0</h2>
-              <p id="statDailySafeLine" class="num text-xs font-medium text-[#5E5752]">Batas aman: Rp 0/hr</p>
-              <p id="statForecastLine" class="num text-[11px] text-[#8A817A]">Proyeksi akhir bulan: Rp 0</p>
-            </div>
-
-            <div class="relative z-10 shrink-0">
-              <div id="statusCircleBadge" class="w-16 h-16 rounded-full bg-[#EA6D52] text-white shadow-lg shadow-[#EA6D52]/30 flex flex-col items-center justify-center text-center px-1">
-                <span id="statusCircleText" class="text-[11px] font-bold tracking-wide uppercase">SYNC</span>
-                <span id="statusCircleSub" class="text-[9px] opacity-90">Kas</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ROW 2: CURVE CHART & TOP CATEGORIES -->
-        <section id="analyticsSection" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-1">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-baseline gap-3">
-                <h2 class="font-serif-editorial text-xl font-bold text-[#1E1C1A]">Laju Belanja</h2>
-                <span class="text-xs text-[#938C86]">Akumulasi variabel harian vs jalur ideal</span>
-              </div>
-              <button id="toggleFixedBtn" onclick="toggleExcludeFixed()" class="text-[11px] font-semibold px-3 py-1.5 rounded-full border border-[#E6DBD3] text-[#6E6761] hover:border-[#1E1C1A] hover:text-[#1E1C1A] transition">
-                Sembunyikan Tetap
-              </button>
-            </div>
-            <div class="relative h-60 pt-2">
-              <canvas id="burnRateChart"></canvas>
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="font-serif-editorial text-xl font-bold text-[#1E1C1A]">Kategori Terbesar</h2>
-              <span id="catTotalBadge" class="text-xs font-medium text-[#938C86]">Total Rp 0</span>
-            </div>
-            <div id="topCategoriesList" class="space-y-3.5">
-              <p class="text-xs text-[#938C86] py-4">Menunggu data kategori...</p>
-            </div>
-            <button onclick="resetTableFilters(); document.getElementById('historySection').scrollIntoView({ behavior: 'smooth' })" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E1C1A] hover:text-[#EA6D52] pt-1 transition">
-              <span>Lihat Semua Transaksi</span>
-              <span>›</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- ROW 3: SOFT MINT CONTAINER STRIP -->
-        <section id="channelsStrip" class="rounded-[26px] bg-[#E4F1EE] p-6 sm:p-7">
-          <div class="flex flex-col xl:flex-row items-stretch xl:items-center gap-5">
-            <div class="xl:w-48 shrink-0 space-y-1.5">
-              <h2 class="font-serif-editorial text-xl font-bold text-[#1E1C1A]">Kanal &amp; Tagihan</h2>
-              <p class="text-xs text-[#6E7F7B] leading-relaxed">
-                Ringkasan metode pembayaran dan cadangan tagihan rutin bulan ini.
-              </p>
-            </div>
-            <div id="mintCardsContainer" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
-            <button onclick="document.getElementById('historySection').scrollIntoView({ behavior: 'smooth' })" class="xl:w-28 shrink-0 rounded-2xl bg-[#6AB9AD] hover:bg-[#5AA89C] text-white p-4 flex xl:flex-col items-center justify-between text-left transition shadow-sm">
-              <span class="font-serif-editorial text-sm font-bold leading-snug">Detail<br class="hidden xl:inline" /> Riwayat</span>
-              <span class="w-7 h-7 rounded-full bg-white text-[#6AB9AD] font-bold text-sm inline-flex items-center justify-center mt-0 xl:mt-3">›</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- ROW 4: RECURRING BILLS & BUDGET CAPS -->
-        <section id="billsAndCaps" class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          <div id="recurringBillsSection" class="lg:col-span-5 soft-card rounded-[24px] p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="font-serif-editorial text-lg font-bold text-[#1E1C1A]">Tagihan Rutin</h3>
-                <p class="text-xs text-[#938C86]">Otomatis dicadangkan jika belum lunas 90%</p>
-              </div>
-              <span id="recurringReserveBadge" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F4ECE6] text-[#1E1C1A]">
-                Cadangan: Rp 0
-              </span>
-            </div>
-            <div id="recurringBillsContainer" class="space-y-2.5"></div>
-          </div>
-
-          <div id="budgetCapsSection" class="lg:col-span-7 soft-card rounded-[24px] p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-serif-editorial text-lg font-bold text-[#1E1C1A]">Pagu Kategori Kritis</h3>
-                <p class="text-xs text-[#938C86]">Garis hitam vertikal menandakan posisi tanggal hari ini</p>
-              </div>
-              <span id="timePaceLegendText" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F4ECE6] text-[#1E1C1A]">
-                Hari berjalan
-              </span>
-            </div>
-            <div id="budgetCapsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
-          </div>
-        </section>
-
-        <!-- ROW 5: MONTHLY TREND & TOP MERCHANT -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          <div class="lg:col-span-8 soft-card rounded-[24px] p-6 space-y-4">
+      <!-- ROW 4: RECURRING BILLS & BUDGET CAPS -->
+      <section id="billsAndCaps" class="grid-2">
+        <div id="recurringBillsSection" class="card">
+          <div class="sec-head">
             <div>
-              <h3 class="font-serif-editorial text-lg font-bold text-[#1E1C1A]">Tren Arus Kas 6 Bulan</h3>
-              <p class="text-xs text-[#938C86]">Perbandingan Pemasukan, Pengeluaran Riil, dan Tabungan</p>
+              <h3 class="sec-title serif" style="font-size:17px">Tagihan Rutin</h3>
+              <p class="sec-sub">Otomatis dicadangkan jika belum lunas 90%</p>
             </div>
-            <div class="relative h-56">
-              <canvas id="trendChart"></canvas>
-            </div>
+            <span id="recurringReserveBadge" class="badge" style="background:var(--bg-sidebar);color:var(--ink)">Cadangan: Rp 0</span>
           </div>
+          <div id="recurringBillsContainer"></div>
+        </div>
 
-          <div class="lg:col-span-4 soft-card rounded-[24px] p-6 flex flex-col justify-between space-y-4">
+        <div id="budgetCapsSection" class="card">
+          <div class="sec-head">
             <div>
-              <h3 class="font-serif-editorial text-lg font-bold text-[#1E1C1A]">Top Merchant &amp; Hari</h3>
-              <p class="text-xs text-[#938C86] mb-3">Belanja variabel periode terpilih</p>
-
-              <div class="rounded-2xl bg-[#F9F6F3] p-3.5 mb-4">
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="text-[#6E6761]">Sen–Jum <strong id="weekdayPct" class="text-[#1E1C1A] ml-1">0%</strong></span>
-                  <span class="text-[#6E6761]">Sab–Min <strong id="weekendPct" class="text-[#EA6D52] ml-1">0%</strong></span>
-                </div>
-                <div class="w-full h-2 bg-[#E8DDD5] rounded-full overflow-hidden flex gap-0.5">
-                  <div id="weekdayBar" class="bg-[#6AB9AD] h-2 rounded-l-full transition-all" style="width: 50%"></div>
-                  <div id="weekendBar" class="bg-[#EA6D52] h-2 rounded-r-full transition-all" style="width: 50%"></div>
-                </div>
-                <div class="num flex justify-between text-[11px] text-[#938C86] mt-1.5">
-                  <span id="weekdayAmt">Rp 0</span>
-                  <span id="weekendAmt">Rp 0</span>
-                </div>
-              </div>
-
-              <div id="topMerchantsList" class="space-y-2.5 text-xs"></div>
+              <h3 class="sec-title serif" style="font-size:17px">Pagu Kategori Kritis</h3>
+              <p class="sec-sub">Garis hitam vertikal menandakan posisi tanggal hari ini</p>
             </div>
+            <span id="timePaceLegendText" class="badge" style="background:var(--bg-sidebar);color:var(--ink)">Hari berjalan</span>
           </div>
-        </section>
+          <div id="budgetCapsContainer" class="caps-grid"></div>
+        </div>
+      </section>
 
-        <!-- ROW 6: TRANSACTION TABLE -->
-        <section id="historySection" class="soft-card rounded-[26px] p-6 space-y-5 scroll-mt-6">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <!-- ROW 5: 6-MONTH BAR CHART (SVG) & TOP MERCHANT -->
+      <section class="grid-trend">
+        <div class="card">
+          <div class="sec-head">
             <div>
-              <div class="flex items-center gap-2">
-                <h2 class="font-serif-editorial text-xl font-bold text-[#1E1C1A]">Riwayat Transaksi</h2>
-                <button id="resetTableFilterBtn" onclick="resetTableFilters()" class="hidden text-[11px] font-semibold px-3 py-0.5 rounded-full bg-[#EA6D52]/15 text-[#EA6D52] hover:bg-[#EA6D52]/25 transition">
-                  × Reset Filter
-                </button>
-              </div>
-              <p id="txCountLabel" class="num text-xs text-[#938C86] mt-0.5">0 transaksi ditampilkan</p>
+              <h3 class="sec-title serif" style="font-size:17px">Tren Arus Kas 6 Bulan</h3>
+              <p class="sec-sub">Pemasukan (Toska), Pengeluaran Riil (Coral), Tabungan (Emas)</p>
             </div>
+          </div>
+          <div id="trendSvgContainer" style="width:100%;height:200px"></div>
+        </div>
 
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
-              <div class="relative col-span-2 sm:w-48">
-                <input type="text" id="searchInput" placeholder="Cari catatan / merchant..."
-                  class="w-full bg-[#F9F6F3] border border-[#E6DBD3] text-xs text-[#1E1C1A] rounded-full pl-4 pr-3 py-2 focus:outline-none focus:border-[#1E1C1A] transition" />
-              </div>
+        <div class="card">
+          <h3 class="sec-title serif" style="font-size:17px">Top Merchant &amp; Hari</h3>
+          <p class="sec-sub" style="margin-bottom:12px">Belanja variabel periode terpilih</p>
 
-              <select id="categoryFilter" class="bg-[#F9F6F3] border border-[#E6DBD3] text-xs text-[#1E1C1A] rounded-full px-3.5 py-2 focus:outline-none cursor-pointer">
-                <option value="ALL">Semua Kategori</option>
-              </select>
-
-              <select id="methodFilter" class="bg-[#F9F6F3] border border-[#E6DBD3] text-xs text-[#1E1C1A] rounded-full px-3.5 py-2 focus:outline-none cursor-pointer">
-                <option value="ALL">Semua Bank</option>
-              </select>
-
-              <select id="channelFilter" class="bg-[#F9F6F3] border border-[#E6DBD3] text-xs text-[#1E1C1A] rounded-full px-3.5 py-2 focus:outline-none cursor-pointer">
-                <option value="ALL">Semua Kanal</option>
-                <option value="QRIS">QRIS</option>
-                <option value="Transfer">Transfer</option>
-                <option value="Debit">Debit</option>
-                <option value="Top-up">Top-up</option>
-                <option value="Cash">Cash</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-
-              <button onclick="exportCSV()" class="bg-[#1E1C1A] hover:bg-[#36322E] text-xs text-white font-semibold px-4 py-2 rounded-full transition">
-                Export CSV
-              </button>
+          <div style="background:var(--bg-soft);border-radius:16px;padding:12px;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:12px">
+              <span>Sen–Jum <strong id="weekdayPct">0%</strong></span>
+              <span>Sab–Min <strong id="weekendPct" style="color:var(--coral)">0%</strong></span>
+            </div>
+            <div style="display:flex;gap:2px;height:8px;background:#E8DDD5;border-radius:99px;overflow:hidden;margin:6px 0">
+              <div id="weekdayBar" style="background:var(--teal);width:50%"></div>
+              <div id="weekendBar" style="background:var(--coral);width:50%"></div>
+            </div>
+            <div class="num" style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+              <span id="weekdayAmt">Rp 0</span>
+              <span id="weekendAmt">Rp 0</span>
             </div>
           </div>
 
-          <div id="quickChips" class="flex items-center gap-2 overflow-x-auto flex-nowrap sm:flex-wrap no-scrollbar pb-0.5">
-            <button data-chip="ALL" onclick="setQuickType('ALL')" class="chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1E1C1A] text-white transition">Semua</button>
-            <button data-chip="INCOME" onclick="setQuickType('INCOME')" class="chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F4ECE6] text-[#6E6761] hover:text-[#1E1C1A] transition">Pemasukan</button>
-            <button data-chip="FIXED" onclick="setQuickType('FIXED')" class="chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F4ECE6] text-[#6E6761] hover:text-[#1E1C1A] transition">Pengeluaran Tetap</button>
-            <button data-chip="VARIABLE" onclick="setQuickType('VARIABLE')" class="chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F4ECE6] text-[#6E6761] hover:text-[#1E1C1A] transition">Belanja Harian</button>
-            <button data-chip="INVEST" onclick="setQuickType('INVEST')" class="chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F4ECE6] text-[#6E6761] hover:text-[#1E1C1A] transition">Tabungan &amp; Investasi</button>
+          <div id="topMerchantsList"></div>
+        </div>
+      </section>
+
+      <!-- ROW 6: TRANSACTION HISTORY -->
+      <section id="historySection" class="card">
+        <div class="sec-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <h2 class="sec-title serif">Riwayat Transaksi</h2>
+              <button id="resetTableFilterBtn" class="badge hidden" onclick="resetTableFilters()" style="background:rgba(234,109,82,.15);color:var(--coral);border:0;cursor:pointer">× Reset Filter</button>
+            </div>
+            <p id="txCountLabel" class="sec-sub num" style="margin-top:2px">0 transaksi ditampilkan</p>
           </div>
 
-          <div class="overflow-x-auto rounded-2xl border border-[#EFEAE6]">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#F9F6F3] border-b border-[#EFEAE6] text-[11px] font-bold uppercase tracking-wider text-[#938C86]">
-                  <th class="py-3 px-4">Tanggal</th>
-                  <th class="py-3 px-4">Kategori</th>
-                  <th class="py-3 px-4">Catatan</th>
-                  <th class="py-3 px-4">Bank &amp; Kanal</th>
-                  <th class="py-3 px-4 text-right">Nominal</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody" class="divide-y divide-[#F4EFEA] text-xs"></tbody>
-            </table>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <input type="text" id="searchInput" placeholder="Cari catatan / merchant..." />
+            <select id="categoryFilter"><option value="ALL">Semua Kategori</option></select>
+            <select id="methodFilter"><option value="ALL">Semua Bank</option></select>
+            <select id="channelFilter">
+              <option value="ALL">Semua Kanal</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Debit">Debit</option>
+              <option value="Top-up">Top-up</option>
+              <option value="Cash">Cash</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <button class="btn-dark" onclick="exportCSV()">Export CSV</button>
           </div>
+        </div>
 
-          <div id="tablePaginationWrap" class="hidden flex justify-center pt-1">
-            <button id="toggleShowAllRowsBtn" onclick="toggleShowAllRows()" class="text-xs font-semibold px-4 py-2 rounded-full border border-[#E6DBD3] bg-white text-[#1E1C1A] hover:border-[#1E1C1A] transition">
-              Tampilkan Semua Transaksi
-            </button>
-          </div>
-        </section>
+        <div class="chips">
+          <button class="chip active" data-chip="ALL" onclick="setQuickType('ALL')">Semua</button>
+          <button class="chip" data-chip="INCOME" onclick="setQuickType('INCOME')">Pemasukan</button>
+          <button class="chip" data-chip="FIXED" onclick="setQuickType('FIXED')">Pengeluaran Tetap</button>
+          <button class="chip" data-chip="VARIABLE" onclick="setQuickType('VARIABLE')">Belanja Harian</button>
+          <button class="chip" data-chip="INVEST" onclick="setQuickType('INVEST')">Tabungan &amp; Investasi</button>
+        </div>
 
-      </div>
-    </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Catatan</th>
+                <th>Bank &amp; Kanal</th>
+                <th style="text-align:right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="tablePaginationWrap" class="hidden" style="text-align:center;margin-top:14px">
+          <button id="toggleShowAllRowsBtn" class="btn-outline" onclick="toggleShowAllRows()">Tampilkan Semua</button>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_note_cache_v1";
+    const CACHE_KEY = "cashflow_note_fast_cache_v1";
 
     const CATEGORY_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -426,19 +550,13 @@
     let allTransactions = [];
     let recurringBills = [];
     let filteredTransactions = [];
-    let burnRateChartInstance = null;
-    let trendChartInstance = null;
     let isInitialLoad = true;
     let excludeFixedInChart = false;
     let activeQuickChip = "ALL";
     let showAllTableRows = false;
     let isPrivacyMode = localStorage.getItem("cashflow_privacy") === "1";
 
-    const formatRp = (num) => {
-      if (isPrivacyMode) return "Rp ••••••";
-      return "Rp " + Math.round(num).toLocaleString("id-ID");
-    };
-
+    const formatRp = (num) => isPrivacyMode ? "Rp ••••••" : "Rp " + Math.round(num).toLocaleString("id-ID");
     const formatShortRp = (num) => {
       if (isPrivacyMode) return "Rp •••";
       const abs = Math.abs(num);
@@ -449,8 +567,8 @@
     };
 
     function syncPrivacyIcon() {
-      const label = document.getElementById("sidebarPrivacyLabel");
-      if (label) label.textContent = isPrivacyMode ? "Tampilkan Angka" : "Sembunyikan Angka";
+      const lbl = document.getElementById("privacyBtnLabel");
+      if (lbl) lbl.textContent = isPrivacyMode ? "Tampilkan Angka" : "Sembunyikan Angka";
     }
 
     function togglePrivacy() {
@@ -458,7 +576,7 @@
       localStorage.setItem("cashflow_privacy", isPrivacyMode ? "1" : "0");
       syncPrivacyIcon();
       applyFilters();
-      updateMonthlyTrendChart();
+      renderTrendSvg();
     }
 
     function detectChannel(catatan, metode) {
@@ -488,19 +606,16 @@
       excludeFixedInChart = !excludeFixedInChart;
       const btn = document.getElementById("toggleFixedBtn");
       btn.textContent = excludeFixedInChart ? "Tampilkan Semua" : "Sembunyikan Tetap";
-      btn.classList.toggle("bg-[#1E1C1A]", excludeFixedInChart);
-      btn.classList.toggle("text-white", excludeFixedInChart);
+      btn.style.background = excludeFixedInChart ? "var(--ink)" : "#fff";
+      btn.style.color = excludeFixedInChart ? "#fff" : "var(--ink)";
       applyFilters();
     }
 
     function setQuickType(chip) {
       activeQuickChip = chip;
       showAllTableRows = false;
-      document.querySelectorAll(".chip-btn").forEach(btn => {
-        const isActive = btn.dataset.chip === chip;
-        btn.className = isActive
-          ? "chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1E1C1A] text-white transition"
-          : "chip-btn whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F4ECE6] text-[#6E6761] hover:text-[#1E1C1A] transition";
+      document.querySelectorAll(".chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.chip === chip);
       });
       applyFilters();
     }
@@ -520,7 +635,7 @@
       }
       showAllTableRows = false;
       applyFilters();
-      document.getElementById("historySection").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("historySection").scrollIntoView({ behavior: "smooth" });
     }
 
     function resetTableFilters() {
@@ -537,9 +652,7 @@
     }
 
     function evaluateRecurringBills(rows) {
-      if (!recurringBills || recurringBills.length === 0) {
-        return { items: [], unpaidReserve: 0 };
-      }
+      if (!recurringBills || recurringBills.length === 0) return { items: [], unpaidReserve: 0 };
       const expenseRows = rows.filter(r => r.tipe === "Pengeluaran");
       let unpaidReserve = 0;
 
@@ -553,7 +666,6 @@
         const isPartial = paidAmount > 0 && !isPaid;
         const remainingBill = isPaid ? 0 : Math.max(0, bill.estimate - paidAmount);
         if (!isPaid) unpaidReserve += remainingBill;
-
         return { name: bill.name, estimate: bill.estimate, paidAmount, remainingBill, isPaid, isPartial };
       });
       return { items, unpaidReserve };
@@ -579,32 +691,19 @@
       return trimmedSum / Math.max(1, dayOfMonth);
     }
 
-    // JSONP Loader (Anti-Blokir CORS / Brave Shields)
+    // Fast JSONP Loader (5s timeout)
     function loadViaJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = "cashflow_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const cbName = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
         const script = document.createElement("script");
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error("Timeout koneksi ke Google Apps Script"));
-        }, 15000);
-
+        const timer = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, 5500);
         function cleanup() {
           clearTimeout(timer);
           delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
         }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("Gagal memuat script Apps Script"));
-        };
-
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("JSONP error")); };
         script.src = `${url}?callback=${cbName}`;
         document.body.appendChild(script);
       });
@@ -627,49 +726,46 @@
 
       populateMonthFilter();
       applyFilters();
-      updateMonthlyTrendChart();
+      renderTrendSvg();
     }
 
     async function loadData() {
-      const icon = document.getElementById("refreshIcon");
       const syncBanner = document.getElementById("syncBanner");
-      const syncDot = document.getElementById("syncDot");
       const syncText = document.getElementById("syncText");
 
-      // Muat cache instan jika ada
+      // 1. Instant Cache Render (< 10ms)
+      let hasCache = false;
       try {
         const cached = localStorage.getItem(CACHE_KEY);
-        if (cached && allTransactions.length === 0) {
+        if (cached) {
           hydratePayload(JSON.parse(cached));
+          hasCache = true;
         }
       } catch (e) {}
 
-      if (icon) icon.classList.add("animate-spin");
-      syncBanner.classList.remove("hidden", "bg-[#EA6D52]/15", "text-[#C4452B]");
-      syncBanner.classList.add("bg-[#F4ECE6]", "text-[#6E6761]");
-      syncDot.className = "w-2 h-2 rounded-full bg-[#F4B740] animate-ping";
-      syncText.textContent = "Menyinkronkan data dari Google Sheets...";
+      if (!hasCache) {
+        syncBanner.classList.remove("hidden", "error");
+        syncText.textContent = "Menyinkronkan data dari Google Sheets...";
+      }
 
+      // 2. Race Fetch vs JSONP concurrently (whichever responds first wins)
       try {
-        let payload;
-        try {
-          payload = await loadViaJsonp(API_URL);
-        } catch (jsonpErr) {
-          const res = await fetch(API_URL);
-          payload = await res.json();
-        }
+        const fetchPromise = fetch(API_URL).then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+        const jsonpPromise = loadViaJsonp(API_URL);
 
+        const payload = await Promise.any([fetchPromise, jsonpPromise]);
         localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
         hydratePayload(payload);
         syncBanner.classList.add("hidden");
       } catch (err) {
-        syncBanner.classList.remove("hidden", "bg-[#F4ECE6]", "text-[#6E6761]");
-        syncBanner.classList.add("bg-[#EA6D52]/15", "text-[#C4452B]");
-        syncDot.className = "w-2 h-2 rounded-full bg-[#EA6D52]";
-        syncText.textContent = "Belum tersinkron. Pastikan Apps Script sudah di-Deploy ulang dengan dukungan callback & akses Anyone.";
-        console.error(err);
-      } finally {
-        if (icon) icon.classList.remove("animate-spin");
+        if (!hasCache) {
+          syncBanner.classList.remove("hidden");
+          syncBanner.classList.add("error");
+          syncText.textContent = "Koneksi ke Google Sheets tertahan. Pastikan akses Web App 'Anyone' & klik Muat Ulang.";
+        }
       }
     }
 
@@ -679,15 +775,10 @@
       const currentYM = getCurrentYearMonth();
 
       const monthsSet = new Set([currentYM]);
-      allTransactions.forEach(t => {
-        if (t.tanggal.length >= 7) monthsSet.add(t.tanggal.slice(0, 7));
-      });
+      allTransactions.forEach(t => { if (t.tanggal.length >= 7) monthsSet.add(t.tanggal.slice(0, 7)); });
 
       const sortedMonths = [...monthsSet].sort().reverse();
-      monthSelect.innerHTML = sortedMonths.map(m => {
-        const label = m === currentYM ? `${m} • Bulan Ini` : m;
-        return `<option value="${m}">${label}</option>`;
-      }).join("") + `<option value="ALL">Semua Waktu</option>`;
+      monthSelect.innerHTML = sortedMonths.map(m => `<option value="${m}">${m === currentYM ? m + " • Bulan Ini" : m}</option>`).join("") + `<option value="ALL">Semua Waktu</option>`;
 
       if (isInitialLoad) {
         monthSelect.value = currentYM;
@@ -702,16 +793,13 @@
     function populateSubFilters(periodRows) {
       const catSelect = document.getElementById("categoryFilter");
       const metSelect = document.getElementById("methodFilter");
-      const prevCat = catSelect.value;
-      const prevMet = metSelect.value;
+      const prevCat = catSelect.value, prevMet = metSelect.value;
 
       const cats = [...new Set(periodRows.map(r => r.kategori))].sort();
       const mets = [...new Set(periodRows.map(r => r.metode))].sort();
 
-      catSelect.innerHTML = `<option value="ALL">Semua Kategori</option>` +
-        cats.map(c => `<option value="${c}">${c}</option>`).join("");
-      metSelect.innerHTML = `<option value="ALL">Semua Bank</option>` +
-        mets.map(m => `<option value="${m}">${m}</option>`).join("");
+      catSelect.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      metSelect.innerHTML = `<option value="ALL">Semua Bank</option>` + mets.map(m => `<option value="${m}">${m}</option>`).join("");
 
       if (cats.includes(prevCat)) catSelect.value = prevCat;
       if (mets.includes(prevMet)) metSelect.value = prevMet;
@@ -735,15 +823,14 @@
       document.getElementById("resetTableFilterBtn").classList.toggle("hidden", !hasActiveSubFilter);
 
       updateHeroAndCaps(periodRows, selectedMonth);
-      updateTopCategoriesAndMintStrip(periodRows, selectedChan);
-      updateBurnRateAndInsights(periodRows, selectedMonth);
+      updateCategoriesAndMint(periodRows, selectedChan);
+      updateBurnSvgAndInsights(periodRows, selectedMonth);
 
       filteredTransactions = periodRows.filter(t => {
         if (activeQuickChip === "INCOME" && t.tipe !== "Pemasukan") return false;
         if (activeQuickChip === "FIXED" && !(t.tipe === "Pengeluaran" && FIXED_CATEGORIES.has(t.kategori))) return false;
         if (activeQuickChip === "VARIABLE" && !(t.tipe === "Pengeluaran" && t.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(t.kategori))) return false;
         if (activeQuickChip === "INVEST" && t.kategori !== "Tabungan & Investasi") return false;
-
         if (selectedCat !== "ALL" && t.kategori !== selectedCat) return false;
         if (selectedMet !== "ALL" && t.metode !== selectedMet) return false;
         if (selectedChan !== "ALL" && t.kanal !== selectedChan) return false;
@@ -755,16 +842,13 @@
     }
 
     function updateHeroAndCaps(rows, selectedMonth) {
-      let totalIn = 0, totalOut = 0, fixedOut = 0, variableOut = 0, totalInvest = 0;
-      let catSpend = {};
+      let totalIn = 0, totalOut = 0, fixedOut = 0, variableOut = 0, totalInvest = 0, catSpend = {};
 
       rows.forEach(r => {
-        if (r.tipe === "Pemasukan") {
-          totalIn += r.nominal;
-        } else if (r.tipe === "Pengeluaran") {
-          if (r.kategori === "Tabungan & Investasi") {
-            totalInvest += r.nominal;
-          } else {
+        if (r.tipe === "Pemasukan") totalIn += r.nominal;
+        else if (r.tipe === "Pengeluaran") {
+          if (r.kategori === "Tabungan & Investasi") totalInvest += r.nominal;
+          else {
             totalOut += r.nominal;
             if (FIXED_CATEGORIES.has(r.kategori)) fixedOut += r.nominal;
             else variableOut += r.nominal;
@@ -782,8 +866,7 @@
       let inSubText = selectedMonth === "ALL" ? `${distinctMonthsCount} bulan tercatat` : `Periode ${selectedMonth}`;
 
       if (prevYM) {
-        const prevRows = allTransactions.filter(t => t.tanggal.startsWith(prevYM));
-        const prevIn = prevRows.filter(r => r.tipe === "Pemasukan").reduce((acc, r) => acc + r.nominal, 0);
+        const prevIn = allTransactions.filter(t => t.tanggal.startsWith(prevYM) && t.tipe === "Pemasukan").reduce((a, r) => a + r.nominal, 0);
         if (prevIn > 0) {
           const diff = (((totalIn - prevIn) / prevIn) * 100).toFixed(0);
           inSubText = `${totalIn >= prevIn ? "+" : ""}${diff}% vs ${prevYM}`;
@@ -792,8 +875,7 @@
 
       const operationalBalance = totalIn - totalOut;
       const outPct = totalIn > 0 ? ((totalOut / totalIn) * 100).toFixed(0) : "0";
-      const investRateNum = totalIn > 0 ? (totalInvest / totalIn) * 100 : 0;
-      const investPct = investRateNum.toFixed(1);
+      const investPct = (totalIn > 0 ? (totalInvest / totalIn) * 100 : 0).toFixed(1);
 
       document.getElementById("statIn").textContent = formatShortRp(totalIn);
       document.getElementById("statInSub").textContent = inSubText;
@@ -808,47 +890,35 @@
       const billsAndCapsWrap = document.getElementById("billsAndCaps");
       const recurringSection = document.getElementById("recurringBillsSection");
       const budgetCapsSection = document.getElementById("budgetCapsSection");
-      const alertPill = document.getElementById("alertPillCount");
+      const orb = document.getElementById("statusCircleBadge");
+      const orbText = document.getElementById("statusCircleText");
+      const orbSub = document.getElementById("statusCircleSub");
 
-      let timePacePct = null;
-      let remainingDaysForCaps = null;
-      let warningCount = 0;
-
-      Object.entries(CATEGORY_CAPS).forEach(([cat, cap]) => {
-        if ((catSpend[cat] || 0) / cap >= 0.75) warningCount++;
-      });
+      let timePacePct = null, remainingDaysForCaps = null, warningCount = 0;
+      Object.entries(CATEGORY_CAPS).forEach(([cat, cap]) => { if ((catSpend[cat] || 0) / cap >= 0.75) warningCount++; });
 
       if (selectedMonth === currentYM) {
         billsAndCapsWrap.classList.remove("hidden");
         recurringSection.classList.remove("hidden");
-        budgetCapsSection.classList.remove("hidden", "lg:col-span-12");
-        budgetCapsSection.classList.add("lg:col-span-7");
+        budgetCapsSection.style.gridColumn = "";
 
         const { items: billItems, unpaidReserve } = evaluateRecurringBills(rows);
         if (unpaidReserve > 0) warningCount++;
+        document.getElementById("recurringReserveBadge").textContent = unpaidReserve > 0 ? `Cadangan: ${formatShortRp(unpaidReserve)}` : `Lunas semua ✓`;
 
-        document.getElementById("recurringReserveBadge").textContent = unpaidReserve > 0
-          ? `Cadangan: ${formatShortRp(unpaidReserve)}`
-          : `Lunas semua ✓`;
-
-        if (billItems.length === 0) {
-          document.getElementById("recurringBillsContainer").innerHTML = `<p class="text-xs text-[#938C86]">Belum ada daftar di tab Tagihan_Rutin.</p>`;
-        } else {
-          document.getElementById("recurringBillsContainer").innerHTML = billItems.map(b => {
-            const pillClass = b.isPaid ? "bg-[#6AB9AD]/20 text-[#2E7D70]" : "bg-[#EA6D52]/15 text-[#EA6D52]";
-            const pillText = b.isPaid ? "Lunas" : (b.isPartial ? "Sebagian" : "Cadangkan");
-            const detail = b.isPaid ? `Terbayar ${formatShortRp(b.paidAmount)}` : `Sisa ${formatShortRp(b.remainingBill)}`;
-            return `
-              <div class="flex items-center justify-between rounded-2xl bg-[#F9F6F3] px-3.5 py-2.5">
+        document.getElementById("recurringBillsContainer").innerHTML = billItems.length === 0
+          ? `<p class="sec-sub">Belum ada daftar di tab Tagihan_Rutin.</p>`
+          : billItems.map(b => `
+              <div class="bill-row">
                 <div>
-                  <p class="text-xs font-bold text-[#1E1C1A]">${b.name}</p>
-                  <p class="num text-[11px] text-[#938C86]">${detail}</p>
+                  <div style="font-size:12px;font-weight:700">${b.name}</div>
+                  <div class="num" style="font-size:11px;color:var(--muted)">${b.isPaid ? "Terbayar " + formatShortRp(b.paidAmount) : "Sisa " + formatShortRp(b.remainingBill)}</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${pillClass}">${pillText}</span>
+                <span class="badge" style="background:${b.isPaid ? "rgba(106,185,173,.2)" : "rgba(234,109,82,.15)"};color:${b.isPaid ? "var(--teal-dark)" : "var(--coral)"}">
+                  ${b.isPaid ? "Lunas" : (b.isPartial ? "Sebagian" : "Cadangkan")}
+                </span>
               </div>
-            `;
-          }).join("");
-        }
+            `).join("");
 
         const dayOfMonth = now.getDate();
         const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -858,7 +928,6 @@
         timePacePct = Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100));
 
         document.getElementById("timePaceLegendText").textContent = `Hari ke-${dayOfMonth}/${daysInMonth} (${timePacePct}%)`;
-
         const trimmedDailyVar = computeTrimmedVarDailyRate(rows, dayOfMonth);
         const freeOperationalBalance = operationalBalance - unpaidReserve;
         const safeDaily = freeOperationalBalance / remainingDays;
@@ -869,79 +938,58 @@
         document.getElementById("statDailySafeLine").textContent = `Batas aman: ${formatRp(Math.max(0, safeDaily))}/hr (${remainingDays} hr)`;
         document.getElementById("statForecastLine").textContent = `Proyeksi akhir: ${formatShortRp(projectedEndBalance)} • Net Invest: ${formatShortRp(projectedNetInvest)}`;
 
-        const badge = document.getElementById("statusCircleBadge");
-        const badgeText = document.getElementById("statusCircleText");
-        const badgeSub = document.getElementById("statusCircleSub");
-        if (projectedNetInvest >= 0 && projectedEndBalance > 0) {
-          badge.className = "w-16 h-16 rounded-full bg-[#6AB9AD] text-white shadow-lg shadow-[#6AB9AD]/30 flex flex-col items-center justify-center text-center px-1";
-          badgeText.textContent = "AMAN";
-          badgeSub.textContent = "Proyeksi";
-        } else if (projectedEndBalance >= 0) {
-          badge.className = "w-16 h-16 rounded-full bg-[#F4B740] text-[#1E1C1A] shadow-lg shadow-[#F4B740]/30 flex flex-col items-center justify-center text-center px-1";
-          badgeText.textContent = "KETAT";
-          badgeSub.textContent = "Jaga Pagu";
-        } else {
-          badge.className = "w-16 h-16 rounded-full bg-[#EA6D52] text-white shadow-lg shadow-[#EA6D52]/30 flex flex-col items-center justify-center text-center px-1";
-          badgeText.textContent = "DEFISIT";
-          badgeSub.textContent = "Proyeksi";
-        }
+        orb.className = "status-orb " + (projectedNetInvest >= 0 && projectedEndBalance > 0 ? "ok" : (projectedEndBalance >= 0 ? "warn" : ""));
+        orbText.textContent = projectedNetInvest >= 0 && projectedEndBalance > 0 ? "AMAN" : (projectedEndBalance >= 0 ? "KETAT" : "DEFISIT");
+        orbSub.textContent = "Proyeksi";
       } else if (selectedMonth === "ALL") {
         billsAndCapsWrap.classList.add("hidden");
         document.getElementById("bannerTopLabel").textContent = "Total Kas Operasional";
         document.getElementById("statDailySafeLine").textContent = `Rata-rata belanja: ${formatShortRp(totalOut / distinctMonthsCount)}/bln`;
         document.getElementById("statForecastLine").textContent = `Saving rate keseluruhan: ${investPct}% (Target ${TARGET_SAVING_RATE}%)`;
-
-        const badge = document.getElementById("statusCircleBadge");
-        badge.className = "w-16 h-16 rounded-full bg-[#1E1C1A] text-white shadow-lg flex flex-col items-center justify-center text-center px-1";
-        document.getElementById("statusCircleText").textContent = `${investPct}%`;
-        document.getElementById("statusCircleSub").textContent = "Saving";
+        orb.className = "status-orb ok";
+        orbText.textContent = `${investPct}%`;
+        orbSub.textContent = "Saving";
       } else {
         billsAndCapsWrap.classList.remove("hidden");
         recurringSection.classList.add("hidden");
-        budgetCapsSection.classList.remove("hidden", "lg:col-span-7");
-        budgetCapsSection.classList.add("lg:col-span-12");
+        budgetCapsSection.style.gridColumn = "1 / -1";
 
         const [y, m] = selectedMonth.split("-").map(Number);
         const daysInPastMonth = new Date(y, m, 0).getDate();
-        document.getElementById("timePaceLegendText").textContent = `Periode tutup buku ${selectedMonth}`;
+        document.getElementById("timePaceLegendText").textContent = `Tutup buku ${selectedMonth}`;
         document.getElementById("bannerTopLabel").textContent = `Kas Akhir ${selectedMonth}`;
         document.getElementById("statDailySafeLine").textContent = `Rata-rata var: ${formatShortRp(variableOut / daysInPastMonth)}/hr`;
         document.getElementById("statForecastLine").textContent = `Saving rate: ${investPct}% • Net Invest: ${formatShortRp(operationalBalance - totalInvest)}`;
-
-        const badge = document.getElementById("statusCircleBadge");
-        badge.className = "w-16 h-16 rounded-full bg-[#6AB9AD] text-white shadow-lg flex flex-col items-center justify-center text-center px-1";
-        document.getElementById("statusCircleText").textContent = `${investPct}%`;
-        document.getElementById("statusCircleSub").textContent = "Saving";
+        orb.className = "status-orb ok";
+        orbText.textContent = `${investPct}%`;
+        orbSub.textContent = "Saving";
       }
 
-      alertPill.textContent = warningCount;
+      document.getElementById("alertPillCount").textContent = warningCount;
 
       if (selectedMonth !== "ALL") {
-        const capsContainer = document.getElementById("budgetCapsContainer");
-        capsContainer.innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
+        document.getElementById("budgetCapsContainer").innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
           const spent = catSpend[cat] || 0;
           const ratio = spent / cap;
           const pct = Math.min(100, ratio * 100).toFixed(0);
           const sisa = cap - spent;
-          let barColor = ratio >= 1 ? "bg-[#EA6D52]" : (ratio >= 0.75 ? "bg-[#F4B740]" : "bg-[#6AB9AD]");
-          const paceMarker = timePacePct !== null
-            ? `<div title="Posisi hari: ${timePacePct}%" class="absolute -top-1 -bottom-1 w-0.5 bg-[#1E1C1A] z-10" style="left: ${timePacePct}%"></div>`
-            : "";
-          const dailyNote = (remainingDaysForCaps && sisa > 0) ? ` • ${formatShortRp(sisa / remainingDaysForCaps)}/hr` : "";
+          const color = ratio >= 1 ? "var(--coral)" : (ratio >= 0.75 ? "var(--gold)" : "var(--teal)");
+          const pace = timePacePct !== null ? `<div class="pace-line" style="left:${timePacePct}%"></div>` : "";
+          const note = (remainingDaysForCaps && sisa > 0) ? ` • ${formatShortRp(sisa / remainingDaysForCaps)}/hr` : "";
 
           return `
-            <div onclick="filterFromChart({ category: '${cat}' })" class="rounded-2xl bg-[#F9F6F3] hover:bg-[#F2ECE6] p-4 cursor-pointer transition space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-[#1E1C1A]">${cat}</span>
-                <span class="num font-bold text-[#1E1C1A]">${(ratio * 100).toFixed(0)}%</span>
+            <div class="cap-box" onclick="filterFromChart({category:'${cat}'})">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+                <span>${cat}</span>
+                <span class="num">${(ratio * 100).toFixed(0)}%</span>
               </div>
-              <div class="relative w-full h-2 bg-[#E5DCD4] rounded-full">
-                <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                ${paceMarker}
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;background:${color}"></div>
+                ${pace}
               </div>
-              <div class="num flex justify-between text-[11px] text-[#7D756F]">
+              <div class="num" style="display:flex;justify-content:space-between;font-size:11px;color:#7D756F">
                 <span>${formatShortRp(spent)}</span>
-                <span>${sisa >= 0 ? "Sisa " + formatShortRp(sisa) + dailyNote : "Over " + formatShortRp(Math.abs(sisa))}</span>
+                <span>${sisa >= 0 ? "Sisa " + formatShortRp(sisa) + note : "Over " + formatShortRp(Math.abs(sisa))}</span>
               </div>
             </div>
           `;
@@ -949,9 +997,8 @@
       }
     }
 
-    function updateTopCategoriesAndMintStrip(rows, selectedChan) {
-      const catMap = {};
-      const chanMap = { "QRIS": 0, "Transfer": 0, "Debit": 0, "Top-up": 0, "Cash": 0, "Lainnya": 0 };
+    function updateCategoriesAndMint(rows, selectedChan) {
+      const catMap = {}, chanMap = { "QRIS": 0, "Transfer": 0, "Debit": 0, "Top-up": 0, "Cash": 0, "Lainnya": 0 };
       let totalExpense = 0;
 
       rows.forEach(r => {
@@ -968,78 +1015,65 @@
       const catTotal = catSorted.reduce((s, x) => s + x[1], 0);
       document.getElementById("catTotalBadge").textContent = `Total ${formatShortRp(catTotal)}`;
 
-      const avatarColors = [
-        "bg-[#F4B740]/20 text-[#B87D0E]",
-        "bg-[#6AB9AD]/20 text-[#2E7D70]",
-        "bg-[#EA6D52]/20 text-[#C4452B]",
-        "bg-[#5299D3]/20 text-[#266396]"
+      const palettes = [
+        ["rgba(244,183,64,.22)", "#9C6908"],
+        ["rgba(106,185,173,.22)", "#2E7D70"],
+        ["rgba(234,109,82,.2)", "#C4452B"],
+        ["rgba(82,153,211,.2)", "#266396"]
       ];
 
-      const topCatEl = document.getElementById("topCategoriesList");
-      if (catSorted.length === 0) {
-        topCatEl.innerHTML = `<p class="text-xs text-[#938C86] py-4">Belum ada pengeluaran pada periode ini.</p>`;
-      } else {
-        topCatEl.innerHTML = catSorted.slice(0, 4).map(([kat, nom], idx) => {
-          const pct = catTotal > 0 ? Math.round((nom / catTotal) * 100) : 0;
-          const initials = kat.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-          return `
-            <div onclick="filterFromChart({ category: '${kat}' })" class="flex items-center justify-between gap-3 py-1.5 px-2 -mx-2 rounded-2xl hover:bg-[#F9F6F3] cursor-pointer transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-full ${avatarColors[idx % avatarColors.length]} font-bold text-xs flex items-center justify-center shrink-0">
-                  ${initials}
+      document.getElementById("topCategoriesList").innerHTML = catSorted.length === 0
+        ? `<p class="sec-sub" style="padding:12px 0">Belum ada pengeluaran pada periode ini.</p>`
+        : catSorted.slice(0, 4).map(([kat, nom], idx) => {
+            const pct = catTotal > 0 ? Math.round((nom / catTotal) * 100) : 0;
+            const ini = kat.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+            const [bg, fg] = palettes[idx % palettes.length];
+            return `
+              <div class="cat-item" onclick="filterFromChart({category:'${kat}'})">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                  <div class="cat-ava" style="background:${bg};color:${fg}">${ini}</div>
+                  <div style="min-width:0">
+                    <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kat}</div>
+                    <div class="num" style="font-size:11px;color:var(--muted)">${formatShortRp(nom)}</div>
+                  </div>
                 </div>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold text-[#1E1C1A] truncate">${kat}</p>
-                  <p class="num text-[11px] text-[#938C86]">${formatShortRp(nom)}</p>
-                </div>
+                <span class="num" style="font-size:13px;font-weight:700">${pct}%</span>
               </div>
-              <span class="num text-xs font-bold text-[#1E1C1A] shrink-0">${pct}%</span>
-            </div>
-          `;
-        }).join("");
-      }
+            `;
+          }).join("");
 
-      const channelMeta = [
-        { key: "QRIS", label: "QRIS", sub: "Scan Cepat", bg: "bg-[#F4B740]", icon: "QR" },
-        { key: "Transfer", label: "Transfer", sub: "Livin & BCA", bg: "bg-[#5299D3]", icon: "TF" },
-        { key: "Debit", label: "Kartu Debit", sub: "EDC & Online", bg: "bg-[#EA6D52]", icon: "DB" },
-        { key: "Top-up", label: "Top-up & Cash", sub: "e-Money / Tunai", bg: "bg-[#6AB9AD]", icon: "TP" }
+      const channels = [
+        { key: "QRIS", label: "QRIS", sub: "Scan Cepat", bg: "var(--gold)", ico: "QR" },
+        { key: "Transfer", label: "Transfer", sub: "Livin & BCA", bg: "var(--blue)", ico: "TF" },
+        { key: "Debit", label: "Kartu Debit", sub: "EDC & Online", bg: "var(--coral)", ico: "DB" },
+        { key: "Top-up", label: "Top-up & Cash", sub: "e-Money / Tunai", bg: "var(--teal)", ico: "TP" }
       ];
 
-      document.getElementById("mintCardsContainer").innerHTML = channelMeta.map(ch => {
-        const val = ch.key === "Top-up"
-          ? (chanMap["Top-up"] || 0) + (chanMap["Cash"] || 0)
-          : (chanMap[ch.key] || 0);
+      document.getElementById("mintCardsContainer").innerHTML = channels.map(ch => {
+        const val = ch.key === "Top-up" ? (chanMap["Top-up"] || 0) + (chanMap["Cash"] || 0) : (chanMap[ch.key] || 0);
         const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
-        const isSelected = selectedChan === ch.key;
-
         return `
-          <div onclick="filterFromChart({ channel: '${ch.key}' })" class="floating-tile rounded-2xl p-4 text-center cursor-pointer transition hover:-translate-y-0.5 ${isSelected ? "ring-2 ring-[#1E1C1A]" : ""}">
-            <div class="w-9 h-9 mx-auto rounded-full ${ch.bg} text-white font-bold text-[11px] flex items-center justify-center mb-2.5 shadow-sm">
-              ${ch.icon}
-            </div>
-            <p class="text-xs font-bold text-[#1E1C1A]">${ch.label}</p>
-            <p class="text-[10px] text-[#938C86] mt-0.5">${ch.sub}</p>
-            <p class="font-serif-editorial text-lg font-bold text-[#1E1C1A] mt-2.5">${pct}%</p>
-            <p class="num text-[10px] text-[#938C86]">${formatShortRp(val)}</p>
+          <div class="tile ${selectedChan === ch.key ? "active" : ""}" onclick="filterFromChart({channel:'${ch.key}'})">
+            <div class="tile-ico" style="background:${ch.bg}">${ch.ico}</div>
+            <div style="font-size:12px;font-weight:700">${ch.label}</div>
+            <div style="font-size:10px;color:var(--muted)">${ch.sub}</div>
+            <div class="serif" style="font-size:19px;font-weight:700;margin-top:8px">${pct}%</div>
+            <div class="num" style="font-size:10px;color:var(--muted)">${formatShortRp(val)}</div>
           </div>
         `;
       }).join("");
     }
 
-    function updateBurnRateAndInsights(rows, selectedMonth) {
+    function updateBurnSvgAndInsights(rows, selectedMonth) {
       let totalIn = 0, fixedOut = 0, weekdayOut = 0, weekendOut = 0;
       const merchantMap = {}, dailyVarMap = {};
 
       rows.forEach(r => {
-        if (r.tipe === "Pemasukan") {
-          totalIn += r.nominal;
-        } else if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
-          if (FIXED_CATEGORIES.has(r.kategori)) {
-            fixedOut += r.nominal;
-          } else {
-            const dObj = new Date(r.tanggal + "T00:00:00");
-            const day = dObj.getDay();
+        if (r.tipe === "Pemasukan") totalIn += r.nominal;
+        else if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          if (FIXED_CATEGORIES.has(r.kategori)) fixedOut += r.nominal;
+          else {
+            const day = new Date(r.tanggal + "T00:00:00").getDay();
             if (day === 0 || day === 6) weekendOut += r.nominal;
             else weekdayOut += r.nominal;
 
@@ -1056,7 +1090,6 @@
       const totalVar = weekdayOut + weekendOut;
       const wdPct = totalVar > 0 ? Math.round((weekdayOut / totalVar) * 100) : 50;
       const wePct = totalVar > 0 ? 100 - wdPct : 50;
-
       document.getElementById("weekdayPct").textContent = `${totalVar > 0 ? wdPct : 0}%`;
       document.getElementById("weekendPct").textContent = `${totalVar > 0 ? wePct : 0}%`;
       document.getElementById("weekdayBar").style.width = `${wdPct}%`;
@@ -1065,21 +1098,19 @@
       document.getElementById("weekendAmt").textContent = formatShortRp(weekendOut);
 
       const topMerchants = Object.entries(merchantMap).sort((a, b) => b[1].total - a[1].total).slice(0, 4);
-      const topContainer = document.getElementById("topMerchantsList");
-      if (topMerchants.length === 0) {
-        topContainer.innerHTML = `<p class="text-[#938C86] text-center py-4 text-xs">Belum ada belanja variabel.</p>`;
-      } else {
-        topContainer.innerHTML = topMerchants.map(([name, info], idx) => `
-          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#F4EFEA] last:border-0">
-            <div class="min-w-0">
-              <p class="text-[#1E1C1A] font-semibold truncate">${idx + 1}. ${name}</p>
-              <p class="text-[10px] text-[#938C86]">${info.kategori} • ${info.count}x</p>
+      document.getElementById("topMerchantsList").innerHTML = topMerchants.length === 0
+        ? `<p class="sec-sub" style="text-align:center;padding:12px 0">Belum ada belanja variabel.</p>`
+        : topMerchants.map(([name, info], idx) => `
+            <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #F4EFEA;font-size:12px">
+              <div style="min-width:0">
+                <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${idx + 1}. ${name}</div>
+                <div style="font-size:10px;color:var(--muted)">${info.kategori} • ${info.count}x</div>
+              </div>
+              <span class="num" style="font-weight:700;white-space:nowrap">${formatShortRp(info.total)}</span>
             </div>
-            <span class="num text-[#1E1C1A] font-bold whitespace-nowrap">${formatShortRp(info.total)}</span>
-          </div>
-        `).join("");
-      }
+          `).join("");
 
+      // Native SVG Smooth Curve Chart
       const now = new Date();
       const currentYM = getCurrentYearMonth();
       const targetYM = selectedMonth === "ALL" ? currentYM : selectedMonth;
@@ -1088,85 +1119,62 @@
       const cutoffDay = targetYM === currentYM ? now.getDate() : daysInMonth;
       const variableBudget = Math.max(0, totalIn - fixedOut);
 
-      const labels = [], actualCumulative = [], idealPace = [];
-      let runningTotal = 0;
+      const pts = [];
+      let run = 0;
+      for (let d = 1; d <= cutoffDay; d++) {
+        const key = `${targetYM}-${String(d).padStart(2, "0")}`;
+        run += (dailyVarMap[key] || 0);
+        pts.push({ day: d, val: run });
+      }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dayStr = String(d).padStart(2, "0");
-        const dateKey = `${targetYM}-${dayStr}`;
-        labels.push(dayStr);
-        idealPace.push(variableBudget > 0 ? Math.round((variableBudget / daysInMonth) * d) : null);
+      const maxVal = Math.max(run, variableBudget, 100000);
+      const W = 560, H = 195, padL = 52, padR = 14, padT = 16, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const getX = (day) => padL + ((day - 1) / Math.max(1, daysInMonth - 1)) * plotW;
+      const getY = (val) => padT + plotH - (val / maxVal) * plotH;
 
-        if (d <= cutoffDay) {
-          runningTotal += (dailyVarMap[dateKey] || 0);
-          actualCumulative.push(runningTotal);
-        } else {
-          actualCumulative.push(null);
+      let pathD = "";
+      if (pts.length > 0) {
+        pathD = `M ${getX(pts[0].day).toFixed(1)} ${getY(pts[0].val).toFixed(1)}`;
+        for (let i = 1; i < pts.length; i++) {
+          const x0 = getX(pts[i - 1].day), y0 = getY(pts[i - 1].val);
+          const x1 = getX(pts[i].day), y1 = getY(pts[i].val);
+          const cx = (x0 + x1) / 2;
+          pathD += ` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
         }
       }
 
-      if (burnRateChartInstance) burnRateChartInstance.destroy();
-      burnRateChartInstance = new Chart(document.getElementById("burnRateChart"), {
-        type: "line",
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: "Belanja Variabel",
-              data: actualCumulative,
-              borderColor: "#F4B740",
-              backgroundColor: "rgba(244, 183, 64, 0.12)",
-              fill: true,
-              tension: 0.42,
-              pointRadius: 0,
-              pointHoverRadius: 5,
-              pointHoverBackgroundColor: "#F4B740",
-              borderWidth: 3.5
-            },
-            {
-              label: "Jalur Ideal",
-              data: idealPace,
-              borderColor: "#6AB9AD",
-              borderDash: [5, 5],
-              pointRadius: 0,
-              borderWidth: 1.8,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { labels: { color: "#6E6761", font: { family: "Plus Jakarta Sans", size: 11 }, usePointStyle: true, boxWidth: 8 } },
-            tooltip: {
-              backgroundColor: "#FFFFFF",
-              titleColor: "#1E1C1A",
-              bodyColor: "#1E1C1A",
-              borderColor: "#E6DBD3",
-              borderWidth: 1,
-              padding: 10,
-              callbacks: {
-                title: (items) => `Tanggal ${items[0].label} (${targetYM})`,
-                label: (ctx) => ctx.raw !== null ? ` ${ctx.dataset.label}: ${formatRp(ctx.raw)}` : ""
-              }
-            }
-          },
-          scales: {
-            x: { ticks: { color: "#938C86", font: { size: 10 }, maxTicksLimit: 12 }, grid: { display: false }, border: { display: false } },
-            y: {
-              grace: "10%",
-              ticks: { color: "#938C86", font: { size: 10 }, callback: (val) => formatShortRp(val) },
-              grid: { color: "#F4EFEA" },
-              border: { display: false }
-            }
-          }
-        }
-      });
+      const idealY1 = getY(0), idealY2 = getY(variableBudget);
+      const lastPt = pts[pts.length - 1];
+      const gridLines = [0, 0.5, 1].map(r => {
+        const gy = getY(maxVal * r).toFixed(1);
+        return `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#F2ECE6" stroke-width="1"/>
+                <text x="${padL - 8}" y="${Number(gy) + 3}" text-anchor="end" fill="#938C86" font-size="9">${formatShortRp(maxVal * r)}</text>`;
+      }).join("");
+
+      const xTicks = [1, 8, 15, 22, daysInMonth].map(d =>
+        `<text x="${getX(d).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#938C86" font-size="9">${String(d).padStart(2, "0")}</text>`
+      ).join("");
+
+      document.getElementById("burnSvgContainer").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;overflow:visible">
+          ${gridLines}
+          ${xTicks}
+          ${variableBudget > 0 ? `<line x1="${getX(1)}" y1="${idealY1.toFixed(1)}" x2="${getX(daysInMonth)}" y2="${idealY2.toFixed(1)}" stroke="#6AB9AD" stroke-width="1.8" stroke-dasharray="5,5"/>` : ""}
+          ${pathD ? `<path d="${pathD}" fill="none" stroke="#F4B740" stroke-width="3.5" stroke-linecap="round"/>` : ""}
+          ${lastPt ? `
+            <circle cx="${getX(lastPt.day).toFixed(1)}" cy="${getY(lastPt.val).toFixed(1)}" r="4.5" fill="#F4B740" stroke="#fff" stroke-width="2"/>
+            <g transform="translate(${Math.min(W - 115, Math.max(padL, getX(lastPt.day) - 48))}, ${Math.max(2, getY(lastPt.val) - 38)})">
+              <rect width="98" height="28" rx="8" fill="#fff" stroke="#E6DBD3"/>
+              <text x="49" y="12" text-anchor="middle" font-weight="700" font-size="9.5" fill="#1E1C1A">${formatShortRp(lastPt.val)}</text>
+              <text x="49" y="22" text-anchor="middle" font-size="8" fill="#938C86">Tgl ${lastPt.day}</text>
+            </g>
+          ` : ""}
+        </svg>
+      `;
     }
 
-    function updateMonthlyTrendChart() {
+    function renderTrendSvg() {
       const monthMap = {};
       allTransactions.forEach(r => {
         if (r.tanggal.length < 7) return;
@@ -1179,99 +1187,85 @@
         }
       });
 
-      const sortedMonths = Object.keys(monthMap).sort().slice(-6);
+      const months = Object.keys(monthMap).sort().slice(-6);
+      const container = document.getElementById("trendSvgContainer");
+      if (months.length === 0) {
+        container.innerHTML = `<p class="sec-sub" style="padding:40px 0;text-align:center">Belum ada data bulanan.</p>`;
+        return;
+      }
 
-      if (trendChartInstance) trendChartInstance.destroy();
-      trendChartInstance = new Chart(document.getElementById("trendChart"), {
-        type: "bar",
-        data: {
-          labels: sortedMonths,
-          datasets: [
-            { label: "Pemasukan", data: sortedMonths.map(m => monthMap[m].in), backgroundColor: "#6AB9AD", borderRadius: 8, barPercentage: 0.78, categoryPercentage: 0.5 },
-            { label: "Pengeluaran Riil", data: sortedMonths.map(m => monthMap[m].out), backgroundColor: "#EA6D52", borderRadius: 8, barPercentage: 0.78, categoryPercentage: 0.5 },
-            { label: "Tabungan & Invest", data: sortedMonths.map(m => monthMap[m].invest), backgroundColor: "#F4B740", borderRadius: 8, barPercentage: 0.78, categoryPercentage: 0.5 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "#6E6761", font: { family: "Plus Jakarta Sans", size: 11 }, usePointStyle: true, boxWidth: 8 } },
-            tooltip: {
-              backgroundColor: "#FFFFFF",
-              titleColor: "#1E1C1A",
-              bodyColor: "#1E1C1A",
-              borderColor: "#E6DBD3",
-              borderWidth: 1,
-              callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatRp(ctx.raw)}` }
-            }
-          },
-          scales: {
-            x: { ticks: { color: "#6E6761", font: { size: 11 } }, grid: { display: false }, border: { display: false } },
-            y: {
-              grace: "10%",
-              ticks: { color: "#938C86", font: { size: 10 }, callback: (val) => formatShortRp(val) },
-              grid: { color: "#F4EFEA" },
-              border: { display: false }
-            }
-          }
-        }
-      });
-    }
+      const maxVal = Math.max(100000, ...months.flatMap(m => [monthMap[m].in, monthMap[m].out, monthMap[m].invest]));
+      const W = 620, H = 190, padL = 54, padR = 12, padT = 14, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const groupW = plotW / months.length;
+      const barW = Math.min(14, groupW * 0.22);
 
-    function getCategoryBadgeStyle(kategori, tipe) {
-      if (tipe === "Pemasukan") return "bg-[#6AB9AD]/20 text-[#2E7D70]";
-      if (kategori === "Tabungan & Investasi") return "bg-[#5299D3]/20 text-[#266396]";
-      if (FIXED_CATEGORIES.has(kategori)) return "bg-[#F4ECE6] text-[#5E5752]";
-      if (kategori === "Makanan Utama" || kategori === "Kopi & Jajan") return "bg-[#F4B740]/20 text-[#9C6908]";
-      return "bg-[#F4EFEA] text-[#6E6761]";
+      const grid = [0, 0.5, 1].map(r => {
+        const y = (padT + plotH - r * plotH).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#F2ECE6"/>
+                <text x="${padL - 8}" y="${Number(y) + 3}" text-anchor="end" fill="#938C86" font-size="9">${formatShortRp(maxVal * r)}</text>`;
+      }).join("");
+
+      const bars = months.map((m, idx) => {
+        const cx = padL + groupW * (idx + 0.5);
+        const d = monthMap[m];
+        const mkBar = (val, offset, color) => {
+          const h = Math.max(2, (val / maxVal) * plotH);
+          const y = padT + plotH - h;
+          return `<rect x="${(cx + offset).toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="4" fill="${color}"/>`;
+        };
+        return `
+          ${mkBar(d.in, -barW * 1.6, "#6AB9AD")}
+          ${mkBar(d.out, -barW * 0.5, "#EA6D52")}
+          ${mkBar(d.invest, barW * 0.6, "#F4B740")}
+          <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#6E6761" font-size="10">${m.slice(2)}</text>
+        `;
+      }).join("");
+
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${grid}${bars}</svg>`;
     }
 
     function renderTable(rows) {
       const tbody = document.getElementById("txTableBody");
-      const paginationWrap = document.getElementById("tablePaginationWrap");
-      const toggleRowsBtn = document.getElementById("toggleShowAllRowsBtn");
+      const wrap = document.getElementById("tablePaginationWrap");
+      const btn = document.getElementById("toggleShowAllRowsBtn");
 
-      const totalFiltered = rows.reduce((sum, r) => sum + r.nominal, 0);
-      const visibleRows = showAllTableRows ? rows : rows.slice(0, TABLE_PAGE_LIMIT);
+      const totalFiltered = rows.reduce((s, r) => s + r.nominal, 0);
+      const visible = showAllTableRows ? rows : rows.slice(0, TABLE_PAGE_LIMIT);
 
-      document.getElementById("txCountLabel").textContent = rows.length > visibleRows.length
-        ? `Menampilkan ${visibleRows.length} dari ${rows.length} transaksi • Total: ${formatRp(totalFiltered)}`
+      document.getElementById("txCountLabel").textContent = rows.length > visible.length
+        ? `Menampilkan ${visible.length} dari ${rows.length} transaksi • Total: ${formatRp(totalFiltered)}`
         : `${rows.length} transaksi ditampilkan • Total: ${formatRp(totalFiltered)}`;
 
       if (rows.length > TABLE_PAGE_LIMIT) {
-        paginationWrap.classList.remove("hidden");
-        toggleRowsBtn.textContent = showAllTableRows
-          ? `Ringkas ke ${TABLE_PAGE_LIMIT} Transaksi Terbaru`
-          : `Tampilkan Semua (${rows.length} transaksi)`;
+        wrap.classList.remove("hidden");
+        btn.textContent = showAllTableRows ? `Ringkas ke ${TABLE_PAGE_LIMIT} Terbaru` : `Tampilkan Semua (${rows.length})`;
       } else {
-        paginationWrap.classList.add("hidden");
+        wrap.classList.add("hidden");
       }
 
-      if (visibleRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-[#938C86]">Tidak ada transaksi yang cocok dengan filter.</td></tr>`;
+      if (visible.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted)">Tidak ada transaksi yang cocok.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = visibleRows.map(r => {
-        const isIncome = r.tipe === "Pemasukan";
-        const isInvest = r.kategori === "Tabungan & Investasi";
-        const amountClass = isIncome ? "text-[#2E7D70]" : (isInvest ? "text-[#266396]" : "text-[#1E1C1A]");
-        const prefix = isIncome ? "+" : "-";
-        const badgeStyle = getCategoryBadgeStyle(r.kategori, r.tipe);
+      tbody.innerHTML = visible.map(r => {
+        const isInc = r.tipe === "Pemasukan";
+        const isInv = r.kategori === "Tabungan & Investasi";
+        const badgeBg = isInc ? "rgba(106,185,173,.2)" : (isInv ? "rgba(82,153,211,.2)" : "var(--bg-sidebar)");
+        const badgeFg = isInc ? "var(--teal-dark)" : (isInv ? "#266396" : "#5E5752");
+        const amtColor = isInc ? "var(--teal-dark)" : (isInv ? "#266396" : "var(--ink)");
         const kanalTag = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase())
-          ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#F4ECE6] text-[10px] font-semibold text-[#6E6761]">${r.kanal}</span>`
+          ? `<span class="badge" style="background:var(--bg-sidebar);color:#6E6761;margin-left:6px;font-size:10px">${r.kanal}</span>`
           : "";
 
         return `
-          <tr class="hover:bg-[#F9F6F3] transition-colors">
-            <td class="num py-3.5 px-4 whitespace-nowrap text-[#938C86] text-[11px]">${r.tanggal}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeStyle}">${r.kategori}</span>
-            </td>
-            <td class="py-3.5 px-4 text-[#1E1C1A] font-semibold">${r.catatan}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-[#6E6761]">${r.metode}${kanalTag}</td>
-            <td class="num py-3.5 px-4 whitespace-nowrap text-right font-bold ${amountClass}">${prefix}${formatRp(r.nominal)}</td>
+          <tr>
+            <td class="num" style="color:var(--muted);white-space:nowrap">${r.tanggal}</td>
+            <td style="white-space:nowrap"><span class="badge" style="background:${badgeBg};color:${badgeFg}">${r.kategori}</span></td>
+            <td style="font-weight:600">${r.catatan}</td>
+            <td style="color:#6E6761;white-space:nowrap">${r.metode}${kanalTag}</td>
+            <td class="num" style="text-align:right;font-weight:700;color:${amtColor};white-space:nowrap">${isInc ? "+" : "-"}${formatRp(r.nominal)}</td>
           </tr>
         `;
       }).join("");
@@ -1283,16 +1277,9 @@
       const csvRows = [
         headers.join(","),
         ...filteredTransactions.map(r => [
-          r.tanggal,
-          `"${r.tipe}"`,
-          `"${r.kategori}"`,
-          `"${r.metode}"`,
-          `"${r.kanal}"`,
-          `"${r.catatan.replace(/"/g, '""')}"`,
-          r.nominal
+          r.tanggal, `"${r.tipe}"`, `"${r.kategori}"`, `"${r.metode}"`, `"${r.kanal}"`, `"${r.catatan.replace(/"/g, '""')}"`, r.nominal
         ].join(","))
       ];
-
       const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
