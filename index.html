@@ -109,7 +109,7 @@
     <!-- Dashboard Content -->
     <div id="dashboardContent" class="hidden space-y-6 sm:space-y-7">
 
-      <!-- KPI Summary Grid (Clean 3x2 Adaptive) -->
+      <!-- KPI Summary Grid (Clean 3x2 Non-Redundant Adaptive) -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <!-- 1. Pemasukan -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
@@ -151,7 +151,7 @@
           <p id="statNetSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Setelah Investasi: Rp 0</p>
         </div>
 
-        <!-- 5. Adaptive: Batas Aman / Hari (Bulan Ini) vs Rata-rata Belanja (Lampau / Semua Waktu) -->
+        <!-- 5. Adaptive: Batas Aman / Hari (Bulan Ini, dikurangi cadangan tagihan rutin) vs Rata-rata Belanja -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span id="statDailyTitle" class="text-xs font-medium text-slate-400">Batas Aman / Hari</span>
@@ -161,7 +161,7 @@
           <p id="statDailySub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Rata-rata var: Rp 0/hr</p>
         </div>
 
-        <!-- 6. Adaptive: Proyeksi Akhir Bulan (Bulan Ini) vs Surplus Bersih (-Invest) (Lampau / Semua Waktu) -->
+        <!-- 6. Adaptive: Proyeksi Akhir Bulan (Bulan Ini) vs Rasio Tabungan / Saving Rate (Lampau / Semua Waktu) -->
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
             <span id="statForecastTitle" class="text-xs font-medium text-slate-400">Proyeksi Akhir Bulan</span>
@@ -170,6 +170,20 @@
           <p id="statForecast" class="num text-xl sm:text-2xl font-bold text-white mt-2">Rp 0</p>
           <p id="statForecastSub" class="num text-xs text-slate-400 mt-3 pt-2.5 border-t border-slate-800/70">Estimasi sisa operasional akhir bulan</p>
         </div>
+      </section>
+
+      <!-- Recurring Bills Checklist (Dinamis dari Tab "Tagihan_Rutin" Google Sheets) -->
+      <section id="recurringBillsSection" class="hidden surface-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Checklist Tagihan Rutin & Cadangan Saldo</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Tagihan belum terbayar otomatis dicadangkan dari Batas Aman Harian</p>
+          </div>
+          <div id="recurringReserveBadge" class="mono-num text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 border border-slate-700/80 self-start sm:self-auto">
+            Cadangan tersisa: Rp 0
+          </div>
+        </div>
+        <div id="recurringBillsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </section>
 
       <!-- Budget Cap Monitoring (Otomatis sembunyi pada mode "Semua Waktu") -->
@@ -183,20 +197,20 @@
         <div id="budgetCapsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4"></div>
       </section>
 
-      <!-- Charts Row 1: Kategori & Sumber Bank + Kanal -->
+      <!-- Charts Row 1: Kategori & Sumber Bank + Kanal (Click-to-Filter Enabled) -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Doughnut Kategori -->
         <div class="surface-card rounded-2xl p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
               <h2 class="text-sm font-semibold text-white">Pengeluaran per Kategori</h2>
-              <p id="catChartSub" class="text-xs text-slate-400 mt-0.5">Seluruh pengeluaran riil</p>
+              <p id="catChartSub" class="text-xs text-slate-400 mt-0.5">Klik irisan grafik untuk memfilter tabel transaksi</p>
             </div>
             <button id="toggleFixedBtn" onclick="toggleExcludeFixed()" class="text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-800 bg-[#070D17]/80 text-slate-300 hover:border-sky-500/40 hover:text-white transition">
               Sembunyikan Cicilan/Tetap
             </button>
           </div>
-          <div class="relative h-72 sm:h-64">
+          <div class="relative h-72 sm:h-64 cursor-pointer">
             <canvas id="categoryChart"></canvas>
           </div>
         </div>
@@ -205,18 +219,18 @@
         <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
           <div class="mb-4">
             <h2 class="text-sm font-semibold text-white">Sumber Bank & Kanal Transaksi</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Distribusi rekening (Mandiri/BCA) dan kanal (QRIS, Transfer, Debit, Top-up, Cash)</p>
+            <p class="text-xs text-slate-400 mt-0.5">Klik batang bank atau kotak kanal di bawah untuk menyaring riwayat</p>
           </div>
-          <div class="relative h-44">
+          <div class="relative h-44 cursor-pointer">
             <canvas id="methodChart"></canvas>
           </div>
-          <!-- Breakdown Kanal -->
+          <!-- Breakdown Kanal (Responsive 3 cols on mobile/tablet, 6 cols on wide desktop) -->
           <div class="mt-5 pt-4 border-t border-slate-800/70">
             <div class="flex items-center justify-between mb-2.5">
               <span class="text-xs font-medium text-slate-300">Pecahan Kanal Pembayaran</span>
-              <span class="hidden sm:inline text-[11px] text-slate-500">QRIS • Transfer • Debit • Top-up • Cash</span>
+              <span class="hidden sm:inline text-[11px] text-slate-500">Klik kotak untuk filter</span>
             </div>
-            <div id="channelBreakdownList" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+            <div id="channelBreakdownList" class="grid grid-cols-3 lg:grid-cols-6 gap-2"></div>
           </div>
         </div>
       </section>
@@ -276,10 +290,15 @@
       </section>
 
       <!-- Transaction Table -->
-      <section class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 sm:space-y-5">
+      <section id="historySection" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 sm:space-y-5 scroll-mt-20">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
           <div>
-            <h2 class="text-sm font-semibold text-white">Riwayat Transaksi</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-semibold text-white">Riwayat Transaksi</h2>
+              <button id="resetTableFilterBtn" onclick="resetTableFilters()" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+                × Reset Filter
+              </button>
+            </div>
             <p id="txCountLabel" class="num text-xs text-slate-400 mt-0.5">0 transaksi ditampilkan</p>
           </div>
 
@@ -339,6 +358,13 @@
             <tbody id="txTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
           </table>
         </div>
+
+        <!-- Pagination Toggle -->
+        <div id="tablePaginationWrap" class="hidden flex justify-center pt-1">
+          <button id="toggleShowAllRowsBtn" onclick="toggleShowAllRows()" class="text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 bg-[#070D17]/90 text-slate-300 hover:border-sky-500/40 hover:text-white transition">
+            Tampilkan Semua Transaksi
+          </button>
+        </div>
       </section>
 
     </div>
@@ -353,9 +379,12 @@
       "Hiburan & Liburan": 1000000
     };
 
+    const TARGET_SAVING_RATE = 15.0; // Target rasio tabungan ideal (%)
     const FIXED_CATEGORIES = new Set(["Cicilan & KPR", "Tagihan & Utilitas", "Zakat & Donasi"]);
+    const TABLE_PAGE_LIMIT = 25;
 
     let allTransactions = [];
+    let recurringBills = []; // Diisi otomatis dari tab "Tagihan_Rutin" Google Sheets
     let filteredTransactions = [];
     let categoryChartInstance = null;
     let methodChartInstance = null;
@@ -364,6 +393,7 @@
     let isInitialLoad = true;
     let excludeFixedInChart = false;
     let activeQuickChip = "ALL";
+    let showAllTableRows = false;
     let isPrivacyMode = localStorage.getItem("cashflow_privacy") === "1";
 
     const formatRp = (num) => {
@@ -437,17 +467,18 @@
       if (excludeFixedInChart) {
         btn.textContent = "Tampilkan Semua Kategori";
         btn.classList.add("border-sky-500/50", "text-sky-300", "bg-sky-500/10");
-        sub.textContent = "Hanya pengeluaran variabel (tanpa Cicilan/Tetap)";
+        sub.textContent = "Hanya pengeluaran variabel • klik irisan untuk filter";
       } else {
         btn.textContent = "Sembunyikan Cicilan/Tetap";
         btn.classList.remove("border-sky-500/50", "text-sky-300", "bg-sky-500/10");
-        sub.textContent = "Seluruh pengeluaran riil";
+        sub.textContent = "Klik irisan grafik untuk memfilter tabel transaksi";
       }
       applyFilters();
     }
 
     function setQuickType(chip) {
       activeQuickChip = chip;
+      showAllTableRows = false;
       document.querySelectorAll(".chip-btn").forEach(btn => {
         const isActive = btn.dataset.chip === chip;
         btn.className = isActive
@@ -457,6 +488,68 @@
       applyFilters();
     }
 
+    function filterFromChart({ category, method, channel }) {
+      if (category) {
+        const catSel = document.getElementById("categoryFilter");
+        catSel.value = catSel.value === category ? "ALL" : category;
+      }
+      if (method) {
+        const metSel = document.getElementById("methodFilter");
+        metSel.value = metSel.value === method ? "ALL" : method;
+      }
+      if (channel) {
+        const chanSel = document.getElementById("channelFilter");
+        chanSel.value = chanSel.value === channel ? "ALL" : channel;
+      }
+      showAllTableRows = false;
+      applyFilters();
+      document.getElementById("historySection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetTableFilters() {
+      document.getElementById("categoryFilter").value = "ALL";
+      document.getElementById("methodFilter").value = "ALL";
+      document.getElementById("channelFilter").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      setQuickType("ALL");
+    }
+
+    function toggleShowAllRows() {
+      showAllTableRows = !showAllTableRows;
+      renderTable(filteredTransactions);
+    }
+
+    function evaluateRecurringBills(rows) {
+      if (!recurringBills || recurringBills.length === 0) {
+        return { items: [], unpaidReserve: 0 };
+      }
+
+      const expenseRows = rows.filter(r => r.tipe === "Pengeluaran");
+      let unpaidReserve = 0;
+
+      const items = recurringBills.map(bill => {
+        const matched = expenseRows.filter(r => {
+          const text = `${r.catatan} ${r.kategori}`.toLowerCase();
+          return bill.keywords.some(kw => text.includes(kw.toLowerCase()));
+        });
+
+        const paidAmount = matched.reduce((sum, r) => sum + r.nominal, 0);
+        const isPaid = paidAmount > 0;
+        if (!isPaid) {
+          unpaidReserve += bill.estimate;
+        }
+
+        return {
+          name: bill.name,
+          estimate: bill.estimate,
+          paidAmount,
+          isPaid
+        };
+      });
+
+      return { items, unpaidReserve };
+    }
+
     async function loadData() {
       const btn = document.getElementById("refreshBtn");
       btn.textContent = "Syncing...";
@@ -464,7 +557,10 @@
 
       try {
         const res = await fetch(API_URL);
-        const raw = await res.json();
+        const payload = await res.json();
+
+        const raw = Array.isArray(payload) ? payload : (payload.transactions || []);
+        recurringBills = Array.isArray(payload) ? [] : (payload.bills || []);
 
         allTransactions = raw.map(row => {
           const tanggal = String(row["Tanggal"] || "").trim();
@@ -550,8 +646,16 @@
       const selectedMet = document.getElementById("methodFilter").value;
       const selectedChan = document.getElementById("channelFilter").value;
 
+      const hasActiveSubFilter = selectedCat !== "ALL" || selectedMet !== "ALL" || selectedChan !== "ALL" || activeQuickChip !== "ALL" || searchQ !== "";
+      const resetBtn = document.getElementById("resetTableFilterBtn");
+      if (hasActiveSubFilter) {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+
       updateSummaryAndCaps(periodRows, selectedMonth);
-      updateCharts(periodRows);
+      updateCharts(periodRows, selectedMet, selectedChan);
       updateBurnRateAndInsights(periodRows, selectedMonth);
 
       filteredTransactions = periodRows.filter(t => {
@@ -631,7 +735,8 @@
       const operationalBalance = totalIn - totalOut;
       const netBalance = totalIn - totalOut - totalInvest;
       const outPct = totalIn > 0 ? ((totalOut / totalIn) * 100).toFixed(1) : "0.0";
-      const investPct = totalIn > 0 ? ((totalInvest / totalIn) * 100).toFixed(1) : "0.0";
+      const investRateNum = totalIn > 0 ? (totalInvest / totalIn) * 100 : 0;
+      const investPct = investRateNum.toFixed(1);
 
       document.getElementById("statIn").textContent = formatRp(totalIn);
       document.getElementById("statInSub").textContent = inMomLabel;
@@ -654,7 +759,7 @@
       netSubEl.textContent = `Setelah Investasi: ${formatRp(netBalance)}`;
       netSubEl.className = `num text-xs mt-3 pt-2.5 border-t border-slate-800/70 ${netBalance >= 0 ? "text-slate-400" : "text-amber-300"}`;
 
-      // Adaptive Card 5 & Card 6
+      // Adaptive Card 5, Card 6, & Recurring Bills Reserve
       const dailyTitleEl = document.getElementById("statDailyTitle");
       const dailyBadgeEl = document.getElementById("statDailyBadge");
       const dailyEl = document.getElementById("statDailySafe");
@@ -666,6 +771,7 @@
       const forecastBadgeEl = document.getElementById("statForecastBadge");
 
       const capsSection = document.getElementById("budgetCapsSection");
+      const recurringSection = document.getElementById("recurringBillsSection");
       const now = new Date();
       const currentYM = getCurrentYearMonth();
 
@@ -673,21 +779,47 @@
         // MODE 1: BULAN BERJALAN
         capsSection.classList.remove("hidden");
 
+        const { items: billItems, unpaidReserve } = evaluateRecurringBills(rows);
+        if (billItems.length > 0) {
+          recurringSection.classList.remove("hidden");
+          document.getElementById("recurringReserveBadge").textContent = unpaidReserve > 0
+            ? `Cadangan tersisa: ${formatRp(unpaidReserve)}`
+            : `Semua tagihan rutin lunas ✅`;
+
+          document.getElementById("recurringBillsContainer").innerHTML = billItems.map(b => `
+            <div class="inner-tile rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-100 truncate">${b.name}</p>
+                <p class="num text-[11px] text-slate-400 mt-0.5">${b.isPaid ? "Terbayar: " + formatShortRp(b.paidAmount) : "Est: " + formatShortRp(b.estimate)}</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${b.isPaid ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}">
+                ${b.isPaid ? "Lunas" : "Cadangkan"}
+              </span>
+            </div>
+          `).join("");
+        } else {
+          recurringSection.classList.add("hidden");
+        }
+
         const dayOfMonth = now.getDate();
         const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         const remainingDays = Math.max(1, daysInMonth - dayOfMonth + 1);
         const futureDays = Math.max(0, daysInMonth - dayOfMonth);
         const avgVarDaily = variableOut / Math.max(1, dayOfMonth);
-        const safeDaily = operationalBalance / remainingDays;
+
+        const freeOperationalBalance = operationalBalance - unpaidReserve;
+        const safeDaily = freeOperationalBalance / remainingDays;
 
         dailyTitleEl.textContent = "Batas Aman / Hari";
-        dailyBadgeEl.textContent = "Pagu Harian";
-        dailyEl.textContent = operationalBalance > 0 ? formatRp(safeDaily) : formatRp(0);
+        dailyBadgeEl.textContent = unpaidReserve > 0 ? "Net Cadangan" : "Pagu Harian";
+        dailyEl.textContent = freeOperationalBalance > 0 ? formatRp(safeDaily) : formatRp(0);
         dailyEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${safeDaily >= avgVarDaily ? "text-emerald-400" : "text-amber-300"}`;
-        dailySubEl.textContent = `Var: ${formatShortRp(avgVarDaily)}/hr (${remainingDays} hr tersisa)`;
+        dailySubEl.textContent = unpaidReserve > 0
+          ? `Var: ${formatShortRp(avgVarDaily)}/hr • Cadangan: ${formatShortRp(unpaidReserve)}`
+          : `Var: ${formatShortRp(avgVarDaily)}/hr (${remainingDays} hr tersisa)`;
 
         const projectedRemainingVar = avgVarDaily * futureDays;
-        const projectedEndBalance = operationalBalance - projectedRemainingVar;
+        const projectedEndBalance = freeOperationalBalance - projectedRemainingVar;
 
         forecastTitleEl.textContent = "Proyeksi Akhir Bulan";
         forecastEl.textContent = formatRp(projectedEndBalance);
@@ -707,8 +839,9 @@
         forecastSubEl.textContent = `Est. belanja ${futureDays} hr ke depan: ${formatShortRp(projectedRemainingVar)}`;
 
       } else if (selectedMonth === "ALL") {
-        // MODE 2: SEMUA WAKTU (Sembunyikan Budget Cap Bulanan & Ubah Card 5-6 ke Metrik Historis)
+        // MODE 2: SEMUA WAKTU
         capsSection.classList.add("hidden");
+        recurringSection.classList.add("hidden");
 
         const avgMonthlyOut = totalOut / distinctMonthsCount;
         const avgMonthlyVar = variableOut / distinctMonthsCount;
@@ -719,16 +852,25 @@
         dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-200 mt-2";
         dailySubEl.textContent = `Var: ${formatShortRp(avgMonthlyVar)}/bln (${distinctMonthsCount} bln)`;
 
-        forecastTitleEl.textContent = "Surplus Bersih (-Invest)";
-        forecastEl.textContent = formatRp(netBalance);
-        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${netBalance >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-        forecastBadgeEl.textContent = "Akumulasi";
-        forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20";
-        forecastSubEl.textContent = `Rasio tabungan: ${investPct}% dari pemasukan`;
+        const gapToTarget = investRateNum - TARGET_SAVING_RATE;
+        forecastTitleEl.textContent = "Rasio Tabungan (Saving Rate)";
+        forecastEl.textContent = `${investPct}%`;
+        if (investRateNum >= TARGET_SAVING_RATE) {
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-emerald-400 mt-2";
+          forecastBadgeEl.textContent = "On Target";
+          forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
+          forecastSubEl.textContent = `+${gapToTarget.toFixed(1)}% di atas target ideal ${TARGET_SAVING_RATE}%`;
+        } else {
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-amber-300 mt-2";
+          forecastBadgeEl.textContent = `Target ${TARGET_SAVING_RATE}%`;
+          forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20";
+          forecastSubEl.textContent = `Kurang ${Math.abs(gapToTarget).toFixed(1)}% menuju target tabungan ${TARGET_SAVING_RATE}%`;
+        }
 
       } else {
         // MODE 3: BULAN LAMPAU SPESIFIK
         capsSection.classList.remove("hidden");
+        recurringSection.classList.add("hidden");
 
         const [y, m] = selectedMonth.split("-").map(Number);
         const daysInPastMonth = new Date(y, m, 0).getDate();
@@ -740,12 +882,20 @@
         dailyEl.className = "num text-xl sm:text-2xl font-bold text-slate-200 mt-2";
         dailySubEl.textContent = `Total var dibagi ${daysInPastMonth} hari`;
 
-        forecastTitleEl.textContent = "Surplus Bersih (-Invest)";
-        forecastEl.textContent = formatRp(netBalance);
-        forecastEl.className = `num text-xl sm:text-2xl font-bold mt-2 ${netBalance >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-        forecastBadgeEl.textContent = "Final";
-        forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
-        forecastSubEl.textContent = `Rasio tabungan bulan ini: ${investPct}%`;
+        const gapToTarget = investRateNum - TARGET_SAVING_RATE;
+        forecastTitleEl.textContent = "Rasio Tabungan (Saving Rate)";
+        forecastEl.textContent = `${investPct}%`;
+        if (investRateNum >= TARGET_SAVING_RATE) {
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-emerald-400 mt-2";
+          forecastBadgeEl.textContent = "Tercapai";
+          forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
+          forecastSubEl.textContent = `+${gapToTarget.toFixed(1)}% di atas target ideal ${TARGET_SAVING_RATE}%`;
+        } else {
+          forecastEl.className = "num text-xl sm:text-2xl font-bold text-amber-300 mt-2";
+          forecastBadgeEl.textContent = `Target ${TARGET_SAVING_RATE}%`;
+          forecastBadgeEl.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20";
+          forecastSubEl.textContent = `Kurang ${Math.abs(gapToTarget).toFixed(1)}% dari target ${TARGET_SAVING_RATE}%`;
+        }
       }
 
       if (selectedMonth !== "ALL") {
@@ -767,7 +917,7 @@
           }
 
           return `
-            <div class="inner-tile rounded-xl p-4">
+            <div onclick="filterFromChart({ category: '${cat}' })" class="inner-tile rounded-xl p-4 cursor-pointer hover:border-sky-500/35 transition">
               <div class="flex justify-between items-center text-xs mb-2.5">
                 <span class="font-semibold text-slate-100">${cat}</span>
                 <span class="mono-num text-[11px] px-2 py-0.5 rounded-full ${badgeClass}">${(ratio * 100).toFixed(0)}%</span>
@@ -851,7 +1001,6 @@
         `).join("");
       }
 
-      // Sembunyikan grafik Burn Rate Harian saat "Semua Waktu" agar tidak tumpang tindih lintas bulan
       const burnCard = document.getElementById("burnRateCard");
       const merchantCard = document.getElementById("topMerchantsCard");
 
@@ -959,7 +1108,7 @@
       });
     }
 
-    function updateCharts(rows) {
+    function updateCharts(rows, selectedMet, selectedChan) {
       const catMap = {};
       const metMap = {};
       const chanMap = { "QRIS": 0, "Transfer": 0, "Debit": 0, "Top-up": 0, "Cash": 0, "Lainnya": 0 };
@@ -991,8 +1140,11 @@
       chanContainer.innerHTML = channelOrder.map(ch => {
         const val = chanMap[ch] || 0;
         const pct = totalExpenseForChan > 0 ? ((val / totalExpenseForChan) * 100).toFixed(0) : 0;
+        const isSelected = selectedChan === ch;
+        const activeRing = isSelected ? "border-sky-400/60 bg-sky-500/10" : "hover:border-slate-700";
+
         return `
-          <div class="inner-tile rounded-xl px-2.5 py-2">
+          <div onclick="filterFromChart({ channel: '${ch}' })" class="inner-tile rounded-xl px-2.5 py-2.5 cursor-pointer transition ${activeRing}">
             <div class="flex items-center justify-between text-[10px]">
               <span class="font-semibold ${channelColors[ch]}">${ch}</span>
               <span class="mono-num text-slate-500">${pct}%</span>
@@ -1003,8 +1155,10 @@
       }).join("");
 
       const catSorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const catRawNames = catSorted.map(c => c[0]);
       const catTotal = catSorted.reduce((sum, item) => sum + item[1], 0);
       const metSorted = Object.entries(metMap).sort((a, b) => b[1] - a[1]);
+      const metRawNames = metSorted.map(m => m[0]);
       const isMobile = window.innerWidth < 640;
 
       const palette = ["#38BDF8", "#34D399", "#FBBF24", "#A78BFA", "#FB7185", "#22D3EE", "#F472B6", "#64748B"];
@@ -1042,7 +1196,7 @@
             backgroundColor: palette,
             borderColor: "#0E1624",
             borderWidth: 2,
-            hoverOffset: 4
+            hoverOffset: 6
           }]
         },
         plugins: [centerTextPlugin],
@@ -1050,9 +1204,20 @@
           responsive: true,
           maintainAspectRatio: false,
           cutout: "66%",
+          onClick: (event, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedCat = catRawNames[idx];
+              if (clickedCat) filterFromChart({ category: clickedCat });
+            }
+          },
           plugins: {
             legend: {
               position: isMobile ? "bottom" : "right",
+              onClick: (e, legendItem) => {
+                const clickedCat = catRawNames[legendItem.index];
+                if (clickedCat) filterFromChart({ category: clickedCat });
+              },
               labels: {
                 color: "#CBD5E1",
                 font: { family: "Plus Jakarta Sans", size: isMobile ? 10 : 11 },
@@ -1066,7 +1231,7 @@
               borderColor: "rgba(148, 163, 184, 0.2)",
               borderWidth: 1,
               callbacks: {
-                label: (ctx) => ` ${formatRp(ctx.raw)}`
+                label: (ctx) => ` ${formatRp(ctx.raw)} (Klik untuk filter)`
               }
             }
           }
@@ -1077,7 +1242,7 @@
       methodChartInstance = new Chart(document.getElementById("methodChart"), {
         type: "bar",
         data: {
-          labels: metSorted.map(m => m[0]),
+          labels: metRawNames,
           datasets: [{
             label: "Total",
             data: metSorted.map(m => m[1]),
@@ -1095,6 +1260,13 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedMet = metRawNames[idx];
+              if (clickedMet) filterFromChart({ method: clickedMet });
+            }
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1102,7 +1274,7 @@
               borderColor: "rgba(148, 163, 184, 0.2)",
               borderWidth: 1,
               callbacks: {
-                label: (ctx) => ` ${formatRp(ctx.raw)}`
+                label: (ctx) => ` ${formatRp(ctx.raw)} (Klik untuk filter)`
               }
             }
           },
@@ -1218,15 +1390,31 @@
 
     function renderTable(rows) {
       const tbody = document.getElementById("txTableBody");
-      const totalFiltered = rows.reduce((sum, r) => sum + r.nominal, 0);
-      document.getElementById("txCountLabel").textContent = `${rows.length} transaksi ditampilkan • Total: ${formatRp(totalFiltered)}`;
+      const paginationWrap = document.getElementById("tablePaginationWrap");
+      const toggleRowsBtn = document.getElementById("toggleShowAllRowsBtn");
 
-      if (rows.length === 0) {
+      const totalFiltered = rows.reduce((sum, r) => sum + r.nominal, 0);
+      const visibleRows = showAllTableRows ? rows : rows.slice(0, TABLE_PAGE_LIMIT);
+
+      document.getElementById("txCountLabel").textContent = rows.length > visibleRows.length
+        ? `Menampilkan ${visibleRows.length} dari ${rows.length} transaksi • Total: ${formatRp(totalFiltered)}`
+        : `${rows.length} transaksi ditampilkan • Total: ${formatRp(totalFiltered)}`;
+
+      if (rows.length > TABLE_PAGE_LIMIT) {
+        paginationWrap.classList.remove("hidden");
+        toggleRowsBtn.textContent = showAllTableRows
+          ? `Ringkas ke ${TABLE_PAGE_LIMIT} Transaksi Terbaru`
+          : `Tampilkan Semua (${rows.length} transaksi)`;
+      } else {
+        paginationWrap.classList.add("hidden");
+      }
+
+      if (visibleRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Tidak ada transaksi yang cocok dengan filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(r => {
+      tbody.innerHTML = visibleRows.map(r => {
         const isIncome = r.tipe === "Pemasukan";
         const isInvest = r.kategori === "Tabungan & Investasi";
         const amountClass = isIncome ? "text-emerald-400" : (isInvest ? "text-sky-400" : "text-slate-100");
@@ -1275,11 +1463,11 @@
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById("monthFilter").addEventListener("change", applyFilters);
-    document.getElementById("categoryFilter").addEventListener("change", applyFilters);
-    document.getElementById("methodFilter").addEventListener("change", applyFilters);
-    document.getElementById("channelFilter").addEventListener("change", applyFilters);
-    document.getElementById("searchInput").addEventListener("input", applyFilters);
+    document.getElementById("monthFilter").addEventListener("change", () => { showAllTableRows = false; applyFilters(); });
+    document.getElementById("categoryFilter").addEventListener("change", () => { showAllTableRows = false; applyFilters(); });
+    document.getElementById("methodFilter").addEventListener("change", () => { showAllTableRows = false; applyFilters(); });
+    document.getElementById("channelFilter").addEventListener("change", () => { showAllTableRows = false; applyFilters(); });
+    document.getElementById("searchInput").addEventListener("input", () => { showAllTableRows = false; applyFilters(); });
 
     syncPrivacyIcon();
     loadData();
