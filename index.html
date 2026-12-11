@@ -211,6 +211,49 @@
     .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
+    /* What-If Simulator Bar */
+    .whatif-bar {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .whatif-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #FCD34D;
+      border-radius: 9px;
+      padding: 5px 10px;
+    }
+    .whatif-input-wrap input {
+      border: 0;
+      outline: 0;
+      width: 115px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+    }
+    .quick-sim-chip {
+      border: 1px solid #FDE68A;
+      background: #FFFFFF;
+      color: #92400E;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-sim-chip:hover { background: #FEF3C7; }
+
     /* 4-Column Top KPI Strip */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     @media (min-width: 1024px) {
@@ -248,6 +291,7 @@
     .chart-box {
       background: var(--bg-subtle); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 14px; margin-top: 12px;
+      position: relative;
     }
     .chart-box-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -257,7 +301,34 @@
     .legend-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
     .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
-    .sched-group-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 7px; }
+    /* Interactive Chart Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      z-index: 20;
+      background: rgba(24, 26, 23, 0.94);
+      color: #FFFFFF;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      line-height: 1.35;
+      pointer-events: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+      transform: translate(-50%, -105%);
+      transition: left .06s ease-out, top .06s ease-out;
+    }
+
+    .sched-group-lbl {
+      font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mini-edit-btn {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 7px; padding: 2px 8px; font-size: 10.5px; font-weight: 700;
+      color: var(--ink); cursor: pointer;
+    }
+    .mini-edit-btn:hover { background: var(--lime); border-color: var(--lime); }
+
     .sched-block {
       border-radius: 14px; padding: 13px 15px;
       display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
@@ -308,6 +379,28 @@
     .cap-meta-row {
       display: flex; justify-content: space-between;
       font-size: 10.5px; color: #4A4F47; margin-top: 4px; font-weight: 600;
+    }
+    .cap-other-box {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(24, 26, 23, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    /* Inline Pagu Editor */
+    .cap-edit-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; font-weight: 700;
+    }
+    .cap-edit-row input {
+      width: 120px; padding: 5px 8px; border-radius: 8px;
+      border: 1px solid rgba(24, 26, 23, 0.25); background: #FFFFFF;
+      font-size: 12px; font-weight: 700; text-align: right;
     }
 
     /* Category Breakdown (Historical Mode) */
@@ -364,6 +457,19 @@
 
     .mobile-tx-list { display: flex; flex-direction: column; gap: 8px; }
     @media (min-width: 640px) { .mobile-tx-list { display: none; } }
+
+    .mob-date-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 4px 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .mob-date-header:first-child { padding-top: 0; }
 
     .mob-tx-card {
       background: var(--bg-subtle); border: 1px solid var(--border);
@@ -453,15 +559,33 @@
         </div>
       </div>
 
-      <!-- CARD 1: 4 KPI COLUMNS -->
+      <!-- CARD 1: 4 KPI COLUMNS + WHAT-IF SIMULATOR -->
       <section id="kpiCard" class="card">
         <div class="card-head">
           <div>
             <h2 id="kpiCardTitle" class="card-title">Arus Kas Periode</h2>
             <p id="periodDateLabel" class="card-date">Memuat periode...</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button onclick="toggleWhatIf()" id="toggleWhatIfBtn" class="pill-select" style="font-weight:600">🧪 Simulasi Belanja</button>
             <button onclick="toggleExcludeFixed()" id="toggleFixedBtn" class="pill-select" style="font-weight:500">Sembunyikan Tetap</button>
+          </div>
+        </div>
+
+        <!-- Bar Simulasi "What-If" Pengeluaran Besar -->
+        <div id="whatIfPanel" class="whatif-bar hidden">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:700;color:#92400E">Rencana Belanja:</span>
+            <div class="whatif-input-wrap">
+              <span style="font-size:12px;font-weight:700;color:#78350F">Rp</span>
+              <input type="number" id="whatIfInput" placeholder="0" min="0" step="50000" />
+            </div>
+            <button class="quick-sim-chip" onclick="addWhatIf(500000)">+500 rb</button>
+            <button class="quick-sim-chip" onclick="addWhatIf(1000000)">+1 jt</button>
+            <button class="quick-sim-chip" onclick="clearWhatIf()" style="color:#B91C1C;border-color:#FECACA">Reset</button>
+          </div>
+          <div id="whatIfResultText" class="num" style="font-size:12px;font-weight:700;color:#78350F">
+            Masukkan nominal untuk uji dampak ke batas aman harian.
           </div>
         </div>
 
@@ -521,8 +645,8 @@
             </div>
           </div>
 
-          <!-- 1. GRAFIK BURNING RATE: IDEAL VS PENGELUARAN RIIL -->
-          <div class="chart-box">
+          <!-- 1. GRAFIK BURNING RATE DENGAN INTERACTIVE TOOLTIP -->
+          <div class="chart-box" id="burnChartWrapper">
             <div class="chart-box-head">
               <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
               <div id="burnLegendRow" class="legend-row">
@@ -530,6 +654,7 @@
                 <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
               </div>
             </div>
+            <div id="burnTooltip" class="chart-tooltip hidden num"></div>
             <div id="burningRateSvg" style="width:100%;height:155px"></div>
           </div>
 
@@ -556,7 +681,9 @@
           <!-- Wrapper Khusus Bulan Berjalan -->
           <div id="currentOnlyBlocks">
             <!-- Yellow Card: Checklist Tagihan Rutin -->
-            <div id="recurringGroupLabel" class="sched-group-lbl">Checklist Tagihan Rutin Bulan Ini</div>
+            <div id="recurringGroupLabel" class="sched-group-lbl">
+              <span>Checklist Tagihan Rutin Bulan Ini</span>
+            </div>
             <div class="sched-block sched-yellow" style="display:block">
               <div id="recurringSummaryBox">
                 <div style="font-size:13.5px;font-weight:700">Memuat Tagihan Rutin...</div>
@@ -564,8 +691,11 @@
               </div>
             </div>
 
-            <!-- Pink-Lavender Card: Pagu Kategori Kritis -->
-            <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">Pagu Kategori Kritis (dengan Penanda Laju Hari)</div>
+            <!-- Pink-Lavender Card: Pagu Kategori Kritis + Edit Pagu + Variabel Lainnya -->
+            <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
+              <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
+              <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
+            </div>
             <div class="sched-block sched-pink" style="display:block">
               <div id="budgetCapsContainer"></div>
             </div>
@@ -648,7 +778,7 @@
           </table>
         </div>
 
-        <!-- Tampilan Kartu Ringkas untuk HP -->
+        <!-- Tampilan Kartu Ringkas dengan Grouping Tanggal Harian untuk HP -->
         <div id="mobileTxList" class="mobile-tx-list"></div>
 
         <div id="paginationWrap" class="hidden" style="text-align:center;margin-top:14px">
@@ -681,13 +811,26 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v9";
+    const CACHE_KEY = "cashflow_emitly_cache_v10";
+    const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
 
-    const CATEGORY_CAPS = {
+    const DEFAULT_CAPS = {
       "Kopi & Jajan": 1000000,
       "Makanan Utama": 1000000,
       "Hiburan & Liburan": 1000000
     };
+
+    function loadCategoryCaps() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CAPS_STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") return { ...DEFAULT_CAPS, ...saved };
+      } catch (e) {}
+      return { ...DEFAULT_CAPS };
+    }
+
+    let CATEGORY_CAPS = loadCategoryCaps();
+    let isEditingCaps = false;
+
     const FIXED_CATEGORIES = new Set(["Cicilan & KPR", "Tagihan & Utilitas", "Zakat & Donasi"]);
     const CHANNEL_COLORS = {
       "QRIS": "#134237",
@@ -706,7 +849,11 @@
     let excludeFixed = false;
     let activeChip = "ALL";
     let showAllRows = false;
+    let whatIfAmount = 0;
     let isPrivacy = localStorage.getItem("cashflow_privacy") === "1";
+
+    // State untuk interactive tooltip grafik garis
+    let burnHoverPoints = [];
 
     const formatRp = (n) => isPrivacy ? "Rp ••••••" : "Rp " + Math.round(n).toLocaleString("id-ID");
     const formatShortRp = (n) => {
@@ -756,6 +903,50 @@
       applyFilters();
     }
 
+    /* What-If Simulator Controls */
+    function toggleWhatIf() {
+      const panel = document.getElementById("whatIfPanel");
+      const btn = document.getElementById("toggleWhatIfBtn");
+      const isHidden = panel.classList.toggle("hidden");
+      btn.style.background = isHidden ? "var(--bg-card)" : "var(--yellow-card)";
+      if (!isHidden) document.getElementById("whatIfInput").focus();
+      else clearWhatIf();
+    }
+
+    function addWhatIf(delta) {
+      const inp = document.getElementById("whatIfInput");
+      const cur = Number(inp.value) || 0;
+      inp.value = cur + delta;
+      whatIfAmount = Number(inp.value) || 0;
+      applyFilters();
+    }
+
+    function clearWhatIf() {
+      document.getElementById("whatIfInput").value = "";
+      whatIfAmount = 0;
+      applyFilters();
+    }
+
+    /* Custom Pagu Editor */
+    function toggleEditCaps() {
+      if (isEditingCaps) {
+        const inputs = document.querySelectorAll(".cap-edit-input");
+        inputs.forEach(inp => {
+          const cat = inp.dataset.cat;
+          const val = Math.max(50000, Number(inp.value) || DEFAULT_CAPS[cat]);
+          CATEGORY_CAPS[cat] = val;
+        });
+        localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
+        isEditingCaps = false;
+        document.getElementById("editCapsBtn").textContent = "✎ Atur Pagu";
+        applyFilters();
+      } else {
+        isEditingCaps = true;
+        document.getElementById("editCapsBtn").textContent = "✓ Simpan";
+        applyFilters();
+      }
+    }
+
     function detectChannel(catatan, metode) {
       const m = String(metode || "").trim().toLowerCase();
       const text = `${catatan} ${metode}`.toLowerCase();
@@ -790,6 +981,20 @@
       if (!ym || ym === "ALL") return "Semua Waktu";
       const [y, m] = ym.split("-");
       return `${monthNames[Number(m) - 1] || m} ${y}`;
+    }
+
+    function formatMobileDateGroup(isoDate) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((today - target) / 86400000);
+      const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const monthShort = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+      if (diffDays === 0) return `Hari Ini • ${d} ${monthShort[m - 1]}`;
+      if (diffDays === 1) return `Kemarin • ${d} ${monthShort[m - 1]}`;
+      return `${dayNames[target.getDay()]}, ${d} ${monthShort[m - 1]} ${y}`;
     }
 
     function toggleExcludeFixed() {
@@ -974,6 +1179,7 @@
 
       const modeBadge = document.getElementById("viewModeBadge");
       const pageSub = document.getElementById("pageSubDesc");
+      const simBtn = document.getElementById("toggleWhatIfBtn");
       const cards = [document.getElementById("kpiCard"), document.getElementById("perfSection"), document.getElementById("scheduleSection")];
       cards.forEach(c => c.classList.remove("mode-past-accent", "mode-all-accent"));
 
@@ -981,16 +1187,21 @@
         modeBadge.className = "mode-badge mode-live";
         modeBadge.textContent = "● Bulan Ini";
         pageSub.innerHTML = "<strong>Kontrol harian aktif</strong>, pantau batas aman, burning rate ideal, dan proyeksi akhir bulan.";
+        simBtn.classList.remove("hidden");
       } else if (mode === "PAST") {
         modeBadge.className = "mode-badge mode-past";
         modeBadge.textContent = `◷ ${formatMonthNameID(selectedMonth)}`;
         pageSub.innerHTML = `<strong>Mode evaluasi historis</strong> untuk <strong>${formatMonthNameID(selectedMonth)}</strong> (ringkasan tutup buku penuh).`;
         cards.forEach(c => c.classList.add("mode-past-accent"));
+        simBtn.classList.add("hidden");
+        document.getElementById("whatIfPanel").classList.add("hidden");
       } else {
         modeBadge.className = "mode-badge mode-all";
         modeBadge.textContent = "∞ Semua Waktu";
         pageSub.innerHTML = "<strong>Rekap kumulatif lintas bulan</strong>, rata-rata pengeluaran bulanan, dan pola belanja sepanjang waktu.";
         cards.forEach(c => c.classList.add("mode-all-accent"));
+        simBtn.classList.add("hidden");
+        document.getElementById("whatIfPanel").classList.add("hidden");
       }
 
       updatePeriodLabels(selectedMonth);
@@ -1212,31 +1423,59 @@
         const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         const remDays = Math.max(1, daysInMonth - dayOfMonth + 1);
         const timePacePct = Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100));
+        const capsBox = document.getElementById("budgetCapsContainer");
 
-        document.getElementById("budgetCapsContainer").innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
-          const spent = catSpend[cat] || 0;
-          const sisa = cap - spent;
-          const ratio = spent / cap;
-          const pct = Math.min(100, Math.round(ratio * 100));
-          const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
+        if (isEditingCaps) {
+          capsBox.innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => `
+            <div class="cap-edit-row">
+              <span>${cat}</span>
+              <input type="number" class="cap-edit-input" data-cat="${cat}" value="${cap}" step="50000" min="50000" />
+            </div>
+          `).join("") + `<div style="font-size:10.5px;color:#581C87;margin-top:4px">Klik <strong>✓ Simpan</strong> di kanan atas kartu untuk menerapkan pagu baru.</div>`;
+        } else {
+          let cappedVarTotal = 0;
+          const capRowsHtml = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => {
+            const spent = catSpend[cat] || 0;
+            cappedVarTotal += spent;
+            const sisa = cap - spent;
+            const ratio = spent / cap;
+            const pct = Math.min(100, Math.round(ratio * 100));
+            const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
 
-          return `
-            <div class="cap-row" onclick="filterByCategory('${cat}')">
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
-                <span>${cat}</span>
-                <span class="num">${formatShortRp(spent)} / ${formatShortRp(cap)} (${pct}%)</span>
+            return `
+              <div class="cap-row" onclick="filterByCategory('${cat}')">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+                  <span>${cat}</span>
+                  <span class="num">${formatShortRp(spent)} / ${formatShortRp(cap)} (${pct}%)</span>
+                </div>
+                <div class="bar-bg">
+                  <div class="bar-fg" style="width:${pct}%;background:${barCol}"></div>
+                  <div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>
+                </div>
+                <div class="cap-meta-row num">
+                  <span>Posisi hari: ${timePacePct}%</span>
+                  <span>${sisa > 0 ? `Jatah: ${formatShortRp(sisa / remDays)}/hr` : "Pagu Habis"}</span>
+                </div>
               </div>
-              <div class="bar-bg">
-                <div class="bar-fg" style="width:${pct}%;background:${barCol}"></div>
-                <div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>
+            `;
+          }).join("");
+
+          const otherVarTotal = Math.max(0, varOut - cappedVarTotal);
+          const otherVarDaily = otherVarTotal / Math.max(1, dayOfMonth);
+
+          capsBox.innerHTML = capRowsHtml + `
+            <div class="cap-other-box" onclick="setQuickChip('VARIABLE');document.getElementById('historySection').scrollIntoView({behavior:'smooth'})">
+              <div>
+                <div style="font-weight:700;color:#3B0764">Belanja Variabel Lainnya (Non-Pagu)</div>
+                <div style="font-size:10.5px;color:#575D53">Transport, belanja bulanan, &amp; kebutuhan harian lain</div>
               </div>
-              <div class="cap-meta-row num">
-                <span>Posisi hari: ${timePacePct}%</span>
-                <span>${sisa > 0 ? `Jatah: ${formatShortRp(sisa / remDays)}/hr` : "Pagu Habis"}</span>
+              <div class="num" style="text-align:right">
+                <div style="font-weight:700;color:#181A17">${formatShortRp(otherVarTotal)}</div>
+                <div style="font-size:10.5px;color:#575D53">Avg ${formatShortRp(otherVarDaily)}/hr</div>
               </div>
             </div>
           `;
-        }).join("");
+        }
       } else {
         currentBlocks.classList.add("hidden");
         reserveBadge.classList.add("hidden");
@@ -1244,7 +1483,7 @@
         renderCategoryBreakdown(catSpend, selectedMonth, mode);
       }
 
-      // KPI 4 & PROYEKSI
+      // KPI 4 & PROYEKSI + SIMULASI WHAT-IF
       const dayOfMonth = now.getDate();
       const daysInMonth = mode === "CURRENT"
         ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
@@ -1267,10 +1506,22 @@
       }
       const trimmedDailyRate = trimmedVarTotal / elapsedDays;
 
-      const freeBal = opBalance - unpaidReserve;
+      const activeSim = mode === "CURRENT" ? Math.max(0, whatIfAmount) : 0;
+      const freeBal = opBalance - unpaidReserve - activeSim;
       const safeDaily = Math.max(0, freeBal / Math.max(1, remDays));
-      const projectedMonthEnd = opBalance - unpaidReserve - (trimmedDailyRate * remAfterToday);
+      const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
+
+      // Update What-If Result Text
+      const simResEl = document.getElementById("whatIfResultText");
+      if (activeSim > 0) {
+        const baseFreeBal = opBalance - unpaidReserve;
+        const baseDaily = Math.max(0, baseFreeBal / Math.max(1, remDays));
+        const dropDaily = baseDaily - safeDaily;
+        simResEl.innerHTML = `Simulasi -${formatShortRp(activeSim)}: jatah harian turun <strong>-${formatShortRp(dropDaily)}/hr</strong> → jadi <strong>${formatShortRp(safeDaily)}/hr</strong>`;
+      } else {
+        simResEl.textContent = "Masukkan nominal untuk uji dampak ke batas aman harian.";
+      }
 
       const kpi4Lbl = document.getElementById("kpi4Label");
       const statusPill = document.getElementById("statusOrbPill");
@@ -1278,7 +1529,7 @@
       const balCtx = document.getElementById("balanceContextTxt");
 
       if (mode === "CURRENT") {
-        kpi4Lbl.textContent = "Batas Aman Harian";
+        kpi4Lbl.textContent = activeSim > 0 ? "Batas Aman (Simulasi)" : "Batas Aman Harian";
         document.getElementById("statDailySafe").textContent = formatShortRp(safeDaily);
         document.getElementById("statForecastSub").textContent = `Proyeksi akhir: ${formatShortRp(projectedMonthEnd)} (laju ${formatShortRp(trimmedDailyRate)}/hr)`;
         document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
@@ -1464,11 +1715,12 @@
       `;
     }
 
-    // GRAFIK BURNING RATE: IDEAL VS PENGELUARAN RIIL
+    // GRAFIK BURNING RATE DENGAN INTERACTIVE HOVER/TOUCH TOOLTIP
     function renderBurningRateChart(periodRows, selectedMonth, mode, analytics) {
       const box = document.getElementById("burningRateSvg");
       const titleEl = document.getElementById("burnChartTitle");
       const legendEl = document.getElementById("burnLegendRow");
+      burnHoverPoints = [];
 
       if (mode === "ALL") {
         titleEl.textContent = "Tren Bulanan: Pemasukan vs Pengeluaran Riil";
@@ -1510,6 +1762,15 @@
         const outPts = keys.map((k, i) => {
           const x = padL + (keys.length > 1 ? i * stepX : plotW / 2);
           const y = padT + plotH - (monthMap[k].out / maxY) * plotH;
+          burnHoverPoints.push({
+            xNorm: x / W,
+            yNorm: y / H,
+            svgX: x,
+            svgY: y,
+            label: formatMonthNameID(k),
+            line1: `Masuk: ${formatShortRp(monthMap[k].inc)}`,
+            line2: `Keluar: ${formatShortRp(monthMap[k].out)}`
+          });
           return `${x.toFixed(1)},${y.toFixed(1)}`;
         }).join(" ");
 
@@ -1520,7 +1781,7 @@
         }).join("");
 
         box.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">
+          <svg id="burnSvgEl" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;touch-action:none">
             <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
             <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#E2E6DE" stroke-dasharray="3,3"/>
             <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#D5DBD0"/>
@@ -1529,9 +1790,12 @@
             <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#7C8278">0</text>
             <polyline fill="none" stroke="#134237" stroke-width="2.2" points="${incPts}"/>
             <polyline fill="none" stroke="#FF784E" stroke-width="2.4" points="${outPts}"/>
+            <line id="burnHoverGuide" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#181A17" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+            <circle id="burnHoverDot" cx="0" cy="0" r="4.5" fill="#181A17" stroke="#FFFFFF" stroke-width="1.5" opacity="0"/>
             ${xLabels}
           </svg>
         `;
+        attachBurnHoverListeners();
         return;
       }
 
@@ -1577,7 +1841,23 @@
       const idealX1 = getX(1).toFixed(1), idealY1 = getY(0).toFixed(1);
       const idealX2 = getX(daysInMonth).toFixed(1), idealY2 = getY(idealCeiling).toFixed(1);
 
-      const pts = cumActual.map(p => `${getX(p.day).toFixed(1)},${getY(p.val).toFixed(1)}`).join(" ");
+      const pts = cumActual.map(p => {
+        const sx = getX(p.day);
+        const sy = getY(p.val);
+        const idealDayVal = (idealCeiling * p.day) / daysInMonth;
+        const diff = idealDayVal - p.val;
+        burnHoverPoints.push({
+          xNorm: sx / W,
+          yNorm: sy / H,
+          svgX: sx,
+          svgY: sy,
+          label: `Tanggal ${p.day}`,
+          line1: `Aktual: ${formatShortRp(p.val)}`,
+          line2: diff >= 0 ? `Hemat ${formatShortRp(diff)} dr ideal` : `Lewat ${formatShortRp(Math.abs(diff))} dr ideal`
+        });
+        return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+      }).join(" ");
+
       const lastPt = cumActual[cumActual.length - 1] || { day: 1, val: 0 };
       const lastX = getX(lastPt.day).toFixed(1);
       const lastY = getY(lastPt.val).toFixed(1);
@@ -1593,7 +1873,7 @@
       `).join("");
 
       box.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">
+        <svg id="burnSvgEl" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;touch-action:none">
           <defs>
             <linearGradient id="burnAreaGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.24"/>
@@ -1612,9 +1892,67 @@
           <polyline fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/>
           <circle cx="${lastX}" cy="${lastY}" r="4" fill="${strokeCol}" stroke="#FFFFFF" stroke-width="1.5"/>
 
+          <line id="burnHoverGuide" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#181A17" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+          <circle id="burnHoverDot" cx="0" cy="0" r="4.5" fill="#181A17" stroke="#FFFFFF" stroke-width="1.5" opacity="0"/>
+
           ${xTicks}
         </svg>
       `;
+      attachBurnHoverListeners();
+    }
+
+    function attachBurnHoverListeners() {
+      const svgEl = document.getElementById("burnSvgEl");
+      const wrap = document.getElementById("burnChartWrapper");
+      const tip = document.getElementById("burnTooltip");
+      const guide = document.getElementById("burnHoverGuide");
+      const dot = document.getElementById("burnHoverDot");
+      if (!svgEl || !wrap || !tip || burnHoverPoints.length === 0) return;
+
+      const handleMove = (clientX) => {
+        const rect = svgEl.getBoundingClientRect();
+        const wrapRect = wrap.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+        let nearest = burnHoverPoints[0];
+        let bestDist = Math.abs(relX - nearest.xNorm);
+        for (let i = 1; i < burnHoverPoints.length; i++) {
+          const d = Math.abs(relX - burnHoverPoints[i].xNorm);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = burnHoverPoints[i];
+          }
+        }
+
+        guide.setAttribute("x1", nearest.svgX.toFixed(1));
+        guide.setAttribute("x2", nearest.svgX.toFixed(1));
+        guide.setAttribute("opacity", "1");
+
+        dot.setAttribute("cx", nearest.svgX.toFixed(1));
+        dot.setAttribute("cy", nearest.svgY.toFixed(1));
+        dot.setAttribute("opacity", "1");
+
+        const pxX = (rect.left - wrapRect.left) + nearest.xNorm * rect.width;
+        const pxY = (rect.top - wrapRect.top) + nearest.yNorm * rect.height;
+        const clampedX = Math.max(68, Math.min(wrapRect.width - 68, pxX));
+
+        tip.style.left = `${clampedX}px`;
+        tip.style.top = `${Math.max(44, pxY)}px`;
+        tip.innerHTML = `<div style="font-weight:700;color:#C5EA75">${nearest.label}</div><div>${nearest.line1}</div><div style="color:#E5E7EB">${nearest.line2}</div>`;
+        tip.classList.remove("hidden");
+      };
+
+      const hideTip = () => {
+        tip.classList.add("hidden");
+        guide.setAttribute("opacity", "0");
+        dot.setAttribute("opacity", "0");
+      };
+
+      svgEl.addEventListener("mousemove", (e) => handleMove(e.clientX));
+      svgEl.addEventListener("touchmove", (e) => { if (e.touches[0]) handleMove(e.touches[0].clientX); }, { passive: true });
+      svgEl.addEventListener("touchstart", (e) => { if (e.touches[0]) handleMove(e.touches[0].clientX); }, { passive: true });
+      svgEl.addEventListener("mouseleave", hideTip);
+      svgEl.addEventListener("touchend", hideTip);
     }
 
     // GRAFIK BATANG 6 BULAN TERAKHIR: NOMINAL TOTAL (ATAS) + % DARI PEMASUKAN (DALAM BATANG)
@@ -1692,12 +2030,13 @@
       `;
     }
 
-    // RENDER RIWAYAT: TABEL (DESKTOP) + KARTU RINGKAS (HP)
+    // RENDER RIWAYAT: TABEL (DESKTOP) + GROUPED CARDS PER TANGGAL (HP)
     function renderTransactions(rows) {
       const tbody = document.getElementById("txTableBody");
       const mobList = document.getElementById("mobileTxList");
       const wrap = document.getElementById("paginationWrap");
       const btn = document.getElementById("showAllBtn");
+      const sortVal = document.getElementById("sortFilter").value;
 
       const total = rows.reduce((s, r) => s + r.nominal, 0);
       const visible = showAllRows ? rows : rows.slice(0, PAGE_LIMIT);
@@ -1739,6 +2078,15 @@
         `;
       }).join("");
 
+      // Precompute subtotal pengeluaran harian per tanggal untuk header grup HP
+      const dayOutMap = {};
+      visible.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          dayOutMap[r.tanggal] = (dayOutMap[r.tanggal] || 0) + r.nominal;
+        }
+      });
+
+      let lastRenderedDate = "";
       mobList.innerHTML = visible.map(r => {
         const isInc = r.tipe === "Pemasukan";
         const isInv = r.kategori === "Tabungan & Investasi";
@@ -1747,7 +2095,21 @@
         const tagFg = isInc ? "#15803D" : (isInv ? "#1D4ED8" : "#3D423A");
         const kanalLabel = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase()) ? ` • ${r.kanal}` : "";
 
+        let groupHeaderHtml = "";
+        if (sortVal === "DATE_DESC" && r.tanggal !== lastRenderedDate) {
+          lastRenderedDate = r.tanggal;
+          const daySpend = dayOutMap[r.tanggal] || 0;
+          const rightSum = daySpend > 0 ? `Keluar ${formatShortRp(daySpend)}` : "";
+          groupHeaderHtml = `
+            <div class="mob-date-header num">
+              <span>${formatMobileDateGroup(r.tanggal)}</span>
+              <span>${rightSum}</span>
+            </div>
+          `;
+        }
+
         return `
+          ${groupHeaderHtml}
           <div class="mob-tx-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
               <div style="font-size:13px;font-weight:700;color:#181A17;line-height:1.3">${r.catatan}</div>
@@ -1807,6 +2169,10 @@
     document.getElementById("channelFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("sortFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("searchInput").addEventListener("input", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("whatIfInput").addEventListener("input", (e) => {
+      whatIfAmount = Math.max(0, Number(e.target.value) || 0);
+      applyFilters();
+    });
 
     loadData();
   </script>
