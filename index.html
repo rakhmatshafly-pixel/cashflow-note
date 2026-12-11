@@ -738,7 +738,7 @@
         <a href="#topSection" class="logo">cashflow.</a>
         <nav class="top-nav">
           <a href="#topSection" class="nav-pill active">Overview</a>
-          <a href="#perfSection" class="nav-pill">Burning Rate &amp; Heatmap</a>
+          <a href="#perfSection" class="nav-pill">Deviasi &amp; Heatmap</a>
           <a href="#scheduleSection" class="nav-pill">Tagihan, Pagu &amp; Kanal</a>
           <a href="#historySection" class="nav-pill">Riwayat</a>
         </nav>
@@ -778,7 +778,7 @@
             Dashboard
             <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
           </h1>
-          <p id="pageSubDesc" class="page-sub"><strong>Kontrol harian aktif</strong>, pantau batas aman, burning rate ideal, dan proyeksi akhir bulan.</p>
+          <p id="pageSubDesc" class="page-sub"><strong>Kontrol harian aktif</strong>, pantau batas aman, deviasi ideal, dan proyeksi akhir bulan.</p>
           <div id="mobSyncChip" class="mob-sync-chip">● Memuat data...</div>
         </div>
         <div class="header-controls">
@@ -824,7 +824,7 @@
           </div>
         </div>
 
-        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini — satu-satunya sumber Batas Aman Harian) -->
+        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini — satu-satunya sumber Sisa Bebas & Batas Aman Harian) -->
         <div id="heroPaceBox" class="hero-pace-box">
           <div class="hero-pace-top">
             <div>
@@ -892,15 +892,15 @@
       <!-- MIDDLE 2-COLUMN SECTION -->
       <section class="mid-grid">
 
-        <!-- LEFT: BURNING RATE + 3-MONTH SPENDING HEATMAP (WITH WEEKDAY/WEEKEND) + 6-MONTH BAR CHART -->
+        <!-- LEFT: DEVIASI POSISI HARI INI + BURNING RATE + 3-MONTH HEATMAP + 6-MONTH BAR CHART -->
         <div id="perfSection" class="card">
           <div class="card-head" style="margin-bottom:6px">
             <div>
-              <h2 id="balanceCardTitle" class="card-title">Sisa Operasional &amp; Burning Rate</h2>
+              <h2 id="balanceCardTitle" class="card-title">Deviasi Posisi Hari Ini vs Jalur Ideal</h2>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
                 <span id="statBalance" class="big-figure num">Rp 0</span>
-                <span id="balanceDeltaPill" class="delta-pill delta-up">↑ Surplus</span>
-                <span id="balanceContextTxt" style="font-size:12px;color:var(--muted)">kas bersih</span>
+                <span id="balanceDeltaPill" class="delta-pill delta-up">Lebih hemat ▲</span>
+                <span id="balanceContextTxt" class="num" style="font-size:12px;color:var(--muted)">jalur ideal: Rp 0</span>
               </div>
             </div>
             <button id="toggleChartsBtn" class="mob-collapse-btn" onclick="toggleMobileCharts()">
@@ -1087,7 +1087,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v12";
+    const CACHE_KEY = "cashflow_emitly_cache_v13";
     const CACHE_TS_KEY = "cashflow_last_sync_ts";
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
     const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
@@ -1136,6 +1136,11 @@
     let burnHoverPoints = [];
 
     const formatRp = (n) => isPrivacy ? "Rp ••••••" : "Rp " + Math.round(n).toLocaleString("id-ID");
+    const formatSignedRp = (n) => {
+      if (isPrivacy) return "Rp ••••••";
+      const prefix = n > 0 ? "+" : (n < 0 ? "-" : "");
+      return `${prefix}Rp ${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
+    };
     const formatShortRp = (n) => {
       if (isPrivacy) return "Rp •••";
       const abs = Math.abs(n), sign = n < 0 ? "-" : "";
@@ -1676,7 +1681,7 @@
       if (mode === "CURRENT") {
         modeBadge.className = "mode-badge mode-live";
         modeBadge.textContent = "● Bulan Ini";
-        pageSub.innerHTML = "<strong>Kontrol harian aktif</strong>, pantau batas aman, burning rate ideal, dan proyeksi akhir bulan.";
+        pageSub.innerHTML = "<strong>Kontrol harian aktif</strong>, pantau batas aman, deviasi ideal, dan proyeksi akhir bulan.";
         simBtn.classList.remove("hidden");
       } else if (mode === "PAST") {
         modeBadge.className = "mode-badge mode-past";
@@ -1843,8 +1848,6 @@
         ? `Rata-rata ${formatShortRp(totalInvest / distinctMonths)}/bln`
         : `Total akumulasi ${formatShortRp(allTimeInvest)}`;
 
-      document.getElementById("statBalance").textContent = formatRp(opBalance);
-
       // SWITCH KARTU KANAN: CURRENT vs HISTORICAL (PAST & ALL)
       const currentBlocks = document.getElementById("currentOnlyBlocks");
       const histCatBlock = document.getElementById("historicalCatBlock");
@@ -1973,7 +1976,7 @@
         renderCategoryBreakdown(catSpend, selectedMonth, mode);
       }
 
-      // KPI 4 (NON-REDUNDANT: PROYEKSI AKHIR BULAN DI CURRENT, SURPLUS BERSIH DI PAST/ALL) + HERO PACE BAR
+      // KPI 4 + HERO PACE BAR + DEVIASI POSISI HARI INI DI KARTU GRAFIK
       const dayOfMonth = now.getDate();
       const daysInMonth = mode === "CURRENT"
         ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
@@ -2003,7 +2006,7 @@
       const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      // Update Hero Pace Bar (Hanya tampil di Bulan Ini sebagai satu-satunya pusat Batas Aman Harian)
+      // Update Hero Pace Bar (Hanya tampil di Bulan Ini sebagai satu-satunya pusat Sisa Bebas & Batas Aman Harian)
       const heroBox = document.getElementById("heroPaceBox");
       if (mode !== "CURRENT") {
         heroBox.classList.add("hidden");
@@ -2061,6 +2064,8 @@
 
       const kpi4Lbl = document.getElementById("kpi4Label");
       const statusPill = document.getElementById("statusOrbPill");
+      const balTitle = document.getElementById("balanceCardTitle");
+      const balValEl = document.getElementById("statBalance");
       const balPill = document.getElementById("balanceDeltaPill");
       const balCtx = document.getElementById("balanceContextTxt");
 
@@ -2069,23 +2074,37 @@
         document.getElementById("statKpi4Main").textContent = formatShortRp(projectedMonthEnd);
         document.getElementById("statForecastSub").textContent = `Laju variabel: ${formatShortRp(trimmedDailyRate)}/hr`;
         document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
-        balCtx.textContent = `sisa operasional (${remDays} hr lagi)`;
 
         if (freeBal > 0 && projectedMonthEnd >= 0) {
           statusPill.className = "delta-pill delta-up";
           statusPill.textContent = "AMAN ▲";
-          balPill.className = "delta-pill delta-up";
-          balPill.textContent = "↑ Surplus";
         } else if (freeBal > 0) {
           statusPill.className = "delta-pill delta-warn";
           statusPill.textContent = "WASPADA •";
-          balPill.className = "delta-pill delta-up";
-          balPill.textContent = "↑ Surplus";
         } else {
           statusPill.className = "delta-pill delta-down";
           statusPill.textContent = "KETAT ▼";
+        }
+
+        // Header Kartu Grafik: Deviasi Posisi Hari Ini vs Jalur Ideal (tidak mengulang angka saldo Hero Card)
+        const idealCeiling = totalIn > 0 ? Math.max(0, totalIn - unpaidReserve) : 0;
+        const idealToday = (idealCeiling * dayOfMonth) / daysInMonth;
+        const actualToday = totalOut + activeSim;
+        const deviasiToday = idealToday - actualToday; // positif = lebih hemat dr jalur ideal, negatif = di atas jalur ideal
+
+        balTitle.textContent = "Deviasi Posisi Hari Ini vs Jalur Ideal";
+        balValEl.textContent = formatSignedRp(deviasiToday);
+        balCtx.textContent = `jalur ideal s.d. tgl ${dayOfMonth}: ${formatShortRp(idealToday)}`;
+
+        if (deviasiToday >= 0) {
+          balPill.className = "delta-pill delta-up";
+          balPill.textContent = "Lebih hemat ▲";
+        } else if (actualToday <= idealCeiling) {
+          balPill.className = "delta-pill delta-warn";
+          balPill.textContent = "Di atas ideal •";
+        } else {
           balPill.className = "delta-pill delta-down";
-          balPill.textContent = "↓ Defisit";
+          balPill.textContent = "Lewat plafon ▼";
         }
       } else if (mode === "PAST") {
         const netFinal = opBalance - totalInvest;
@@ -2096,10 +2115,13 @@
         document.getElementById("statKpi4Main").textContent = formatShortRp(netFinal);
         document.getElementById("statForecastSub").textContent = `Setelah invest ${formatShortRp(totalInvest)} • Saving rate ${saveRate}%`;
         document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / daysInMonth)}/hr`;
-        balCtx.textContent = `sisa operasional ${formatMonthNameID(selectedMonth)}`;
 
         statusPill.className = netFinal >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
         statusPill.textContent = netFinal >= 0 ? "TUTUP SURPLUS ✓" : "TUTUP DEFISIT !";
+
+        balTitle.textContent = `Sisa Operasional ${formatMonthNameID(selectedMonth)}`;
+        balValEl.textContent = formatRp(opBalance);
+        balCtx.textContent = "sebelum alokasi tabungan & invest";
         balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
         balPill.textContent = opBalance >= 0 ? "↑ Surplus Ops" : "↓ Defisit Ops";
       } else {
@@ -2110,10 +2132,13 @@
         document.getElementById("statKpi4Main").textContent = formatShortRp(netAllTime);
         document.getElementById("statForecastSub").textContent = `Rata-rata net ${formatShortRp(avgNetMonthly)}/bln (setelah invest)`;
         document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / distinctMonths)}/bln`;
-        balCtx.textContent = `surplus operasional (${distinctMonths} bulan)`;
 
         statusPill.className = netAllTime >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
         statusPill.textContent = `${distinctMonths} BULAN`;
+
+        balTitle.textContent = "Surplus Operasional Kumulatif";
+        balValEl.textContent = formatRp(opBalance);
+        balCtx.textContent = `akumulasi ${distinctMonths} bulan`;
         balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
         balPill.textContent = opBalance >= 0 ? "↑ Surplus Ops" : "↓ Defisit Ops";
       }
