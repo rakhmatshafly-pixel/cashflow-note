@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#134237" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cashflow" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.jpeg" />
   <title>Cashflow — Dashboard Keluarga</title>
   <style>
     :root {
@@ -64,7 +69,7 @@
     /* Top Bar */
     .topbar {
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -136,6 +141,22 @@
       background: #22C55E; border: 2px solid var(--bg-canvas);
       position: absolute; bottom: -1px; right: -1px;
     }
+
+    /* Mobile Sync Pill */
+    .mob-sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-top: 4px;
+    }
+    @media (min-width: 640px) { .mob-sync-chip { display: none; } }
 
     /* Mobile Bottom Navigation Bar */
     .mobile-bottom-nav {
@@ -210,6 +231,26 @@
     }
     .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Mobile Collapsible Toggle */
+    .mob-collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    @media (min-width: 768px) { .mob-collapse-btn { display: none; } }
+
+    @media (max-width: 767px) {
+      #chartsCollapsibleArea.is-collapsed { display: none; }
+    }
 
     /* What-If Simulator Bar */
     .whatif-bar {
@@ -526,7 +567,7 @@
           <div class="avatar-circle">S&amp;U<span class="online-dot"></span></div>
           <div class="avatar-text">
             <div style="font-size:12px;font-weight:700;line-height:1.2">Shafly &amp; Ulfa</div>
-            <div id="syncMiniLabel" style="font-size:10.5px;color:var(--muted)">Sinkron otomatis</div>
+            <div id="syncMiniLabel" style="font-size:10.5px;color:var(--muted)">Memuat data...</div>
           </div>
         </div>
       </div>
@@ -549,6 +590,7 @@
             <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
           </h1>
           <p id="pageSubDesc" class="page-sub"><strong>Kontrol harian aktif</strong>, pantau batas aman, burning rate ideal, dan proyeksi akhir bulan.</p>
+          <div id="mobSyncChip" class="mob-sync-chip">● Memuat data...</div>
         </div>
         <div class="header-controls">
           <select id="monthFilter" class="pill-select"><option value="ALL">Semua Waktu</option></select>
@@ -632,7 +674,7 @@
       <!-- MIDDLE 2-COLUMN SECTION -->
       <section class="mid-grid">
 
-        <!-- LEFT: BURNING RATE CHART + 6-MONTH BAR CHART -->
+        <!-- LEFT: BURNING RATE CHART + 6-MONTH BAR CHART (COLLAPSIBLE ON MOBILE) -->
         <div id="perfSection" class="card">
           <div class="card-head" style="margin-bottom:6px">
             <div>
@@ -643,28 +685,34 @@
                 <span id="balanceContextTxt" style="font-size:12px;color:var(--muted)">kas bersih</span>
               </div>
             </div>
+            <button id="toggleChartsBtn" class="mob-collapse-btn" onclick="toggleMobileCharts()">
+              <span id="toggleChartsTxt">Sembunyikan Grafik</span>
+              <span id="toggleChartsIco">▲</span>
+            </button>
           </div>
 
-          <!-- 1. GRAFIK BURNING RATE DENGAN INTERACTIVE TOOLTIP -->
-          <div class="chart-box" id="burnChartWrapper">
-            <div class="chart-box-head">
-              <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
-              <div id="burnLegendRow" class="legend-row">
-                <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
-                <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
+          <div id="chartsCollapsibleArea">
+            <!-- 1. GRAFIK BURNING RATE DENGAN INTERACTIVE TOOLTIP -->
+            <div class="chart-box" id="burnChartWrapper">
+              <div class="chart-box-head">
+                <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
+                <div id="burnLegendRow" class="legend-row">
+                  <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
+                  <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
+                </div>
               </div>
+              <div id="burnTooltip" class="chart-tooltip hidden num"></div>
+              <div id="burningRateSvg" style="width:100%;height:155px"></div>
             </div>
-            <div id="burnTooltip" class="chart-tooltip hidden num"></div>
-            <div id="burningRateSvg" style="width:100%;height:155px"></div>
-          </div>
 
-          <!-- 2. GRAFIK BATANG 6 BULAN TERAKHIR (NOMINAL + % DR PEMASUKAN) -->
-          <div class="chart-box" style="margin-top:12px">
-            <div class="chart-box-head">
-              <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
-              <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
+            <!-- 2. GRAFIK BATANG 6 BULAN TERAKHIR (NOMINAL + % DR PEMASUKAN) -->
+            <div class="chart-box" style="margin-top:12px">
+              <div class="chart-box-head">
+                <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
+                <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
+              </div>
+              <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
             </div>
-            <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
           </div>
         </div>
 
@@ -811,8 +859,10 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v10";
+    const CACHE_KEY = "cashflow_emitly_cache_v11";
+    const CACHE_TS_KEY = "cashflow_last_sync_ts";
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
+    const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
 
     const DEFAULT_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -830,6 +880,7 @@
 
     let CATEGORY_CAPS = loadCategoryCaps();
     let isEditingCaps = false;
+    let isMobileChartsCollapsed = localStorage.getItem(CHARTS_COLLAPSE_KEY) === "1";
 
     const FIXED_CATEGORIES = new Set(["Cicilan & KPR", "Tagihan & Utilitas", "Zakat & Donasi"]);
     const CHANNEL_COLORS = {
@@ -851,8 +902,9 @@
     let showAllRows = false;
     let whatIfAmount = 0;
     let isPrivacy = localStorage.getItem("cashflow_privacy") === "1";
+    let isSyncingNow = false;
+    let syncErrorState = false;
 
-    // State untuk interactive tooltip grafik garis
     let burnHoverPoints = [];
 
     const formatRp = (n) => isPrivacy ? "Rp ••••••" : "Rp " + Math.round(n).toLocaleString("id-ID");
@@ -870,6 +922,59 @@
       if (abs >= 1000) return `${Math.round(abs / 1000)} rb`;
       return `${Math.round(abs)}`;
     };
+
+    /* Relative Sync Timestamp Updater */
+    function formatRelativeSync(ts) {
+      if (!ts) return "Belum sinkron";
+      const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+      if (diffSec < 15) return "Baru saja ✓";
+      if (diffSec < 60) return `${diffSec} dtk lalu ✓`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} mnt lalu ✓`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} jam lalu ✓`;
+      return `${Math.floor(diffHr / 24)} hr lalu ✓`;
+    }
+
+    function updateSyncLabels() {
+      const mini = document.getElementById("syncMiniLabel");
+      const mob = document.getElementById("mobSyncChip");
+      if (isSyncingNow) {
+        mini.textContent = "Menyinkronkan...";
+        mob.textContent = "↻ Menyinkronkan...";
+        mob.style.color = "#B45309";
+        return;
+      }
+      const ts = localStorage.getItem(CACHE_TS_KEY);
+      if (syncErrorState && !ts) {
+        mini.textContent = "Gagal sinkron";
+        mob.textContent = "⚠ Gagal sinkron";
+        mob.style.color = "#B91C1C";
+        return;
+      }
+      const rel = formatRelativeSync(ts);
+      mini.textContent = syncErrorState ? `Offline (${rel.replace(" ✓", "")})` : `Update ${rel}`;
+      mob.textContent = syncErrorState ? `● Offline • ${rel.replace(" ✓", "")}` : `● Update ${rel}`;
+      mob.style.color = syncErrorState ? "#B45309" : "#15803D";
+    }
+    setInterval(updateSyncLabels, 30000);
+
+    /* Mobile Collapsible Charts */
+    function syncMobileChartsUI() {
+      const area = document.getElementById("chartsCollapsibleArea");
+      const txt = document.getElementById("toggleChartsTxt");
+      const ico = document.getElementById("toggleChartsIco");
+      if (!area) return;
+      area.classList.toggle("is-collapsed", isMobileChartsCollapsed);
+      txt.textContent = isMobileChartsCollapsed ? "Tampilkan Grafik" : "Sembunyikan Grafik";
+      ico.textContent = isMobileChartsCollapsed ? "▼" : "▲";
+    }
+
+    function toggleMobileCharts() {
+      isMobileChartsCollapsed = !isMobileChartsCollapsed;
+      localStorage.setItem(CHARTS_COLLAPSE_KEY, isMobileChartsCollapsed ? "1" : "0");
+      syncMobileChartsUI();
+    }
 
     function getBillIconSvg(name) {
       const n = String(name || "").toLowerCase();
@@ -1101,7 +1206,6 @@
     async function loadData() {
       const banner = document.getElementById("syncBanner");
       const syncText = document.getElementById("syncText");
-      const miniLbl = document.getElementById("syncMiniLabel");
 
       let hasCache = false;
       try {
@@ -1112,7 +1216,10 @@
         }
       } catch (e) {}
 
-      miniLbl.textContent = "Menyinkronkan...";
+      isSyncingNow = true;
+      syncErrorState = false;
+      updateSyncLabels();
+
       if (!hasCache) {
         banner.classList.remove("hidden", "err");
         syncText.textContent = "Menyinkronkan data dari Google Sheets...";
@@ -1124,11 +1231,16 @@
         const payload = await Promise.any([jsonpTask, fetchTask]);
 
         localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
         hydrateData(payload);
         banner.classList.add("hidden");
-        miniLbl.textContent = "Tersinkron ✓";
+        isSyncingNow = false;
+        syncErrorState = false;
+        updateSyncLabels();
       } catch (err) {
-        miniLbl.textContent = "Gagal sinkron";
+        isSyncingNow = false;
+        syncErrorState = true;
+        updateSyncLabels();
         if (!hasCache) {
           banner.classList.remove("hidden");
           banner.classList.add("err");
@@ -1512,7 +1624,6 @@
       const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      // Update What-If Result Text
       const simResEl = document.getElementById("whatIfResultText");
       if (activeSim > 0) {
         const baseFreeBal = opBalance - unpaidReserve;
@@ -2078,7 +2189,6 @@
         `;
       }).join("");
 
-      // Precompute subtotal pengeluaran harian per tanggal untuk header grup HP
       const dayOutMap = {};
       visible.forEach(r => {
         if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
@@ -2174,6 +2284,8 @@
       applyFilters();
     });
 
+    syncMobileChartsUI();
+    updateSyncLabels();
     loadData();
   </script>
 </body>
