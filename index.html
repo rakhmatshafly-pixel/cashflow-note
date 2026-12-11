@@ -275,7 +275,7 @@
     .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Hero Pace Bar (Worthful-inspired, active month only) */
+    /* Hero Pace Bar (Active month only) */
     .hero-pace-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -440,7 +440,7 @@
     .legend-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
     .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
-    /* Spending Heatmap Grid (Every day at a glance) */
+    /* Spending Heatmap Grid + Integrated Weekday/Weekend Rhythm */
     .heatmap-wrap {
       display: flex;
       gap: 8px;
@@ -510,6 +510,20 @@
       padding: 7px 9px;
     }
 
+    /* Integrated Weekday vs Weekend Strip inside Heatmap Box */
+    .hm-ww-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .ww-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 7px; }
+    .ww-pill-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
     /* Interactive Chart Tooltip */
     .chart-tooltip {
       position: absolute;
@@ -546,7 +560,6 @@
     .sched-yellow { background: var(--yellow-card); }
     .sched-pink { background: var(--pink-card); }
     .sched-mint { background: var(--mint-card); }
-    .sched-blue { background: var(--blue-card); }
     .sched-lavender { background: var(--lavender-card); }
 
     /* Checklist Tagihan Rutin */
@@ -627,11 +640,11 @@
     }
     .cat-bd-bar-fg { height: 100%; border-radius: 99px; background: #7E22CE; }
 
-    /* Proporsi Kanal Pembayaran & Weekday vs Weekend */
+    /* Proporsi Kanal Pembayaran */
     .stacked-bar {
-      display: flex; width: 100%; height: 11px; border-radius: 99px;
+      display: flex; width: 100%; height: 10px; border-radius: 99px;
       overflow: hidden; background: rgba(255,255,255,0.7);
-      margin: 8px 0 11px; gap: 2px;
+      margin: 7px 0 10px; gap: 2px;
     }
     .channel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     @media (min-width: 640px) { .channel-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -641,13 +654,6 @@
       border: 1px solid transparent;
     }
     .channel-pill-card:hover { background: #FFFFFF; border-color: var(--forest); }
-
-    .ww-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .ww-pill-card {
-      background: rgba(255, 255, 255, 0.84);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
 
     /* Table & Mobile Cards */
     .filter-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
@@ -733,7 +739,7 @@
         <nav class="top-nav">
           <a href="#topSection" class="nav-pill active">Overview</a>
           <a href="#perfSection" class="nav-pill">Burning Rate &amp; Heatmap</a>
-          <a href="#scheduleSection" class="nav-pill">Pagu, Kanal &amp; Pola</a>
+          <a href="#scheduleSection" class="nav-pill">Tagihan, Pagu &amp; Kanal</a>
           <a href="#historySection" class="nav-pill">Riwayat</a>
         </nav>
       </div>
@@ -788,7 +794,7 @@
         </div>
       </div>
 
-      <!-- CARD 1: HERO PACE BAR + 4 KPI COLUMNS + WHAT-IF SIMULATOR -->
+      <!-- CARD 1: HERO PACE BAR + 4 NON-REDUNDANT KPI COLUMNS + WHAT-IF SIMULATOR -->
       <section id="kpiCard" class="card">
         <div class="card-head">
           <div>
@@ -818,7 +824,7 @@
           </div>
         </div>
 
-        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini) -->
+        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini — satu-satunya sumber Batas Aman Harian) -->
         <div id="heroPaceBox" class="hero-pace-box">
           <div class="hero-pace-top">
             <div>
@@ -829,8 +835,8 @@
               </div>
             </div>
             <div style="text-align:right">
-              <div id="heroPaceRightLbl" style="font-size:11px;color:var(--muted)">Jatah aman tersisa</div>
-              <div id="heroPaceRightVal" class="num" style="font-size:14px;font-weight:700;color:var(--forest)">Rp 0 / hr</div>
+              <div id="heroPaceRightLbl" style="font-size:11px;color:var(--muted)">Batas aman harian tersisa</div>
+              <div id="heroPaceRightVal" class="num" style="font-size:15px;font-weight:800;color:var(--forest)">Rp 0 / hr</div>
             </div>
           </div>
           <div class="hero-bar-bg">
@@ -838,7 +844,7 @@
             <div id="heroPaceMarker" class="hero-pace-marker" style="left:0%" title="Posisi hari berjalan"></div>
           </div>
           <div class="hero-pace-meta num">
-            <span id="heroMetaLeft">0% terpakai dr pemasukan</span>
+            <span id="heroMetaLeft">0% terpakai dr jatah bebas</span>
             <span id="heroMetaRight">Posisi hari: 0% • 0 hari tersisa</span>
           </div>
         </div>
@@ -872,12 +878,12 @@
           </div>
 
           <div class="kpi-cell">
-            <div id="kpi4Label" class="kpi-label">Batas Aman Harian</div>
+            <div id="kpi4Label" class="kpi-label">Proyeksi Akhir Bulan</div>
             <div class="kpi-value-row">
-              <span id="statDailySafe" class="kpi-num num">Rp 0</span>
+              <span id="statKpi4Main" class="kpi-num num">Rp 0</span>
               <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
             </div>
-            <div id="statForecastSub" class="kpi-foot num">Proyeksi akhir: Rp 0</div>
+            <div id="statForecastSub" class="kpi-foot num">Laju harian: Rp 0/hr</div>
             <div id="statNetForecastSub" class="kpi-foot-sub num">Net setelah invest: Rp 0</div>
           </div>
         </div>
@@ -886,7 +892,7 @@
       <!-- MIDDLE 2-COLUMN SECTION -->
       <section class="mid-grid">
 
-        <!-- LEFT: BURNING RATE + 3-MONTH SPENDING HEATMAP + 6-MONTH BAR CHART -->
+        <!-- LEFT: BURNING RATE + 3-MONTH SPENDING HEATMAP (WITH WEEKDAY/WEEKEND) + 6-MONTH BAR CHART -->
         <div id="perfSection" class="card">
           <div class="card-head" style="margin-bottom:6px">
             <div>
@@ -917,10 +923,10 @@
               <div id="burningRateSvg" style="width:100%;height:155px"></div>
             </div>
 
-            <!-- 2. SPENDING HEATMAP 3 BULAN TERAKHIR + SAME-PERIOD COMPARISON -->
+            <!-- 2. SPENDING HEATMAP 3 BULAN + WEEKDAY VS WEEKEND (TERINTEGRASI) -->
             <div class="chart-box" style="margin-top:12px">
               <div class="chart-box-head">
-                <span class="chart-box-title">Setiap Hari Sekilas (Heatmap Belanja 3 Bulan)</span>
+                <span class="chart-box-title">Setiap Hari Sekilas (Heatmap &amp; Ritme Hari)</span>
                 <div class="legend-row" style="gap:4px">
                   <span style="font-size:10px">Sepi</span>
                   <span style="width:9px;height:9px;border-radius:2px;background:#E6EAE2;display:inline-block"></span>
@@ -944,11 +950,11 @@
           </div>
         </div>
 
-        <!-- RIGHT: TAGIHAN & PAGU (CURRENT) / BREAKDOWN KATEGORI (PAST & ALL) + KANAL + WEEKDAY VS WEEKEND -->
+        <!-- RIGHT: TAGIHAN & PAGU (CURRENT) / BREAKDOWN KATEGORI (PAST & ALL) + KANAL PEMBAYARAN -->
         <div id="scheduleSection" class="card">
           <div class="card-head" style="margin-bottom:10px">
             <div>
-              <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Pola</h2>
+              <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Kanal</h2>
               <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
             </div>
             <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
@@ -987,14 +993,8 @@
 
           <!-- Mint Card: Proporsi Kanal Pembayaran & Bank -->
           <div id="channelGroupLabel" class="sched-group-lbl">Proporsi Kanal Pembayaran (Tap untuk Filter)</div>
-          <div class="sched-block sched-mint" style="display:block">
+          <div class="sched-block sched-mint" style="display:block;margin-bottom:0">
             <div id="paymentChannelContainer"></div>
-          </div>
-
-          <!-- Blue Card: Perbandingan Spending Weekday vs Weekend -->
-          <div id="wwGroupLabel" class="sched-group-lbl" style="margin-top:10px">Pola Belanja: Weekday vs Weekend</div>
-          <div class="sched-block sched-blue" style="display:block;margin-bottom:0">
-            <div id="weekdayWeekendContainer"></div>
           </div>
         </div>
 
@@ -1077,7 +1077,7 @@
     </a>
     <a href="#scheduleSection" class="mob-nav-item" data-mobnav="scheduleSection">
       <span class="ico">💳</span>
-      <span>Kanal &amp; Pola</span>
+      <span>Pagu &amp; Kanal</span>
     </a>
     <a href="#historySection" class="mob-nav-item" data-mobnav="historySection">
       <span class="ico">🧾</span>
@@ -1087,7 +1087,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v11";
+    const CACHE_KEY = "cashflow_emitly_cache_v12";
     const CACHE_TS_KEY = "cashflow_last_sync_ts";
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
     const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
@@ -1530,15 +1530,15 @@
       const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
       if (mode === "ALL") {
-        document.getElementById("scheduleCardTitle").textContent = "Kategori, Kanal & Pola Hari";
+        document.getElementById("scheduleCardTitle").textContent = "Kategori & Kanal Pembayaran";
         document.getElementById("calMonthTitle").textContent = "Akumulasi Sepanjang Waktu";
         document.getElementById("periodDateLabel").textContent = "Seluruh riwayat transaksi tercatat";
       } else if (mode === "PAST") {
-        document.getElementById("scheduleCardTitle").textContent = "Kategori, Kanal & Pola Hari";
+        document.getElementById("scheduleCardTitle").textContent = "Kategori & Kanal Pembayaran";
         document.getElementById("calMonthTitle").textContent = `Arsip Periode • ${formatMonthNameID(selectedMonth)}`;
         document.getElementById("periodDateLabel").textContent = `Rekap tutup buku penuh ${formatMonthNameID(selectedMonth)}`;
       } else {
-        document.getElementById("scheduleCardTitle").textContent = "Tagihan, Pagu & Pola";
+        document.getElementById("scheduleCardTitle").textContent = "Tagihan, Pagu & Kanal";
         document.getElementById("calMonthTitle").textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
         document.getElementById("periodDateLabel").textContent = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
       }
@@ -1712,9 +1712,8 @@
 
       const analytics = updateKPIsAndSchedule(periodRows, selectedMonth, mode);
       renderPaymentChannels(periodRows, mode);
-      renderWeekdayWeekend(periodRows);
       renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
-      renderSpendingHeatmap(selectedMonth, mode);
+      renderSpendingHeatmap(periodRows, selectedMonth, mode);
       renderEmitlyBarChart(selectedMonth);
 
       filteredTransactions = periodRows.filter(t => {
@@ -1974,7 +1973,7 @@
         renderCategoryBreakdown(catSpend, selectedMonth, mode);
       }
 
-      // KPI 4 & PROYEKSI + SIMULASI WHAT-IF + HERO PACE BAR
+      // KPI 4 (NON-REDUNDANT: PROYEKSI AKHIR BULAN DI CURRENT, SURPLUS BERSIH DI PAST/ALL) + HERO PACE BAR
       const dayOfMonth = now.getDate();
       const daysInMonth = mode === "CURRENT"
         ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
@@ -2004,7 +2003,7 @@
       const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      // Update Hero Pace Bar (Hanya tampil di Bulan Ini agar relevan sebagai kontrol aktif)
+      // Update Hero Pace Bar (Hanya tampil di Bulan Ini sebagai satu-satunya pusat Batas Aman Harian)
       const heroBox = document.getElementById("heroPaceBox");
       if (mode !== "CURRENT") {
         heroBox.classList.add("hidden");
@@ -2023,7 +2022,9 @@
           ? "Sisa Operasional Bebas (Setelah Simulasi)"
           : "Sisa Operasional Bebas (Setelah Cadangan Tagihan)";
         document.getElementById("heroFreeVal").textContent = formatRp(freeBal);
-        document.getElementById("heroPaceRightLbl").textContent = "Jatah aman tersisa";
+        document.getElementById("heroPaceRightLbl").textContent = activeSim > 0
+          ? "Batas aman harian (simulasi)"
+          : "Batas aman harian tersisa";
         document.getElementById("heroPaceRightVal").textContent = `${formatShortRp(safeDaily)} / hr`;
 
         heroFg.style.width = `${usedPctClamped}%`;
@@ -2064,9 +2065,9 @@
       const balCtx = document.getElementById("balanceContextTxt");
 
       if (mode === "CURRENT") {
-        kpi4Lbl.textContent = activeSim > 0 ? "Batas Aman (Simulasi)" : "Batas Aman Harian";
-        document.getElementById("statDailySafe").textContent = formatShortRp(safeDaily);
-        document.getElementById("statForecastSub").textContent = `Proyeksi akhir: ${formatShortRp(projectedMonthEnd)} (laju ${formatShortRp(trimmedDailyRate)}/hr)`;
+        kpi4Lbl.textContent = activeSim > 0 ? "Proyeksi Akhir (Simulasi)" : "Proyeksi Akhir Bulan";
+        document.getElementById("statKpi4Main").textContent = formatShortRp(projectedMonthEnd);
+        document.getElementById("statForecastSub").textContent = `Laju variabel: ${formatShortRp(trimmedDailyRate)}/hr`;
         document.getElementById("statNetForecastSub").textContent = `Net setelah invest: ${formatShortRp(projectedNetAfterInvest)}`;
         balCtx.textContent = `sisa operasional (${remDays} hr lagi)`;
 
@@ -2092,7 +2093,7 @@
         const saveRate = totalIn > 0 ? Math.round((totalSaved / totalIn) * 100) : 0;
 
         kpi4Lbl.textContent = "Surplus Bersih Akhir";
-        document.getElementById("statDailySafe").textContent = formatShortRp(netFinal);
+        document.getElementById("statKpi4Main").textContent = formatShortRp(netFinal);
         document.getElementById("statForecastSub").textContent = `Setelah invest ${formatShortRp(totalInvest)} • Saving rate ${saveRate}%`;
         document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / daysInMonth)}/hr`;
         balCtx.textContent = `sisa operasional ${formatMonthNameID(selectedMonth)}`;
@@ -2106,7 +2107,7 @@
         const avgNetMonthly = netAllTime / distinctMonths;
 
         kpi4Lbl.textContent = "Surplus Bersih Total";
-        document.getElementById("statDailySafe").textContent = formatShortRp(netAllTime);
+        document.getElementById("statKpi4Main").textContent = formatShortRp(netAllTime);
         document.getElementById("statForecastSub").textContent = `Rata-rata net ${formatShortRp(avgNetMonthly)}/bln (setelah invest)`;
         document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / distinctMonths)}/bln`;
         balCtx.textContent = `surplus operasional (${distinctMonths} bulan)`;
@@ -2120,8 +2121,8 @@
       return { totalIn, totalOut, unpaidReserve, daysInMonth, dayOfMonth };
     }
 
-    // SPENDING HEATMAP 3 BULAN + SAME-PERIOD COMPARISON
-    function renderSpendingHeatmap(selectedMonth, mode) {
+    // SPENDING HEATMAP 3 BULAN + SAME-PERIOD COMPARISON + WEEKDAY VS WEEKEND
+    function renderSpendingHeatmap(periodRows, selectedMonth, mode) {
       const container = document.getElementById("spendingHeatmapContainer");
       const now = new Date();
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -2225,6 +2226,68 @@
         momCol = diffPct <= 0 ? "#15803D" : "#B91C1C";
       }
 
+      // Hitung Weekday vs Weekend untuk periode terpilih
+      let wdTotal = 0, weTotal = 0;
+      const wdDates = new Set(), weDates = new Set();
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+            const [y, m, d] = r.tanggal.split("-").map(Number);
+            const dayIdx = new Date(y, m - 1, d).getDay();
+            if (dayIdx === 0 || dayIdx === 6) {
+              weTotal += r.nominal;
+              weDates.add(r.tanggal);
+            } else {
+              wdTotal += r.nominal;
+              wdDates.add(r.tanggal);
+            }
+          }
+        }
+      });
+
+      const wwGrand = wdTotal + weTotal;
+      let wwHtml = "";
+      if (wwGrand > 0) {
+        const wdPct = Math.round((wdTotal / wwGrand) * 100);
+        const wePct = 100 - wdPct;
+        const wdAvg = wdDates.size > 0 ? wdTotal / wdDates.size : 0;
+        const weAvg = weDates.size > 0 ? weTotal / weDates.size : 0;
+        const dominanTxt = weAvg > wdAvg
+          ? `Weekend ${(weAvg / Math.max(1, wdAvg)).toFixed(1)}× lebih tinggi/hr`
+          : `Weekday ${(wdAvg / Math.max(1, weAvg)).toFixed(1)}× lebih tinggi/hr`;
+
+        wwHtml = `
+          <div class="hm-ww-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#181A17">
+              <span>Pola Hari: Weekday ${wdPct}% vs Weekend ${wePct}%</span>
+              <span class="num" style="color:#0369A1">${dominanTxt}</span>
+            </div>
+            <div class="stacked-bar" style="height:8px;margin:6px 0 7px;background:#E2E6DE">
+              <div style="width:${wdPct}%;background:#0284C7;height:100%" title="Weekday: ${wdPct}%"></div>
+              <div style="width:${wePct}%;background:#F97316;height:100%" title="Weekend: ${wePct}%"></div>
+            </div>
+            <div class="ww-grid">
+              <div class="ww-pill-card">
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#0369A1">
+                  <span>Senin – Jumat</span>
+                  <span class="num">${wdPct}%</span>
+                </div>
+                <div class="num" style="font-size:12.5px;font-weight:700;margin-top:1px;color:#181A17">${formatShortRp(wdTotal)}</div>
+                <div class="num" style="font-size:10px;color:var(--muted)">Avg ${formatShortRp(wdAvg)}/hr (${wdDates.size} hr)</div>
+              </div>
+              <div class="ww-pill-card">
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#C2410C">
+                  <span>Sabtu – Minggu</span>
+                  <span class="num">${wePct}%</span>
+                </div>
+                <div class="num" style="font-size:12.5px;font-weight:700;margin-top:1px;color:#181A17">${formatShortRp(weTotal)}</div>
+                <div class="num" style="font-size:10px;color:var(--muted)">Avg ${formatShortRp(weAvg)}/hr (${weDates.size} hr)</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       container.innerHTML = `
         <div class="heatmap-wrap">
           <div class="heatmap-days">
@@ -2257,6 +2320,7 @@
             <div style="font-size:9.5px;color:var(--muted)">${momSub}</div>
           </div>
         </div>
+        ${wwHtml}
       `;
     }
 
@@ -2323,72 +2387,6 @@
         <div class="channel-grid">${channelCards}</div>
         <div class="num" style="font-size:10.5px;color:#3F4A44;margin-top:9px;padding-top:7px;border-top:1px dashed rgba(19,66,55,0.18)">
           <strong>Sumber Dana:</strong> ${bankSummaryStr}
-        </div>
-      `;
-    }
-
-    // PERBANDINGAN SPENDING WEEKDAY VS WEEKEND
-    function renderWeekdayWeekend(periodRows) {
-      const box = document.getElementById("weekdayWeekendContainer");
-      let wdTotal = 0, weTotal = 0;
-      const wdDates = new Set(), weDates = new Set();
-
-      periodRows.forEach(r => {
-        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
-          if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
-            const [y, m, d] = r.tanggal.split("-").map(Number);
-            const dayIdx = new Date(y, m - 1, d).getDay();
-            if (dayIdx === 0 || dayIdx === 6) {
-              weTotal += r.nominal;
-              weDates.add(r.tanggal);
-            } else {
-              wdTotal += r.nominal;
-              wdDates.add(r.tanggal);
-            }
-          }
-        }
-      });
-
-      const grand = wdTotal + weTotal;
-      if (grand === 0) {
-        box.innerHTML = `<div style="font-size:12px;color:#0369A1">Belum ada data pengeluaran pada periode ini.</div>`;
-        return;
-      }
-
-      const wdPct = Math.round((wdTotal / grand) * 100);
-      const wePct = 100 - wdPct;
-      const wdAvg = wdDates.size > 0 ? wdTotal / wdDates.size : 0;
-      const weAvg = weDates.size > 0 ? weTotal / weDates.size : 0;
-      const dominanTxt = weAvg > wdAvg
-        ? `Weekend ${(weAvg / Math.max(1, wdAvg)).toFixed(1)}× lebih tinggi/hr`
-        : `Weekday ${(wdAvg / Math.max(1, weAvg)).toFixed(1)}× lebih tinggi/hr`;
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#0369A1">
-          <span>Weekday ${wdPct}% vs Weekend ${wePct}%</span>
-          <span class="num">${dominanTxt}</span>
-        </div>
-        <div class="stacked-bar" style="margin:7px 0 9px">
-          <div style="width:${wdPct}%;background:#0284C7;height:100%" title="Weekday: ${wdPct}%"></div>
-          <div style="width:${wePct}%;background:#F97316;height:100%" title="Weekend: ${wePct}%"></div>
-        </div>
-        <div class="ww-grid">
-          <div class="ww-pill-card">
-            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#0369A1">
-              <span>Senin – Jumat</span>
-              <span class="num">${wdPct}%</span>
-            </div>
-            <div class="num" style="font-size:13px;font-weight:700;margin-top:2px;color:#181A17">${formatShortRp(wdTotal)}</div>
-            <div class="num" style="font-size:10.5px;color:#575D53;margin-top:1px">Avg ${formatShortRp(wdAvg)}/hr (${wdDates.size} hr)</div>
-          </div>
-          <div class="ww-pill-card">
-            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#C2410C">
-              <span>Sabtu – Minggu</span>
-              <span class="num">${wePct}%</span>
-            </div>
-            <div class="num" style="font-size:13px;font-weight:700;margin-top:2px;color:#181A17">${formatShortRp(weTotal)}</div>
-            <div class="num" style="font-size:10.5px;color:#575D53;margin-top:1px">Avg ${formatShortRp(weAvg)}/hr (${weDates.size} hr)</div>
-          </div>
         </div>
       `;
     }
