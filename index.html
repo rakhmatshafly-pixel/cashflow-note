@@ -275,7 +275,7 @@
     .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Hero Pace Bar (Worthful-inspired) */
+    /* Hero Pace Bar (Worthful-inspired, active month only) */
     .hero-pace-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -818,7 +818,7 @@
           </div>
         </div>
 
-        <!-- Hero Pace Bar Keseluruhan (Worthful-inspired) -->
+        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini) -->
         <div id="heroPaceBox" class="hero-pace-box">
           <div class="hero-pace-top">
             <div>
@@ -917,7 +917,7 @@
               <div id="burningRateSvg" style="width:100%;height:155px"></div>
             </div>
 
-            <!-- 2. SPENDING HEATMAP 3 BULAN TERAKHIR + SAME-PERIOD COMPARISON (WORTHFUL) -->
+            <!-- 2. SPENDING HEATMAP 3 BULAN TERAKHIR + SAME-PERIOD COMPARISON -->
             <div class="chart-box" style="margin-top:12px">
               <div class="chart-box-head">
                 <span class="chart-box-title">Setiap Hari Sekilas (Heatmap Belanja 3 Bulan)</span>
@@ -2004,13 +2004,13 @@
       const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      // Update Hero Pace Bar (Worthful-inspired)
+      // Update Hero Pace Bar (Hanya tampil di Bulan Ini agar relevan sebagai kontrol aktif)
       const heroBox = document.getElementById("heroPaceBox");
-      if (mode === "ALL") {
+      if (mode !== "CURRENT") {
         heroBox.classList.add("hidden");
       } else {
         heroBox.classList.remove("hidden");
-        const spendableCeiling = Math.max(1, totalIn - (mode === "CURRENT" ? unpaidReserve : 0));
+        const spendableCeiling = Math.max(1, totalIn - unpaidReserve);
         const usedRatio = ((totalOut + activeSim) / spendableCeiling) * 100;
         const usedPctClamped = Math.min(100, Math.max(0, Math.round(usedRatio)));
         const usedPctText = totalIn > 0 ? Math.round(usedRatio) : 0;
@@ -2019,43 +2019,33 @@
         const heroFg = document.getElementById("heroBarFg");
         const heroMarker = document.getElementById("heroPaceMarker");
 
-        document.getElementById("heroPaceTitle").textContent = mode === "CURRENT"
-          ? (activeSim > 0 ? "Sisa Operasional Bebas (Setelah Simulasi)" : "Sisa Operasional Bebas (Setelah Cadangan Tagihan)")
-          : `Sisa Operasional Akhir • ${formatMonthNameID(selectedMonth)}`;
-        document.getElementById("heroFreeVal").textContent = formatRp(mode === "CURRENT" ? freeBal : opBalance);
-        document.getElementById("heroPaceRightLbl").textContent = mode === "CURRENT" ? "Jatah aman tersisa" : "Rata-rata pengeluaran";
-        document.getElementById("heroPaceRightVal").textContent = mode === "CURRENT"
-          ? `${formatShortRp(safeDaily)} / hr`
-          : `${formatShortRp(totalOut / daysInMonth)} / hr`;
+        document.getElementById("heroPaceTitle").textContent = activeSim > 0
+          ? "Sisa Operasional Bebas (Setelah Simulasi)"
+          : "Sisa Operasional Bebas (Setelah Cadangan Tagihan)";
+        document.getElementById("heroFreeVal").textContent = formatRp(freeBal);
+        document.getElementById("heroPaceRightLbl").textContent = "Jatah aman tersisa";
+        document.getElementById("heroPaceRightVal").textContent = `${formatShortRp(safeDaily)} / hr`;
 
         heroFg.style.width = `${usedPctClamped}%`;
         heroMarker.style.left = `${timePacePct}%`;
-        heroMarker.style.display = mode === "CURRENT" ? "block" : "none";
+        heroMarker.style.display = "block";
 
-        if (mode === "PAST") {
-          heroBadge.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
-          heroBadge.textContent = opBalance >= 0 ? "Surplus ✓" : "Defisit !";
-          heroFg.style.background = opBalance >= 0 ? "#134237" : "#DC2626";
-          document.getElementById("heroMetaLeft").textContent = `${usedPctText}% terpakai dr pemasukan`;
-          document.getElementById("heroMetaRight").textContent = `Periode selesai (${daysInMonth} hari)`;
+        const paceDiff = usedPctText - timePacePct;
+        if (freeBal < 0 || usedPctText >= 95) {
+          heroBadge.className = "delta-pill delta-down";
+          heroBadge.textContent = "Terlalu cepat ▼";
+          heroFg.style.background = "#DC2626";
+        } else if (paceDiff > 12) {
+          heroBadge.className = "delta-pill delta-warn";
+          heroBadge.textContent = "Agak cepat •";
+          heroFg.style.background = "#D97706";
         } else {
-          const paceDiff = usedPctText - timePacePct;
-          if (freeBal < 0 || usedPctText >= 95) {
-            heroBadge.className = "delta-pill delta-down";
-            heroBadge.textContent = "Terlalu cepat ▼";
-            heroFg.style.background = "#DC2626";
-          } else if (paceDiff > 12) {
-            heroBadge.className = "delta-pill delta-warn";
-            heroBadge.textContent = "Agak cepat •";
-            heroFg.style.background = "#D97706";
-          } else {
-            heroBadge.className = "delta-pill delta-up";
-            heroBadge.textContent = "On pace ▲";
-            heroFg.style.background = "#134237";
-          }
-          document.getElementById("heroMetaLeft").textContent = `${usedPctText}% terpakai dr jatah bebas`;
-          document.getElementById("heroMetaRight").textContent = `Posisi hari: ${timePacePct}% • ${remDays} hari tersisa`;
+          heroBadge.className = "delta-pill delta-up";
+          heroBadge.textContent = "On pace ▲";
+          heroFg.style.background = "#134237";
         }
+        document.getElementById("heroMetaLeft").textContent = `${usedPctText}% terpakai dr jatah bebas`;
+        document.getElementById("heroMetaRight").textContent = `Posisi hari: ${timePacePct}% • ${remDays} hari tersisa`;
       }
 
       const simResEl = document.getElementById("whatIfResultText");
@@ -2097,37 +2087,40 @@
           balPill.textContent = "↓ Defisit";
         }
       } else if (mode === "PAST") {
-        const avgDailyActual = totalOut / daysInMonth;
         const netFinal = opBalance - totalInvest;
-        kpi4Lbl.textContent = "Rata-rata Keluar / Hari";
-        document.getElementById("statDailySafe").textContent = formatShortRp(avgDailyActual);
-        document.getElementById("statForecastSub").textContent = `Realisasi sisa ops: ${formatShortRp(opBalance)} (${daysInMonth} hari)`;
-        document.getElementById("statNetForecastSub").textContent = `Net akhir setelah invest: ${formatShortRp(netFinal)}`;
-        balCtx.textContent = `realisasi ${formatMonthNameID(selectedMonth)}`;
+        const totalSaved = totalInvest + Math.max(0, netFinal);
+        const saveRate = totalIn > 0 ? Math.round((totalSaved / totalIn) * 100) : 0;
 
-        statusPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
-        statusPill.textContent = opBalance >= 0 ? "SURPLUS ✓" : "DEFISIT !";
+        kpi4Lbl.textContent = "Surplus Bersih Akhir";
+        document.getElementById("statDailySafe").textContent = formatShortRp(netFinal);
+        document.getElementById("statForecastSub").textContent = `Setelah invest ${formatShortRp(totalInvest)} • Saving rate ${saveRate}%`;
+        document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / daysInMonth)}/hr`;
+        balCtx.textContent = `sisa operasional ${formatMonthNameID(selectedMonth)}`;
+
+        statusPill.className = netFinal >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
+        statusPill.textContent = netFinal >= 0 ? "TUTUP SURPLUS ✓" : "TUTUP DEFISIT !";
         balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
-        balPill.textContent = opBalance >= 0 ? "↑ Surplus" : "↓ Defisit";
+        balPill.textContent = opBalance >= 0 ? "↑ Surplus Ops" : "↓ Defisit Ops";
       } else {
-        const avgMonthlyOut = totalOut / distinctMonths;
         const netAllTime = opBalance - totalInvest;
-        kpi4Lbl.textContent = "Rata-rata Keluar / Bulan";
-        document.getElementById("statDailySafe").textContent = formatShortRp(avgMonthlyOut);
-        document.getElementById("statForecastSub").textContent = `Rata-rata surplus ops: ${formatShortRp(opBalance / distinctMonths)}/bln`;
-        document.getElementById("statNetForecastSub").textContent = `Net kumulatif setelah invest: ${formatShortRp(netAllTime)}`;
-        balCtx.textContent = `surplus kumulatif (${distinctMonths} bulan)`;
+        const avgNetMonthly = netAllTime / distinctMonths;
 
-        statusPill.className = "delta-pill delta-neutral";
+        kpi4Lbl.textContent = "Surplus Bersih Total";
+        document.getElementById("statDailySafe").textContent = formatShortRp(netAllTime);
+        document.getElementById("statForecastSub").textContent = `Rata-rata net ${formatShortRp(avgNetMonthly)}/bln (setelah invest)`;
+        document.getElementById("statNetForecastSub").textContent = `Rata-rata keluar: ${formatShortRp(totalOut / distinctMonths)}/bln`;
+        balCtx.textContent = `surplus operasional (${distinctMonths} bulan)`;
+
+        statusPill.className = netAllTime >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
         statusPill.textContent = `${distinctMonths} BULAN`;
         balPill.className = opBalance >= 0 ? "delta-pill delta-up" : "delta-pill delta-down";
-        balPill.textContent = opBalance >= 0 ? "↑ Surplus Total" : "↓ Defisit Total";
+        balPill.textContent = opBalance >= 0 ? "↑ Surplus Ops" : "↓ Defisit Ops";
       }
 
       return { totalIn, totalOut, unpaidReserve, daysInMonth, dayOfMonth };
     }
 
-    // SPENDING HEATMAP 3 BULAN + SAME-PERIOD COMPARISON (WORTHFUL)
+    // SPENDING HEATMAP 3 BULAN + SAME-PERIOD COMPARISON
     function renderSpendingHeatmap(selectedMonth, mode) {
       const container = document.getElementById("spendingHeatmapContainer");
       const now = new Date();
@@ -2136,7 +2129,6 @@
       const anchorYM = mode === "ALL" ? getCurrentYM() : selectedMonth;
       const [ay, am] = anchorYM.split("-").map(Number);
 
-      // Kumpulkan total pengeluaran per tanggal
       const dailyMap = {};
       const dailyCountMap = {};
       allTransactions.forEach(r => {
@@ -2154,7 +2146,6 @@
         targetMonths.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
       }
 
-      // Hitung persentil warna berdasarkan hari dengan transaksi pada 3 bulan tersebut
       const nonZeroVals = [];
       targetMonths.forEach(ym => {
         Object.entries(dailyMap).forEach(([dt, val]) => {
@@ -2170,7 +2161,7 @@
       const colsHtml = targetMonths.map(ym => {
         const [y, m] = ym.split("-").map(Number);
         const daysInM = new Date(y, m, 0).getDate();
-        const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Senin = 0, Minggu = 6
+        const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
 
         let cells = "";
         for (let pad = 0; pad < firstDow; pad++) {
@@ -2201,7 +2192,6 @@
         `;
       }).join("");
 
-      // Metrik Bawah Heatmap: Hari Ini, Rata-rata Harian, vs Periode Sama Bulan Lalu
       const todaySpend = dailyMap[todayIso] || 0;
       const todayCnt = dailyCountMap[todayIso] || 0;
 
