@@ -482,10 +482,11 @@
     }
 
     /* Table & Mobile Cards */
-    .filter-select-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+    .filter-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.filter-select-grid .pill-select { width: 100%; min-width: 0; text-overflow: ellipsis; }
     @media (min-width: 768px) { .filter-select-grid { display: flex; flex-wrap: wrap; width: auto; } }
 
-    .chip-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       border: 1px solid var(--border); background: var(--bg-subtle); color: #4A4F47;
       border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600;
