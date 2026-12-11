@@ -20,6 +20,7 @@
       --pink-card: #F5D5FA;
       --mint-card: #E3F5EC;
       --blue-card: #E0F2FE;
+      --lavender-card: #F3E8FF;
       --green-pill-bg: #E2F6EA;
       --green-pill-fg: #15803D;
       --amber-pill-bg: #FEF3C7;
@@ -266,6 +267,7 @@
     .sched-pink { background: var(--pink-card); }
     .sched-mint { background: var(--mint-card); }
     .sched-blue { background: var(--blue-card); }
+    .sched-lavender { background: var(--lavender-card); }
 
     /* Checklist Tagihan Rutin */
     .bill-item {
@@ -307,6 +309,21 @@
       display: flex; justify-content: space-between;
       font-size: 10.5px; color: #4A4F47; margin-top: 4px; font-weight: 600;
     }
+
+    /* Category Breakdown (Historical Mode) */
+    .cat-bd-row {
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(88, 28, 135, 0.14);
+      cursor: pointer;
+    }
+    .cat-bd-row:first-child { padding-top: 0; }
+    .cat-bd-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cat-bd-bar-bg {
+      width: 100%; height: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 99px; overflow: hidden; margin-top: 5px;
+    }
+    .cat-bd-bar-fg { height: 100%; border-radius: 99px; background: #7E22CE; }
 
     /* Proporsi Kanal Pembayaran & Weekday vs Weekend */
     .stacked-bar {
@@ -516,17 +533,17 @@
             <div id="burningRateSvg" style="width:100%;height:155px"></div>
           </div>
 
-          <!-- 2. GRAFIK BATANG 6 BULAN TERAKHIR -->
+          <!-- 2. GRAFIK BATANG 6 BULAN TERAKHIR (NOMINAL + % DR PEMASUKAN) -->
           <div class="chart-box" style="margin-top:12px">
             <div class="chart-box-head">
               <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
-              <span style="font-size:11px;color:var(--muted)">Tap batang untuk pindah bulan</span>
+              <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
             </div>
-            <div id="monthlyBarSvg" style="width:100%;height:142px"></div>
+            <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
           </div>
         </div>
 
-        <!-- RIGHT: TAGIHAN (CURRENT ONLY) + PAGU (CURRENT ONLY) + KANAL + WEEKDAY VS WEEKEND -->
+        <!-- RIGHT: TAGIHAN & PAGU (CURRENT) / BREAKDOWN KATEGORI (PAST & ALL) + KANAL + WEEKDAY VS WEEKEND -->
         <div id="scheduleSection" class="card">
           <div class="card-head" style="margin-bottom:10px">
             <div>
@@ -551,6 +568,14 @@
             <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">Pagu Kategori Kritis (dengan Penanda Laju Hari)</div>
             <div class="sched-block sched-pink" style="display:block">
               <div id="budgetCapsContainer"></div>
+            </div>
+          </div>
+
+          <!-- Wrapper Khusus Bulan Lalu & Semua Waktu: Breakdown Pengeluaran per Kategori -->
+          <div id="historicalCatBlock" class="hidden">
+            <div id="catBreakdownLabel" class="sched-group-lbl">Rincian Pengeluaran per Kategori (Tap untuk Filter)</div>
+            <div class="sched-block sched-lavender" style="display:block">
+              <div id="categoryBreakdownContainer"></div>
             </div>
           </div>
 
@@ -591,6 +616,10 @@
               <option value="Top-up">Top-up</option>
               <option value="Cash">Cash</option>
               <option value="Lainnya">Lainnya</option>
+            </select>
+            <select id="sortFilter" class="pill-select">
+              <option value="DATE_DESC">Urut: Terbaru</option>
+              <option value="AMOUNT_DESC">Urut: Nominal Terbesar</option>
             </select>
           </div>
         </div>
@@ -652,7 +681,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v8";
+    const CACHE_KEY = "cashflow_emitly_cache_v9";
 
     const CATEGORY_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -686,6 +715,13 @@
       if (abs >= 1000000) return `${sign}Rp ${(abs / 1000000).toFixed(2).replace(/\.00$/, "")} jt`;
       if (abs >= 1000) return `${sign}Rp ${Math.round(abs / 1000)} rb`;
       return `${sign}Rp ${Math.round(abs)}`;
+    };
+    const formatCompactNum = (n) => {
+      if (isPrivacy) return "•••";
+      const abs = Math.abs(n);
+      if (abs >= 1000000) return `${(abs / 1000000).toFixed(1).replace(/\.0$/, "")} jt`;
+      if (abs >= 1000) return `${Math.round(abs / 1000)} rb`;
+      return `${Math.round(abs)}`;
     };
 
     function getBillIconSvg(name) {
@@ -791,6 +827,7 @@
       document.getElementById("categoryFilter").value = "ALL";
       document.getElementById("methodFilter").value = "ALL";
       document.getElementById("channelFilter").value = "ALL";
+      document.getElementById("sortFilter").value = "DATE_DESC";
       document.getElementById("searchInput").value = "";
       setQuickChip("ALL");
     }
@@ -806,11 +843,11 @@
       const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
       if (mode === "ALL") {
-        document.getElementById("scheduleCardTitle").textContent = "Kanal Pembayaran & Pola Hari";
+        document.getElementById("scheduleCardTitle").textContent = "Kategori, Kanal & Pola Hari";
         document.getElementById("calMonthTitle").textContent = "Akumulasi Sepanjang Waktu";
         document.getElementById("periodDateLabel").textContent = "Seluruh riwayat transaksi tercatat";
       } else if (mode === "PAST") {
-        document.getElementById("scheduleCardTitle").textContent = "Kanal Pembayaran & Pola Hari";
+        document.getElementById("scheduleCardTitle").textContent = "Kategori, Kanal & Pola Hari";
         document.getElementById("calMonthTitle").textContent = `Arsip Periode • ${formatMonthNameID(selectedMonth)}`;
         document.getElementById("periodDateLabel").textContent = `Rekap tutup buku penuh ${formatMonthNameID(selectedMonth)}`;
       } else {
@@ -967,6 +1004,7 @@
       const catVal = document.getElementById("categoryFilter").value;
       const metVal = document.getElementById("methodFilter").value;
       const chanVal = document.getElementById("channelFilter").value;
+      const sortVal = document.getElementById("sortFilter").value;
 
       const hasFilter = catVal !== "ALL" || metVal !== "ALL" || chanVal !== "ALL" || activeChip !== "ALL" || q !== "";
       document.getElementById("resetFilterBtn").classList.toggle("hidden", !hasFilter);
@@ -987,9 +1025,62 @@
         if (chanVal !== "ALL" && t.kanal !== chanVal) return false;
         if (q && !(`${t.catatan} ${t.kategori} ${t.metode} ${t.kanal}`.toLowerCase().includes(q))) return false;
         return true;
-      }).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      }).sort((a, b) => {
+        if (sortVal === "AMOUNT_DESC") return b.nominal - a.nominal || b.tanggal.localeCompare(a.tanggal);
+        return b.tanggal.localeCompare(a.tanggal);
+      });
 
       renderTransactions(filteredTransactions);
+    }
+
+    function renderCategoryBreakdown(catSpend, selectedMonth, mode) {
+      const box = document.getElementById("categoryBreakdownContainer");
+      const lbl = document.getElementById("catBreakdownLabel");
+      lbl.textContent = mode === "ALL"
+        ? "Rincian Pengeluaran per Kategori (Sepanjang Waktu)"
+        : `Rincian Pengeluaran per Kategori • ${formatMonthNameID(selectedMonth)}`;
+
+      const entries = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
+      const grand = entries.reduce((s, [, v]) => s + v, 0);
+
+      if (grand === 0) {
+        box.innerHTML = `<div style="font-size:12px;color:#581C87">Belum ada data pengeluaran pada periode ini.</div>`;
+        return;
+      }
+
+      const prevYM = mode === "PAST" ? getPrevYM(selectedMonth) : null;
+      const prevCatMap = {};
+      if (prevYM) {
+        allTransactions.forEach(r => {
+          if (r.tanggal.startsWith(prevYM) && r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+            if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+              prevCatMap[r.kategori] = (prevCatMap[r.kategori] || 0) + r.nominal;
+            }
+          }
+        });
+      }
+
+      box.innerHTML = entries.map(([cat, val]) => {
+        const pct = Math.round((val / grand) * 100);
+        let momHtml = "";
+        if (prevYM && prevCatMap[cat] > 0) {
+          const diffPct = Math.round(((val - prevCatMap[cat]) / prevCatMap[cat]) * 100);
+          const col = diffPct <= 0 ? "#15803D" : "#B91C1C";
+          momHtml = `<span style="font-size:10px;font-weight:700;color:${col};margin-left:5px">(${diffPct > 0 ? "+" : ""}${diffPct}% MoM)</span>`;
+        }
+
+        return `
+          <div class="cat-bd-row" onclick="filterByCategory('${cat}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#3B0764">
+              <span>${cat}${momHtml}</span>
+              <span class="num">${formatShortRp(val)} (${pct}%)</span>
+            </div>
+            <div class="cat-bd-bar-bg">
+              <div class="cat-bd-bar-fg" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function updateKPIsAndSchedule(rows, selectedMonth, mode) {
@@ -1001,12 +1092,14 @@
         else if (r.tipe === "Pengeluaran") {
           if (r.kategori === "Tabungan & Investasi") totalInvest += r.nominal;
           else {
-            totalOut += r.nominal;
             const isFixed = FIXED_CATEGORIES.has(r.kategori);
-            if (isFixed) fixedOut += r.nominal;
-            else varOut += r.nominal;
-            catSpend[r.kategori] = (catSpend[r.kategori] || 0) + r.nominal;
-            expenseList.push({ ...r, isFixed });
+            if (!excludeFixed || !isFixed) {
+              totalOut += r.nominal;
+              if (isFixed) fixedOut += r.nominal;
+              else varOut += r.nominal;
+              catSpend[r.kategori] = (catSpend[r.kategori] || 0) + r.nominal;
+              expenseList.push({ ...r, isFixed });
+            }
           }
         }
       });
@@ -1051,14 +1144,16 @@
 
       document.getElementById("statBalance").textContent = formatRp(opBalance);
 
-      // TAMPILKAN TAGIHAN RUTIN & PAGU KRITIS HANYA DI MODE BULAN INI (CURRENT)
+      // SWITCH KARTU KANAN: CURRENT vs HISTORICAL (PAST & ALL)
       const currentBlocks = document.getElementById("currentOnlyBlocks");
+      const histCatBlock = document.getElementById("historicalCatBlock");
       const reserveBadge = document.getElementById("reserveSummaryBadge");
       const now = new Date();
       let unpaidReserve = 0;
 
       if (mode === "CURRENT") {
         currentBlocks.classList.remove("hidden");
+        histCatBlock.classList.add("hidden");
         reserveBadge.classList.remove("hidden");
 
         const billItems = (recurringBills || []).map(b => {
@@ -1145,6 +1240,8 @@
       } else {
         currentBlocks.classList.add("hidden");
         reserveBadge.classList.add("hidden");
+        histCatBlock.classList.remove("hidden");
+        renderCategoryBreakdown(catSpend, selectedMonth, mode);
       }
 
       // KPI 4 & PROYEKSI
@@ -1520,50 +1617,59 @@
       `;
     }
 
+    // GRAFIK BATANG 6 BULAN TERAKHIR: NOMINAL TOTAL (ATAS) + % DARI PEMASUKAN (DALAM BATANG)
     function renderEmitlyBarChart(selectedMonth) {
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
       const map = {};
       allTransactions.forEach(r => {
         if (r.tanggal.length < 7) return;
         const ym = r.tanggal.slice(0, 7);
-        if (!map[ym]) map[ym] = 0;
-        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+        if (!map[ym]) map[ym] = { out: 0, inc: 0 };
+        if (r.tipe === "Pemasukan") {
+          map[ym].inc += r.nominal;
+        } else if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
           if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
-            map[ym] += r.nominal;
+            map[ym].out += r.nominal;
           }
         }
       });
 
       const curYM = getCurrentYM();
-      if (!map[curYM]) map[curYM] = 0;
+      if (!map[curYM]) map[curYM] = { out: 0, inc: 0 };
       const keys = Object.keys(map).sort().slice(-6);
-      const vals = keys.map(k => map[k]);
+      const vals = keys.map(k => map[k].out);
       const maxVal = Math.max(100000, ...vals);
       const avgVal = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
 
-      const W = 520, H = 138, padL = 10, padR = 10, padT = 12, padB = 22;
+      const W = 520, H = 148, padL = 10, padR = 10, padT = 22, padB = 22;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const colW = plotW / keys.length;
-      const barW = Math.min(50, colW * 0.66);
+      const barW = Math.min(54, colW * 0.68);
       const activeYM = selectedMonth === "ALL" ? curYM : selectedMonth;
 
       const barsSvg = keys.map((ym, i) => {
-        const val = map[ym];
+        const val = map[ym].out;
+        const inc = map[ym].inc;
         const ratio = val / maxVal;
-        const h = Math.max(22, ratio * plotH);
+        const h = Math.max(24, ratio * plotH);
         const x = padL + colW * i + (colW - barW) / 2;
         const y = padT + plotH - h;
         const isHighlight = ym === activeYM;
-        const fill = isHighlight ? "#FF784E" : "#E5E8E0";
-        const textCol = isHighlight ? "#FFFFFF" : "#4A4F47";
+        const incPct = inc > 0 ? Math.round((val / inc) * 100) : null;
+        const isOver85 = incPct !== null && incPct > 85;
+
+        const fill = isHighlight ? (isOver85 ? "#DC2626" : "#FF784E") : "#E5E8E0";
+        const insideTextCol = isHighlight ? "#FFFFFF" : (isOver85 ? "#B91C1C" : "#3D423A");
         const monthIdx = Number(ym.split("-")[1]) - 1;
         const mLabel = monthNames[monthIdx] || ym.slice(5);
-        const pctLabel = maxVal > 0 ? Math.round((val / maxVal) * 100) + "%" : "0%";
+        const topNominalLabel = formatCompactNum(val);
+        const insidePctLabel = incPct !== null ? `${incPct}%` : "—";
 
         return `
           <g style="cursor:pointer" onclick="document.getElementById('monthFilter').value='${ym}';applyFilters()">
+            <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isHighlight ? "#181A17" : "#575D53"}">${topNominalLabel}</text>
             <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="9" fill="${fill}"/>
-            <text x="${(x + barW / 2).toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${textCol}">${pctLabel}</text>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${insideTextCol}">${insidePctLabel}</text>
             <text x="${(x + barW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-weight="${isHighlight ? "700" : "500"}" fill="${isHighlight ? "#181A17" : "#7C8278"}">${mLabel}</text>
           </g>
         `;
@@ -1699,6 +1805,7 @@
     document.getElementById("categoryFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("methodFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("channelFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("sortFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
     document.getElementById("searchInput").addEventListener("input", () => { showAllRows = false; applyFilters(); });
 
     loadData();
