@@ -86,18 +86,19 @@
     .brand-group { display: flex; align-items: center; gap: 16px; }
     .logo {
       font-size: 21px; font-weight: 800; letter-spacing: -0.04em;
-      color: var(--ink); text-decoration: none;
+      color: var(--ink); text-decoration: none; cursor: pointer;
     }
     .top-nav {
       display: none; align-items: center; gap: 6px;
       background: var(--bg-subtle); padding: 4px;
       border-radius: 12px; border: 1px solid var(--border);
     }
-    @media (min-width: 900px) { .top-nav { display: flex; } }
+    @media (min-width: 960px) { .top-nav { display: flex; } }
 
     .nav-pill {
-      padding: 6px 13px; border-radius: 9px; text-decoration: none;
-      font-size: 12.5px; font-weight: 600; color: #4A4F47; transition: .15s;
+      padding: 6px 13px; border-radius: 9px; text-decoration: none; border: 0; background: transparent;
+      font-size: 12.5px; font-weight: 600; color: #4A4F47; transition: .15s; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .nav-pill:hover { color: var(--ink); }
     .nav-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
@@ -106,7 +107,7 @@
     .search-pill {
       display: flex; align-items: center; gap: 7px;
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 11px; padding: 7px 11px; width: 100%; max-width: 240px;
+      border-radius: 11px; padding: 7px 11px; width: 100%; max-width: 230px;
     }
     .search-pill input {
       border: 0; outline: 0; background: transparent;
@@ -158,28 +159,31 @@
     }
     @media (min-width: 640px) { .mob-sync-chip { display: none; } }
 
-    /* Mobile Bottom Navigation Bar */
+    /* Mobile Bottom Navigation Bar (5 Tabs) */
     .mobile-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
       box-shadow: 0 -6px 24px rgba(19, 66, 55, 0.08);
     }
-    @media (min-width: 900px) { .mobile-bottom-nav { display: none; } }
+    @media (min-width: 960px) { .mobile-bottom-nav { display: none; } }
 
     .mob-nav-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; text-decoration: none; color: var(--muted);
-      font-size: 10.5px; font-weight: 600; padding: 5px 4px; border-radius: 10px;
+      gap: 2px; text-decoration: none; color: var(--muted); border: 0; background: transparent;
+      font-size: 10px; font-weight: 600; padding: 5px 2px; border-radius: 10px; cursor: pointer;
     }
-    .mob-nav-item span.ico { font-size: 15px; line-height: 1.1; }
+    .mob-nav-item span.ico { font-size: 14.5px; line-height: 1.1; }
     .mob-nav-item.active { background: var(--lime); color: var(--ink); font-weight: 700; }
 
     .content-pad { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     @media (min-width: 768px) { .content-pad { padding: 24px; gap: 20px; } }
     @media (min-width: 1024px) { .content-pad { padding: 26px 30px 36px; } }
+
+    .tab-view { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 768px) { .tab-view { gap: 20px; } }
 
     .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
@@ -190,7 +194,7 @@
     .header-controls { display: flex; align-items: center; gap: 8px; width: 100%; }
     @media (min-width: 640px) { .header-controls { width: auto; } }
 
-    /* Month Stepper (< 2026-12 >) */
+    /* Month Stepper */
     .month-stepper {
       display: inline-flex;
       align-items: center;
@@ -275,7 +279,7 @@
     .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Hero Pace Bar (Active month only) */
+    /* Hero Pace Bar */
     .hero-pace-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -510,7 +514,6 @@
       padding: 7px 9px;
     }
 
-    /* Integrated Weekday vs Weekend Strip inside Heatmap Box */
     .hm-ww-box {
       margin-top: 10px;
       padding-top: 10px;
@@ -547,7 +550,7 @@
     }
     .mini-edit-btn {
       background: var(--bg-subtle); border: 1px solid var(--border);
-      border-radius: 7px; padding: 2px 8px; font-size: 10.5px; font-weight: 700;
+      border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 700;
       color: var(--ink); cursor: pointer;
     }
     .mini-edit-btn:hover { background: var(--lime); border-color: var(--lime); }
@@ -655,6 +658,198 @@
     }
     .channel-pill-card:hover { background: #FFFFFF; border-color: var(--forest); }
 
+    /* ============================================================
+       DEDICATED TAB: GOAL WALLET & REKOMENDASI SETORAN
+       ============================================================ */
+    .goal-rec-banner {
+      background: linear-gradient(135deg, #134237 0%, #1E5A4B 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .goal-rec-tiers {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .goal-rec-tiers { grid-template-columns: repeat(3, 1fr); }
+    }
+    .rec-tier-card {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 13px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background-color .15s, transform .12s;
+    }
+    .rec-tier-card:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+    .rec-tier-card.is-recommended {
+      background: rgba(197, 234, 117, 0.18);
+      border-color: var(--lime);
+    }
+
+    .goal-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) {
+      .goal-summary-strip { grid-template-columns: repeat(4, 1fr); }
+    }
+    .goal-stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    /* Kalkulator Form Panel */
+    .goal-calc-panel {
+      background: linear-gradient(180deg, #F0FDF4 0%, #F7F8F4 100%);
+      border: 1.5px solid #BBF7D0;
+      border-radius: 15px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+    .goal-rec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .rec-apply-chip {
+      background: #FFFFFF;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rec-apply-chip:hover {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--ink);
+    }
+
+    .goal-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) {
+      .goal-form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .goal-form-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .goal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .goal-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .goal-field input {
+      background: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      width: 100%;
+    }
+    .goal-field input:focus { border-color: var(--forest); }
+
+    .goal-calc-preview {
+      margin-top: 12px;
+      background: #FFFFFF;
+      border: 1px solid #D1FAE5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .goal-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .goal-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .goal-cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .goal-wallet-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .goal-wallet-card.is-done {
+      background: linear-gradient(180deg, #ECFDF5 0%, #F7F8F4 100%);
+      border-color: #A7F3D0;
+    }
+    .goal-prog-bg {
+      width: 100%;
+      height: 9px;
+      background: #E2E6DE;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .goal-prog-fg {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--forest);
+      transition: width .3s;
+    }
+    .goal-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .goal-mini-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .goal-mini-btn:hover { background: var(--lime); border-color: var(--lime); }
+
     /* Table & Mobile Cards */
     .filter-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
     .filter-select-grid .pill-select { width: 100%; min-width: 0; text-overflow: ellipsis; }
@@ -735,17 +930,15 @@
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand-group">
-        <a href="#topSection" class="logo">cashflow.</a>
+        <a onclick="switchAppTab('dashboard', 'topSection')" class="logo">cashflow.</a>
         <nav class="top-nav">
-          <a href="#topSection" class="nav-pill active">Overview</a>
-          <a href="#perfSection" class="nav-pill">Deviasi &amp; Heatmap</a>
-          <a href="#scheduleSection" class="nav-pill">Tagihan, Pagu &amp; Kanal</a>
-          <a href="#historySection" class="nav-pill">Riwayat</a>
+          <button class="nav-pill active" data-tabbtn="dashboard" onclick="switchAppTab('dashboard', 'topSection')">📊 Dashboard</button>
+          <button class="nav-pill" data-tabbtn="goals" onclick="switchAppTab('goals', 'topSection')">🎯 Goal Wallet</button>
         </nav>
       </div>
 
       <div class="top-actions">
-        <div class="search-pill">
+        <div id="topSearchBox" class="search-pill">
           <span style="color:var(--muted);font-size:13px">🔍</span>
           <input type="text" id="searchInput" placeholder="Cari transaksi..." />
           <span class="kbd-tag">⌘ K</span>
@@ -771,318 +964,410 @@
         <button onclick="loadData()" style="background:none;border:0;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit">Coba Lagi</button>
       </div>
 
-      <!-- HEADER ROW WITH MONTH STEPPER (< >) -->
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">
-            Dashboard
-            <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
-          </h1>
-          <p id="pageSubDesc" class="page-sub"><strong>Kontrol harian aktif</strong>, pantau batas aman, deviasi ideal, dan proyeksi akhir bulan.</p>
-          <div id="mobSyncChip" class="mob-sync-chip">● Memuat data...</div>
-        </div>
-        <div class="header-controls">
-          <div class="month-stepper">
-            <button id="prevMonthBtn" class="step-btn" onclick="stepMonth(1)" title="Bulan Sebelumnya">‹</button>
-            <select id="monthFilter"><option value="ALL">Semua Waktu</option></select>
-            <button id="nextMonthBtn" class="step-btn" onclick="stepMonth(-1)" title="Bulan Berikutnya">›</button>
-          </div>
-          <button class="btn-forest" onclick="loadData()">
-            <span>↻</span>
-            <span>Sinkron</span>
-          </button>
-        </div>
-      </div>
+      <!-- ============================================================
+           TAB 1: DASHBOARD ARUS KAS HARIAN & BULANAN
+           ============================================================ -->
+      <div id="dashboardTabView" class="tab-view">
 
-      <!-- CARD 1: HERO PACE BAR + 4 NON-REDUNDANT KPI COLUMNS + WHAT-IF SIMULATOR -->
-      <section id="kpiCard" class="card">
-        <div class="card-head">
+        <!-- HEADER ROW WITH MONTH STEPPER (< >) -->
+        <div class="page-header">
           <div>
-            <h2 id="kpiCardTitle" class="card-title">Arus Kas Periode</h2>
-            <p id="periodDateLabel" class="card-date">Memuat periode...</p>
+            <h1 class="page-title">
+              Dashboard
+              <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
+            </h1>
+            <p id="pageSubDesc" class="page-sub"><strong>Kontrol harian aktif</strong>, pantau batas aman, deviasi ideal, dan proyeksi akhir bulan.</p>
+            <div id="mobSyncChip" class="mob-sync-chip">● Memuat data...</div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button onclick="toggleWhatIf()" id="toggleWhatIfBtn" class="pill-select" style="font-weight:600">🧪 Simulasi Belanja</button>
-            <button onclick="toggleExcludeFixed()" id="toggleFixedBtn" class="pill-select" style="font-weight:500">Sembunyikan Tetap</button>
-          </div>
-        </div>
-
-        <!-- Bar Simulasi "What-If" Pengeluaran Besar -->
-        <div id="whatIfPanel" class="whatif-bar hidden">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:12px;font-weight:700;color:#92400E">Rencana Belanja:</span>
-            <div class="whatif-input-wrap">
-              <span style="font-size:12px;font-weight:700;color:#78350F">Rp</span>
-              <input type="number" id="whatIfInput" placeholder="0" min="0" step="50000" />
+          <div class="header-controls">
+            <div class="month-stepper">
+              <button id="prevMonthBtn" class="step-btn" onclick="stepMonth(1)" title="Bulan Sebelumnya">‹</button>
+              <select id="monthFilter"><option value="ALL">Semua Waktu</option></select>
+              <button id="nextMonthBtn" class="step-btn" onclick="stepMonth(-1)" title="Bulan Berikutnya">›</button>
             </div>
-            <button class="quick-sim-chip" onclick="addWhatIf(500000)">+500 rb</button>
-            <button class="quick-sim-chip" onclick="addWhatIf(1000000)">+1 jt</button>
-            <button class="quick-sim-chip" onclick="clearWhatIf()" style="color:#B91C1C;border-color:#FECACA">Reset</button>
-          </div>
-          <div id="whatIfResultText" class="num" style="font-size:12px;font-weight:700;color:#78350F">
-            Masukkan nominal untuk uji dampak ke batas aman harian.
-          </div>
-        </div>
-
-        <!-- Hero Pace Bar Keseluruhan (Hanya tampil di Bulan Ini — satu-satunya sumber Sisa Bebas & Batas Aman Harian) -->
-        <div id="heroPaceBox" class="hero-pace-box">
-          <div class="hero-pace-top">
-            <div>
-              <div id="heroPaceTitle" style="font-size:11.5px;font-weight:600;color:var(--muted)">Sisa Operasional Bebas (Setelah Cadangan Tagihan)</div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
-                <span id="heroFreeVal" class="hero-pace-val num">Rp 0</span>
-                <span id="heroPaceBadge" class="delta-pill delta-up">On pace ▲</span>
-              </div>
-            </div>
-            <div style="text-align:right">
-              <div id="heroPaceRightLbl" style="font-size:11px;color:var(--muted)">Batas aman harian tersisa</div>
-              <div id="heroPaceRightVal" class="num" style="font-size:15px;font-weight:800;color:var(--forest)">Rp 0 / hr</div>
-            </div>
-          </div>
-          <div class="hero-bar-bg">
-            <div id="heroBarFg" class="hero-bar-fg" style="width:0%;background:#134237"></div>
-            <div id="heroPaceMarker" class="hero-pace-marker" style="left:0%" title="Posisi hari berjalan"></div>
-          </div>
-          <div class="hero-pace-meta num">
-            <span id="heroMetaLeft">0% terpakai dr jatah bebas</span>
-            <span id="heroMetaRight">Posisi hari: 0% • 0 hari tersisa</span>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-cell">
-            <div class="kpi-label">Pemasukan</div>
-            <div class="kpi-value-row">
-              <span id="statIn" class="kpi-num num">Rp 0</span>
-              <span id="inDeltaPill" class="delta-pill delta-up">+0% ▲</span>
-            </div>
-            <div id="statInSub" class="kpi-foot">Total kas masuk</div>
-          </div>
-
-          <div class="kpi-cell">
-            <div class="kpi-label">Pengeluaran Riil</div>
-            <div class="kpi-value-row">
-              <span id="statOut" class="kpi-num num">Rp 0</span>
-              <span id="outRatioPill" class="delta-pill delta-neutral">0% dr masuk</span>
-            </div>
-            <div id="statOutSub" class="kpi-foot num">Tetap Rp 0 • Var Rp 0</div>
-          </div>
-
-          <div class="kpi-cell">
-            <div class="kpi-label">Tabungan &amp; Invest</div>
-            <div class="kpi-value-row">
-              <span id="statInvest" class="kpi-num num">Rp 0</span>
-              <span id="investRatePill" class="delta-pill delta-up">0% dr masuk</span>
-            </div>
-            <div id="statInvestSub" class="kpi-foot num">Akumulasi total Rp 0</div>
-          </div>
-
-          <div class="kpi-cell">
-            <div id="kpi4Label" class="kpi-label">Proyeksi Akhir Bulan</div>
-            <div class="kpi-value-row">
-              <span id="statKpi4Main" class="kpi-num num">Rp 0</span>
-              <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
-            </div>
-            <div id="statForecastSub" class="kpi-foot num">Laju harian: Rp 0/hr</div>
-            <div id="statNetForecastSub" class="kpi-foot-sub num">Net setelah invest: Rp 0</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- MIDDLE 2-COLUMN SECTION -->
-      <section class="mid-grid">
-
-        <!-- LEFT: DEVIASI POSISI HARI INI + BURNING RATE + 3-MONTH HEATMAP + 6-MONTH BAR CHART -->
-        <div id="perfSection" class="card">
-          <div class="card-head" style="margin-bottom:6px">
-            <div>
-              <h2 id="balanceCardTitle" class="card-title">Deviasi Posisi Hari Ini vs Jalur Ideal</h2>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
-                <span id="statBalance" class="big-figure num">Rp 0</span>
-                <span id="balanceDeltaPill" class="delta-pill delta-up">Lebih hemat ▲</span>
-                <span id="balanceContextTxt" class="num" style="font-size:12px;color:var(--muted)">jalur ideal: Rp 0</span>
-              </div>
-            </div>
-            <button id="toggleChartsBtn" class="mob-collapse-btn" onclick="toggleMobileCharts()">
-              <span id="toggleChartsTxt">Sembunyikan Grafik</span>
-              <span id="toggleChartsIco">▲</span>
+            <button class="btn-forest" onclick="loadData()">
+              <span>↻</span>
+              <span>Sinkron</span>
             </button>
           </div>
-
-          <div id="chartsCollapsibleArea">
-            <!-- 1. GRAFIK BURNING RATE DENGAN INTERACTIVE TOOLTIP -->
-            <div class="chart-box" id="burnChartWrapper">
-              <div class="chart-box-head">
-                <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
-                <div id="burnLegendRow" class="legend-row">
-                  <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
-                  <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
-                </div>
-              </div>
-              <div id="burnTooltip" class="chart-tooltip hidden num"></div>
-              <div id="burningRateSvg" style="width:100%;height:155px"></div>
-            </div>
-
-            <!-- 2. SPENDING HEATMAP 3 BULAN + WEEKDAY VS WEEKEND (TERINTEGRASI) -->
-            <div class="chart-box" style="margin-top:12px">
-              <div class="chart-box-head">
-                <span class="chart-box-title">Setiap Hari Sekilas (Heatmap &amp; Ritme Hari)</span>
-                <div class="legend-row" style="gap:4px">
-                  <span style="font-size:10px">Sepi</span>
-                  <span style="width:9px;height:9px;border-radius:2px;background:#E6EAE2;display:inline-block"></span>
-                  <span style="width:9px;height:9px;border-radius:2px;background:#B7E4C7;display:inline-block"></span>
-                  <span style="width:9px;height:9px;border-radius:2px;background:#52B788;display:inline-block"></span>
-                  <span style="width:9px;height:9px;border-radius:2px;background:#134237;display:inline-block"></span>
-                  <span style="font-size:10px">Padat</span>
-                </div>
-              </div>
-              <div id="spendingHeatmapContainer"></div>
-            </div>
-
-            <!-- 3. GRAFIK BATANG 6 BULAN TERAKHIR (NOMINAL + % DR PEMASUKAN) -->
-            <div class="chart-box" style="margin-top:12px">
-              <div class="chart-box-head">
-                <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
-                <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
-              </div>
-              <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
-            </div>
-          </div>
         </div>
 
-        <!-- RIGHT: TAGIHAN & PAGU (CURRENT) / BREAKDOWN KATEGORI (PAST & ALL) + KANAL PEMBAYARAN -->
-        <div id="scheduleSection" class="card">
-          <div class="card-head" style="margin-bottom:10px">
+        <!-- CARD 1: HERO PACE BAR + 4 NON-REDUNDANT KPI COLUMNS + WHAT-IF SIMULATOR -->
+        <section id="kpiCard" class="card">
+          <div class="card-head">
             <div>
-              <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Kanal</h2>
-              <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
+              <h2 id="kpiCardTitle" class="card-title">Arus Kas Periode</h2>
+              <p id="periodDateLabel" class="card-date">Memuat periode...</p>
             </div>
-            <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button onclick="toggleWhatIf()" id="toggleWhatIfBtn" class="pill-select" style="font-weight:600">🧪 Simulasi Belanja</button>
+              <button onclick="toggleExcludeFixed()" id="toggleFixedBtn" class="pill-select" style="font-weight:500">Sembunyikan Tetap</button>
+            </div>
           </div>
 
-          <!-- Wrapper Khusus Bulan Berjalan -->
-          <div id="currentOnlyBlocks">
-            <!-- Yellow Card: Checklist Tagihan Rutin -->
-            <div id="recurringGroupLabel" class="sched-group-lbl">
-              <span>Checklist Tagihan Rutin Bulan Ini</span>
+          <!-- Bar Simulasi "What-If" Pengeluaran Besar -->
+          <div id="whatIfPanel" class="whatif-bar hidden">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700;color:#92400E">Rencana Belanja:</span>
+              <div class="whatif-input-wrap">
+                <span style="font-size:12px;font-weight:700;color:#78350F">Rp</span>
+                <input type="number" id="whatIfInput" placeholder="0" min="0" step="50000" />
+              </div>
+              <button class="quick-sim-chip" onclick="addWhatIf(500000)">+500 rb</button>
+              <button class="quick-sim-chip" onclick="addWhatIf(1000000)">+1 jt</button>
+              <button class="quick-sim-chip" onclick="clearWhatIf()" style="color:#B91C1C;border-color:#FECACA">Reset</button>
             </div>
-            <div class="sched-block sched-yellow" style="display:block">
-              <div id="recurringSummaryBox">
-                <div style="font-size:13.5px;font-weight:700">Memuat Tagihan Rutin...</div>
-                <div style="font-size:11.5px;color:#57534E">Sinkron dengan tab Tagihan_Rutin</div>
+            <div id="whatIfResultText" class="num" style="font-size:12px;font-weight:700;color:#78350F">
+              Masukkan nominal untuk uji dampak ke batas aman harian.
+            </div>
+          </div>
+
+          <!-- Hero Pace Bar Keseluruhan -->
+          <div id="heroPaceBox" class="hero-pace-box">
+            <div class="hero-pace-top">
+              <div>
+                <div id="heroPaceTitle" style="font-size:11.5px;font-weight:600;color:var(--muted)">Sisa Operasional Bebas (Setelah Cadangan Tagihan)</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
+                  <span id="heroFreeVal" class="hero-pace-val num">Rp 0</span>
+                  <span id="heroPaceBadge" class="delta-pill delta-up">On pace ▲</span>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div id="heroPaceRightLbl" style="font-size:11px;color:var(--muted)">Batas aman harian tersisa</div>
+                <div id="heroPaceRightVal" class="num" style="font-size:15px;font-weight:800;color:var(--forest)">Rp 0 / hr</div>
+              </div>
+            </div>
+            <div class="hero-bar-bg">
+              <div id="heroBarFg" class="hero-bar-fg" style="width:0%;background:#134237"></div>
+              <div id="heroPaceMarker" class="hero-pace-marker" style="left:0%" title="Posisi hari berjalan"></div>
+            </div>
+            <div class="hero-pace-meta num">
+              <span id="heroMetaLeft">0% terpakai dr jatah bebas</span>
+              <span id="heroMetaRight">Posisi hari: 0% • 0 hari tersisa</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-label">Pemasukan</div>
+              <div class="kpi-value-row">
+                <span id="statIn" class="kpi-num num">Rp 0</span>
+                <span id="inDeltaPill" class="delta-pill delta-up">+0% ▲</span>
+              </div>
+              <div id="statInSub" class="kpi-foot">Total kas masuk</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-label">Pengeluaran Riil</div>
+              <div class="kpi-value-row">
+                <span id="statOut" class="kpi-num num">Rp 0</span>
+                <span id="outRatioPill" class="delta-pill delta-neutral">0% dr masuk</span>
+              </div>
+              <div id="statOutSub" class="kpi-foot num">Tetap Rp 0 • Var Rp 0</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-label">Tabungan &amp; Invest</div>
+              <div class="kpi-value-row">
+                <span id="statInvest" class="kpi-num num">Rp 0</span>
+                <span id="investRatePill" class="delta-pill delta-up">0% dr masuk</span>
+              </div>
+              <div id="statInvestSub" class="kpi-foot num">Akumulasi total Rp 0</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div id="kpi4Label" class="kpi-label">Proyeksi Akhir Bulan</div>
+              <div class="kpi-value-row">
+                <span id="statKpi4Main" class="kpi-num num">Rp 0</span>
+                <span id="statusOrbPill" class="delta-pill delta-up">AMAN ▲</span>
+              </div>
+              <div id="statForecastSub" class="kpi-foot num">Laju harian: Rp 0/hr</div>
+              <div id="statNetForecastSub" class="kpi-foot-sub num">Net setelah invest: Rp 0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MIDDLE 2-COLUMN SECTION -->
+        <section class="mid-grid">
+
+          <!-- LEFT: DEVIASI POSISI HARI INI + BURNING RATE + 3-MONTH HEATMAP + 6-MONTH BAR CHART -->
+          <div id="perfSection" class="card">
+            <div class="card-head" style="margin-bottom:6px">
+              <div>
+                <h2 id="balanceCardTitle" class="card-title">Deviasi Posisi Hari Ini vs Jalur Ideal</h2>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
+                  <span id="statBalance" class="big-figure num">Rp 0</span>
+                  <span id="balanceDeltaPill" class="delta-pill delta-up">Lebih hemat ▲</span>
+                  <span id="balanceContextTxt" class="num" style="font-size:12px;color:var(--muted)">jalur ideal: Rp 0</span>
+                </div>
+              </div>
+              <button id="toggleChartsBtn" class="mob-collapse-btn" onclick="toggleMobileCharts()">
+                <span id="toggleChartsTxt">Sembunyikan Grafik</span>
+                <span id="toggleChartsIco">▲</span>
+              </button>
+            </div>
+
+            <div id="chartsCollapsibleArea">
+              <!-- 1. GRAFIK BURNING RATE DENGAN INTERACTIVE TOOLTIP -->
+              <div class="chart-box" id="burnChartWrapper">
+                <div class="chart-box-head">
+                  <span id="burnChartTitle" class="chart-box-title">Burning Rate Harian (Ideal vs Pengeluaran Riil)</span>
+                  <div id="burnLegendRow" class="legend-row">
+                    <span><i class="legend-dot" style="background:#FF784E"></i>Pengeluaran</span>
+                    <span><i class="legend-dot" style="background:#134237"></i>Ideal</span>
+                  </div>
+                </div>
+                <div id="burnTooltip" class="chart-tooltip hidden num"></div>
+                <div id="burningRateSvg" style="width:100%;height:155px"></div>
+              </div>
+
+              <!-- 2. SPENDING HEATMAP 3 BULAN + WEEKDAY VS WEEKEND -->
+              <div class="chart-box" style="margin-top:12px">
+                <div class="chart-box-head">
+                  <span class="chart-box-title">Setiap Hari Sekilas (Heatmap &amp; Ritme Hari)</span>
+                  <div class="legend-row" style="gap:4px">
+                    <span style="font-size:10px">Sepi</span>
+                    <span style="width:9px;height:9px;border-radius:2px;background:#E6EAE2;display:inline-block"></span>
+                    <span style="width:9px;height:9px;border-radius:2px;background:#B7E4C7;display:inline-block"></span>
+                    <span style="width:9px;height:9px;border-radius:2px;background:#52B788;display:inline-block"></span>
+                    <span style="width:9px;height:9px;border-radius:2px;background:#134237;display:inline-block"></span>
+                    <span style="font-size:10px">Padat</span>
+                  </div>
+                </div>
+                <div id="spendingHeatmapContainer"></div>
+              </div>
+
+              <!-- 3. GRAFIK BATANG 6 BULAN TERAKHIR -->
+              <div class="chart-box" style="margin-top:12px">
+                <div class="chart-box-head">
+                  <span class="chart-box-title">Komparasi Pengeluaran 6 Bulan Terakhir</span>
+                  <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
+                </div>
+                <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: TAGIHAN & PAGU (CURRENT) / BREAKDOWN KATEGORI (PAST & ALL) + KANAL PEMBAYARAN -->
+          <div id="scheduleSection" class="card">
+            <div class="card-head" style="margin-bottom:10px">
+              <div>
+                <h2 id="scheduleCardTitle" class="card-title">Tagihan, Pagu &amp; Kanal</h2>
+                <p id="calMonthTitle" class="card-date">Bulan Berjalan</p>
+              </div>
+              <span id="reserveSummaryBadge" class="delta-pill delta-up">Cadangan: Rp 0</span>
+            </div>
+
+            <div id="currentOnlyBlocks">
+              <div id="recurringGroupLabel" class="sched-group-lbl">
+                <span>Checklist Tagihan Rutin Bulan Ini</span>
+              </div>
+              <div class="sched-block sched-yellow" style="display:block">
+                <div id="recurringSummaryBox">
+                  <div style="font-size:13.5px;font-weight:700">Memuat Tagihan Rutin...</div>
+                  <div style="font-size:11.5px;color:#57534E">Sinkron dengan tab Tagihan_Rutin</div>
+                </div>
+              </div>
+
+              <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
+                <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
+                <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
+              </div>
+              <div class="sched-block sched-pink" style="display:block">
+                <div id="budgetCapsContainer"></div>
               </div>
             </div>
 
-            <!-- Pink-Lavender Card: Pagu Kategori Kritis + Edit Pagu + Variabel Lainnya -->
-            <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
-              <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
-              <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
+            <div id="historicalCatBlock" class="hidden">
+              <div id="catBreakdownLabel" class="sched-group-lbl">Rincian Pengeluaran per Kategori (Tap untuk Filter)</div>
+              <div class="sched-block sched-lavender" style="display:block">
+                <div id="categoryBreakdownContainer"></div>
+              </div>
             </div>
-            <div class="sched-block sched-pink" style="display:block">
-              <div id="budgetCapsContainer"></div>
-            </div>
-          </div>
 
-          <!-- Wrapper Khusus Bulan Lalu & Semua Waktu: Breakdown Pengeluaran per Kategori -->
-          <div id="historicalCatBlock" class="hidden">
-            <div id="catBreakdownLabel" class="sched-group-lbl">Rincian Pengeluaran per Kategori (Tap untuk Filter)</div>
-            <div class="sched-block sched-lavender" style="display:block">
-              <div id="categoryBreakdownContainer"></div>
+            <div id="channelGroupLabel" class="sched-group-lbl">Proporsi Kanal Pembayaran (Tap untuk Filter)</div>
+            <div class="sched-block sched-mint" style="display:block;margin-bottom:0">
+              <div id="paymentChannelContainer"></div>
             </div>
           </div>
 
-          <!-- Mint Card: Proporsi Kanal Pembayaran & Bank -->
-          <div id="channelGroupLabel" class="sched-group-lbl">Proporsi Kanal Pembayaran (Tap untuk Filter)</div>
-          <div class="sched-block sched-mint" style="display:block;margin-bottom:0">
-            <div id="paymentChannelContainer"></div>
+        </section>
+
+        <!-- BOTTOM: TRANSACTION HISTORY -->
+        <section id="historySection" class="card">
+          <div class="card-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <h2 class="card-title">Riwayat Transaksi</h2>
+                <button id="resetFilterBtn" onclick="resetFilters()" class="delta-pill delta-down hidden" style="border:0;cursor:pointer">× Reset</button>
+              </div>
+              <p id="txCountLabel" class="card-date num">0 transaksi ditampilkan</p>
+            </div>
+
+            <div class="filter-select-grid">
+              <select id="categoryFilter" class="pill-select"><option value="ALL">Semua Kategori</option></select>
+              <select id="methodFilter" class="pill-select"><option value="ALL">Semua Bank</option></select>
+              <select id="channelFilter" class="pill-select">
+                <option value="ALL">Semua Kanal</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Debit">Debit</option>
+                <option value="Top-up">Top-up</option>
+                <option value="Cash">Cash</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <select id="sortFilter" class="pill-select">
+                <option value="DATE_DESC">Urut: Terbaru</option>
+                <option value="AMOUNT_DESC">Urut: Nominal Terbesar</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-      </section>
+          <div class="chip-row">
+            <button class="chip active" data-chip="ALL" onclick="setQuickChip('ALL')">Semua</button>
+            <button class="chip" data-chip="INCOME" onclick="setQuickChip('INCOME')">Pemasukan</button>
+            <button class="chip" data-chip="FIXED" onclick="setQuickChip('FIXED')">Pengeluaran Tetap</button>
+            <button class="chip" data-chip="VARIABLE" onclick="setQuickChip('VARIABLE')">Belanja Harian</button>
+            <button class="chip" data-chip="INVEST" onclick="setQuickChip('INVEST')">Tabungan &amp; Investasi</button>
+          </div>
 
-      <!-- BOTTOM: TRANSACTION HISTORY -->
-      <section id="historySection" class="card">
-        <div class="card-head">
+          <!-- Tampilan Tabel untuk Tablet & Desktop -->
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>Catatan</th>
+                  <th>Bank &amp; Kanal</th>
+                  <th style="text-align:right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Tampilan Kartu Ringkas dengan Grouping Tanggal Harian untuk HP -->
+          <div id="mobileTxList" class="mobile-tx-list"></div>
+
+          <div id="paginationWrap" class="hidden" style="text-align:center;margin-top:14px">
+            <button id="showAllBtn" class="pill-select" onclick="toggleShowAll()">Tampilkan Semua</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ============================================================
+           TAB 2: DEDICATED GOAL WALLET & REKOMENDASI SETORAN
+           ============================================================ -->
+      <div id="goalsTabView" class="tab-view hidden">
+
+        <div class="page-header">
           <div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <h2 class="card-title">Riwayat Transaksi</h2>
-              <button id="resetFilterBtn" onclick="resetFilters()" class="delta-pill delta-down hidden" style="border:0;cursor:pointer">× Reset</button>
+            <h1 class="page-title">
+              Goal Wallet
+              <span id="goalFeasibilityBadge" class="mode-badge mode-live">● Kapasitas Aman</span>
+            </h1>
+            <p class="page-sub"><strong>Perencanaan kantong target</strong> dengan rekomendasi setoran bulanan aman berdasarkan riwayat arus kas.</p>
+          </div>
+          <div class="header-controls" style="justify-content:flex-end">
+            <button class="mini-edit-btn" onclick="exportGoalsJSON()" title="Salin/Backup daftar Goal untuk perangkat lain">Backup JSON</button>
+            <button class="mini-edit-btn" onclick="importGoalsJSON()" title="Pulihkan daftar Goal dari JSON">Restore</button>
+            <button id="toggleGoalFormBtn" class="btn-forest" onclick="toggleGoalForm()">
+              <span>+</span>
+              <span>Tambah / Kalkulator</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BANNER REKOMENDASI SETORAN BERDASARKAN RIWAYAT CASHFLOW -->
+        <section id="goalRecBanner" class="goal-rec-banner"></section>
+
+        <!-- KARTU UTAMA KALKULATOR & DAFTAR KANTONG GOAL -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Daftar Kantong Target &amp; Progres</h2>
+              <p class="card-date">Terhubung otomatis dengan transaksi Google Sheets (via keywords) maupun setoran manual</p>
             </div>
-            <p id="txCountLabel" class="card-date num">0 transaksi ditampilkan</p>
           </div>
 
-          <div class="filter-select-grid">
-            <select id="categoryFilter" class="pill-select"><option value="ALL">Semua Kategori</option></select>
-            <select id="methodFilter" class="pill-select"><option value="ALL">Semua Bank</option></select>
-            <select id="channelFilter" class="pill-select">
-              <option value="ALL">Semua Kanal</option>
-              <option value="QRIS">QRIS</option>
-              <option value="Transfer">Transfer</option>
-              <option value="Debit">Debit</option>
-              <option value="Top-up">Top-up</option>
-              <option value="Cash">Cash</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-            <select id="sortFilter" class="pill-select">
-              <option value="DATE_DESC">Urut: Terbaru</option>
-              <option value="AMOUNT_DESC">Urut: Nominal Terbesar</option>
-            </select>
+          <!-- Ringkasan 4 Kolom Goal -->
+          <div id="goalSummaryStrip" class="goal-summary-strip num"></div>
+
+          <!-- Form Kalkulator & Tambah / Edit Goal -->
+          <div id="goalCalcPanel" class="goal-calc-panel hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div id="goalFormHeader" style="font-size:13.5px;font-weight:800;color:var(--forest)">🧮 Kalkulator &amp; Tambah Goal Wallet Baru</div>
+              <button onclick="closeGoalForm()" style="background:none;border:0;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">✕ Tutup</button>
+            </div>
+
+            <!-- Tombol Cepat Isi Rekomendasi Setoran -->
+            <div id="goalRecQuickChips" class="goal-rec-chips"></div>
+
+            <div class="goal-form-grid">
+              <div class="goal-field">
+                <label for="gNameInput">Nama Tujuan</label>
+                <input type="text" id="gNameInput" placeholder="Misal: Liburan Akhir Tahun" oninput="updateGoalCalculatorPreview()" />
+              </div>
+              <div class="goal-field">
+                <label for="gTargetInput">Target Dana (Rp)</label>
+                <input type="number" id="gTargetInput" placeholder="15000000" min="10000" step="100000" oninput="updateGoalCalculatorPreview()" />
+              </div>
+              <div class="goal-field">
+                <label for="gInitInput">Saldo Awal Sudah Ada (Rp)</label>
+                <input type="number" id="gInitInput" placeholder="0" min="0" step="100000" oninput="updateGoalCalculatorPreview()" />
+              </div>
+              <div class="goal-field">
+                <label for="gMonthlyInput">Rencana Nabung / Bln (Rp)</label>
+                <input type="number" id="gMonthlyInput" placeholder="1500000" min="10000" step="50000" oninput="updateGoalCalculatorPreview()" />
+              </div>
+              <div class="goal-field">
+                <label for="gKeywordsInput">Keywords Auto-Track (Opsional)</label>
+                <input type="text" id="gKeywordsInput" placeholder="liburan, tiket, hotel" oninput="updateGoalCalculatorPreview()" />
+              </div>
+            </div>
+
+            <!-- Hasil Live Kalkulator Kelayakan -->
+            <div id="goalCalcPreview" class="goal-calc-preview"></div>
+
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+              <button class="pill-select" onclick="closeGoalForm()">Batal</button>
+              <button id="saveGoalBtn" class="btn-forest" onclick="saveGoalFromForm()">Simpan ke Goal Wallet</button>
+            </div>
           </div>
-        </div>
 
-        <div class="chip-row">
-          <button class="chip active" data-chip="ALL" onclick="setQuickChip('ALL')">Semua</button>
-          <button class="chip" data-chip="INCOME" onclick="setQuickChip('INCOME')">Pemasukan</button>
-          <button class="chip" data-chip="FIXED" onclick="setQuickChip('FIXED')">Pengeluaran Tetap</button>
-          <button class="chip" data-chip="VARIABLE" onclick="setQuickChip('VARIABLE')">Belanja Harian</button>
-          <button class="chip" data-chip="INVEST" onclick="setQuickChip('INVEST')">Tabungan &amp; Investasi</button>
-        </div>
+          <!-- Daftar Kartu Goal Wallet -->
+          <div id="goalCardsContainer" class="goal-cards-grid"></div>
+        </section>
 
-        <!-- Tampilan Tabel untuk Tablet & Desktop -->
-        <div class="table-box">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Kategori</th>
-                <th>Catatan</th>
-                <th>Bank &amp; Kanal</th>
-                <th style="text-align:right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody"></tbody>
-          </table>
-        </div>
-
-        <!-- Tampilan Kartu Ringkas dengan Grouping Tanggal Harian untuk HP -->
-        <div id="mobileTxList" class="mobile-tx-list"></div>
-
-        <div id="paginationWrap" class="hidden" style="text-align:center;margin-top:14px">
-          <button id="showAllBtn" class="pill-select" onclick="toggleShowAll()">Tampilkan Semua</button>
-        </div>
-      </section>
+      </div>
 
     </div>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (5 TABS) -->
   <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
-    <a href="#topSection" class="mob-nav-item active" data-mobnav="topSection">
+    <button class="mob-nav-item active" data-mobnav="overview" onclick="switchAppTab('dashboard', 'topSection', 'overview')">
       <span class="ico">📊</span>
       <span>Overview</span>
-    </a>
-    <a href="#perfSection" class="mob-nav-item" data-mobnav="perfSection">
+    </button>
+    <button class="mob-nav-item" data-mobnav="grafik" onclick="switchAppTab('dashboard', 'perfSection', 'grafik')">
       <span class="ico">📈</span>
       <span>Grafik</span>
-    </a>
-    <a href="#scheduleSection" class="mob-nav-item" data-mobnav="scheduleSection">
+    </button>
+    <button class="mob-nav-item" data-mobnav="pagu" onclick="switchAppTab('dashboard', 'scheduleSection', 'pagu')">
       <span class="ico">💳</span>
-      <span>Pagu &amp; Kanal</span>
-    </a>
-    <a href="#historySection" class="mob-nav-item" data-mobnav="historySection">
+      <span>Pagu</span>
+    </button>
+    <button class="mob-nav-item" data-mobnav="riwayat" onclick="switchAppTab('dashboard', 'historySection', 'riwayat')">
       <span class="ico">🧾</span>
       <span>Riwayat</span>
-    </a>
+    </button>
+    <button class="mob-nav-item" data-mobnav="goals" onclick="switchAppTab('goals', 'topSection', 'goals')">
+      <span class="ico">🎯</span>
+      <span>Goal</span>
+    </button>
   </nav>
 
   <script>
@@ -1091,6 +1376,7 @@
     const CACHE_TS_KEY = "cashflow_last_sync_ts";
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
     const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
+    const GOALS_STORAGE_KEY = "cashflow_goal_wallets_v1";
 
     const DEFAULT_CAPS = {
       "Kopi & Jajan": 1000000,
@@ -1106,7 +1392,18 @@
       return { ...DEFAULT_CAPS };
     }
 
+    function loadGoalWallets() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GOALS_STORAGE_KEY) || "null");
+        if (Array.isArray(saved)) return saved;
+      } catch (e) {}
+      return [];
+    }
+
     let CATEGORY_CAPS = loadCategoryCaps();
+    let goalWallets = loadGoalWallets();
+    let activeAppTab = "dashboard";
+    let editingGoalId = null;
     let isEditingCaps = false;
     let isMobileChartsCollapsed = localStorage.getItem(CHARTS_COLLAPSE_KEY) === "1";
 
@@ -1156,13 +1453,52 @@
       return `${Math.round(abs)}`;
     };
 
+    /* ============================================================
+       SWITCHER TAB UTAMA: DASHBOARD vs GOAL WALLET
+       ============================================================ */
+    function switchAppTab(tabName, targetId = "topSection", mobKey = null) {
+      activeAppTab = tabName;
+      const dashView = document.getElementById("dashboardTabView");
+      const goalsView = document.getElementById("goalsTabView");
+      const searchBox = document.getElementById("topSearchBox");
+
+      if (tabName === "goals") {
+        dashView.classList.add("hidden");
+        goalsView.classList.remove("hidden");
+        searchBox.classList.add("hidden");
+        renderGoalWallets();
+      } else {
+        goalsView.classList.add("hidden");
+        dashView.classList.remove("hidden");
+        searchBox.classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".nav-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tabbtn === tabName);
+      });
+
+      const activeMob = mobKey || (tabName === "goals" ? "goals" : "overview");
+      document.querySelectorAll(".mob-nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mobnav === activeMob);
+      });
+
+      if (targetId && targetId !== "topSection" && tabName === "dashboard") {
+        setTimeout(() => {
+          const el = document.getElementById(targetId);
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        }, 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
     /* Smart Title Case + Clean Display Title */
     const ACRONYM_MAP = {
       "qris": "QRIS", "bca": "BCA", "mybca": "myBCA", "kpr": "KPR",
       "pln": "PLN", "pdam": "PDAM", "bpjs": "BPJS", "mrt": "MRT",
       "lrt": "LRT", "krl": "KRL", "edc": "EDC", "atm": "ATM",
       "spbu": "SPBU", "rt": "RT", "rw": "RW", "ipl": "IPL",
-      "sgd": "SGD", "usd": "USD", "aud": "AUD", "idr": "IDR", "tv": "TV", "ac": "AC"
+      "sgd": "SGD", "usd": "USD", "aud": "AUD", "idr": "IDR", "tv": "TV", "ac": "AC", "hp": "HP"
     };
     const MINOR_WORDS = new Set(["di", "ke", "dari", "dan", "atau", "yang", "untuk", "pada", "dengan"]);
 
@@ -1353,7 +1689,7 @@
       applyFilters();
     }
 
-    /* Month Stepper Controls (< >) */
+    /* Month Stepper Controls */
     function stepMonth(delta) {
       const sel = document.getElementById("monthFilter");
       const nextIdx = sel.selectedIndex + delta;
@@ -1415,6 +1751,528 @@
         document.getElementById("editCapsBtn").textContent = "✓ Simpan";
         applyFilters();
       }
+    }
+
+    /* ============================================================
+       GOAL WALLET & REKOMENDASI SETORAN DARI CASHFLOW
+       ============================================================ */
+    function saveGoalWalletsStorage() {
+      localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalWallets));
+    }
+
+    function roundToNearest50k(val) {
+      if (val <= 0) return 0;
+      return Math.max(50000, Math.floor(val / 50000) * 50000);
+    }
+
+    function computeCashflowRecommendation() {
+      const monthStats = {};
+      allTransactions.forEach(r => {
+        if (!r.tanggal || r.tanggal.length < 7) return;
+        const ym = r.tanggal.slice(0, 7);
+        if (!monthStats[ym]) monthStats[ym] = { inc: 0, opsOut: 0, invOut: 0 };
+        if (r.tipe === "Pemasukan") {
+          monthStats[ym].inc += r.nominal;
+        } else if (r.tipe === "Pengeluaran") {
+          if (r.kategori === "Tabungan & Investasi") monthStats[ym].invOut += r.nominal;
+          else monthStats[ym].opsOut += r.nominal;
+        }
+      });
+
+      const curYM = getCurrentYM();
+      const allKeys = Object.keys(monthStats).sort();
+      // Utamakan bulan tutup buku penuh agar bulan berjalan yang baru sebagian hari tidak mendistorsi rata-rata
+      const closedKeys = allKeys.filter(k => k < curYM);
+      const sampleKeys = (closedKeys.length >= 2 ? closedKeys : allKeys).slice(-6);
+
+      if (sampleKeys.length === 0) {
+        return {
+          monthsCount: 0,
+          avgIncome: 0,
+          avgOpsExpense: 0,
+          avgRoutineInvest: 0,
+          avgFreeCashflow: 0,
+          recConservative: 0,
+          recIdeal: 0,
+          recAggressive: 0
+        };
+      }
+
+      let sumInc = 0, sumOps = 0, sumInv = 0, sumFree = 0;
+      sampleKeys.forEach(k => {
+        const s = monthStats[k];
+        sumInc += s.inc;
+        sumOps += s.opsOut;
+        sumInv += s.invOut;
+        sumFree += Math.max(0, s.inc - s.opsOut - s.invOut);
+      });
+
+      const n = sampleKeys.length;
+      const avgIncome = sumInc / n;
+      const avgOpsExpense = sumOps / n;
+      const avgRoutineInvest = sumInv / n;
+      const avgFreeCashflow = sumFree / n;
+
+      // Tiga tingkat rekomendasi setoran aman tanpa mengganggu pengeluaran operasional & investasi rutin:
+      // 1. Konservatif (40% sisa surplus bersih) -> sangat longgar untuk pengeluaran tak terduga
+      // 2. Ideal (65% sisa surplus bersih) -> seimbang antara kecepatan target & bantalan harian
+      // 3. Agresif (85% sisa surplus bersih) -> mengejar target cepat dengan tetap menyisakan 15% buffer
+      const recConservative = roundToNearest50k(avgFreeCashflow * 0.40);
+      const recIdeal = roundToNearest50k(avgFreeCashflow * 0.65);
+      const recAggressive = roundToNearest50k(avgFreeCashflow * 0.85);
+
+      return {
+        monthsCount: n,
+        avgIncome,
+        avgOpsExpense,
+        avgRoutineInvest,
+        avgFreeCashflow,
+        recConservative,
+        recIdeal,
+        recAggressive
+      };
+    }
+
+    function computeGoalTrackedAmount(goal) {
+      const kws = (goal.keywords || "")
+        .split(",")
+        .map(k => k.trim().toLowerCase())
+        .filter(Boolean);
+
+      let matchedTxTotal = 0;
+      let matchedTxCount = 0;
+
+      if (kws.length > 0) {
+        allTransactions.forEach(r => {
+          if (r.tipe === "Pengeluaran") {
+            const hay = `${r.catatan} ${r.kategori}`.toLowerCase();
+            if (kws.some(kw => hay.includes(kw))) {
+              matchedTxTotal += r.nominal;
+              matchedTxCount += 1;
+            }
+          }
+        });
+      }
+
+      const initial = Number(goal.initial) || 0;
+      const current = initial + matchedTxTotal;
+      return { initial, matchedTxTotal, matchedTxCount, current };
+    }
+
+    function formatEstimatedCompletionDate(monthsNeeded) {
+      if (monthsNeeded <= 0) return "Sudah Tercapai ✓";
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const now = new Date();
+      const targetDate = new Date(now.getFullYear(), now.getMonth() + monthsNeeded, 1);
+      return `${monthNames[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
+    }
+
+    function startGoalWithSuggestedAmount(amount) {
+      const panel = document.getElementById("goalCalcPanel");
+      if (panel.classList.contains("hidden")) {
+        toggleGoalForm();
+      }
+      document.getElementById("gMonthlyInput").value = Math.max(50000, Math.round(amount));
+      updateGoalCalculatorPreview();
+      document.getElementById("gNameInput").focus();
+    }
+
+    function toggleGoalForm(goalToEdit = null) {
+      const panel = document.getElementById("goalCalcPanel");
+      const header = document.getElementById("goalFormHeader");
+      const saveBtn = document.getElementById("saveGoalBtn");
+      const rec = computeCashflowRecommendation();
+
+      if (goalToEdit) {
+        editingGoalId = goalToEdit.id;
+        header.textContent = `✎ Edit Goal Wallet: ${goalToEdit.name}`;
+        saveBtn.textContent = "Perbarui Goal";
+        document.getElementById("gNameInput").value = goalToEdit.name;
+        document.getElementById("gTargetInput").value = goalToEdit.target;
+        document.getElementById("gInitInput").value = goalToEdit.initial || 0;
+        document.getElementById("gMonthlyInput").value = goalToEdit.monthly;
+        document.getElementById("gKeywordsInput").value = goalToEdit.keywords || "";
+        panel.classList.remove("hidden");
+        renderGoalRecQuickChips(rec);
+        updateGoalCalculatorPreview();
+        document.getElementById("gNameInput").focus();
+        return;
+      }
+
+      const willOpen = panel.classList.contains("hidden");
+      if (willOpen) {
+        editingGoalId = null;
+        header.textContent = "🧮 Kalkulator & Tambah Goal Wallet Baru";
+        saveBtn.textContent = "Simpan ke Goal Wallet";
+        document.getElementById("gNameInput").value = "";
+        document.getElementById("gTargetInput").value = "";
+        document.getElementById("gInitInput").value = "";
+
+        // Otomatis sarankan setoran ideal yang tersisa dari ruang bebas cashflow
+        const existingCommit = goalWallets.reduce((s, g) => s + (Number(g.monthly) || 0), 0);
+        const remainingIdeal = Math.max(0, rec.recIdeal - existingCommit);
+        document.getElementById("gMonthlyInput").value = remainingIdeal > 0 ? remainingIdeal : (rec.recConservative || "");
+        document.getElementById("gKeywordsInput").value = "";
+
+        panel.classList.remove("hidden");
+        renderGoalRecQuickChips(rec);
+        updateGoalCalculatorPreview();
+        document.getElementById("gNameInput").focus();
+      } else {
+        closeGoalForm();
+      }
+    }
+
+    function renderGoalRecQuickChips(rec) {
+      const chipsWrap = document.getElementById("goalRecQuickChips");
+      if (!chipsWrap) return;
+      if (rec.avgFreeCashflow <= 0) {
+        chipsWrap.innerHTML = `<span style="font-size:11px;color:var(--muted)">Belum cukup histori surplus untuk rekomendasi otomatis.</span>`;
+        return;
+      }
+
+      const existingCommit = goalWallets
+        .filter(g => g.id !== editingGoalId)
+        .reduce((s, g) => s + (Number(g.monthly) || 0), 0);
+      const remSafeRoom = Math.max(0, rec.avgFreeCashflow - existingCommit);
+      const remIdeal = roundToNearest50k(remSafeRoom * 0.65);
+
+      chipsWrap.innerHTML = `
+        <span style="font-size:11px;font-weight:700;color:#166534">Pakai Rekomendasi Cashflow:</span>
+        <button type="button" class="rec-apply-chip" onclick="applyRecToInput(${rec.recConservative})">Konservatif: ${formatShortRp(rec.recConservative)}/bln</button>
+        <button type="button" class="rec-apply-chip" onclick="applyRecToInput(${rec.recIdeal})">Ideal: ${formatShortRp(rec.recIdeal)}/bln</button>
+        ${existingCommit > 0 && remIdeal > 0 ? `<button type="button" class="rec-apply-chip" onclick="applyRecToInput(${remIdeal})">Sisa Ruang Aman: ${formatShortRp(remIdeal)}/bln</button>` : ""}
+      `;
+    }
+
+    function applyRecToInput(val) {
+      document.getElementById("gMonthlyInput").value = val;
+      updateGoalCalculatorPreview();
+    }
+
+    function closeGoalForm() {
+      editingGoalId = null;
+      document.getElementById("goalCalcPanel").classList.add("hidden");
+    }
+
+    function updateGoalCalculatorPreview() {
+      const box = document.getElementById("goalCalcPreview");
+      const target = Math.max(0, Number(document.getElementById("gTargetInput").value) || 0);
+      const init = Math.max(0, Number(document.getElementById("gInitInput").value) || 0);
+      const monthly = Math.max(0, Number(document.getElementById("gMonthlyInput").value) || 0);
+
+      if (target <= 0 || monthly <= 0) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--muted)">Isi <strong>Target Dana</strong> dan <strong>Rencana Nabung / Bln</strong> untuk melihat estimasi waktu tercapai &amp; uji keamanan terhadap arus kasmu.</div>`;
+        return;
+      }
+
+      const remaining = Math.max(0, target - init);
+      const monthsNeeded = remaining === 0 ? 0 : Math.ceil(remaining / monthly);
+      const etaLabel = formatEstimatedCompletionDate(monthsNeeded);
+
+      const rec = computeCashflowRecommendation();
+      const otherCommitments = goalWallets
+        .filter(g => g.id !== editingGoalId)
+        .reduce((s, g) => s + (Number(g.monthly) || 0), 0);
+      const totalNewCommitment = otherCommitments + monthly;
+
+      const freeRoom = rec.avgFreeCashflow;
+      const ratioPct = freeRoom > 0 ? Math.round((totalNewCommitment / freeRoom) * 100) : 0;
+
+      let statusHtml = "";
+      let adviceLine = "";
+      if (freeRoom <= 0) {
+        statusHtml = `<span class="delta-pill delta-neutral">Menunggu data kas</span>`;
+      } else if (totalNewCommitment <= rec.recIdeal) {
+        statusHtml = `<span class="delta-pill delta-up">Sangat Aman (${ratioPct}% dr surplus bebas) ▲</span>`;
+        adviceLine = `Arus kas harian &amp; tabungan rutin tetap utuh dengan bantalan ${formatShortRp(freeRoom - totalNewCommitment)}/bln.`;
+      } else if (totalNewCommitment <= freeRoom) {
+        statusHtml = `<span class="delta-pill delta-warn">Cukup Ketat (${ratioPct}% dr surplus bebas) •</span>`;
+        adviceLine = `Masih masuk kapasitas, namun menyisakan bantalan tipis ${formatShortRp(freeRoom - totalNewCommitment)}/bln.`;
+      } else {
+        const overAmt = totalNewCommitment - freeRoom;
+        statusHtml = `<span class="delta-pill delta-down">Mengganggu Cashflow (+${formatShortRp(overAmt)}/bln) ▼</span>`;
+        adviceLine = `Saran: turunkan setoran ke kisaran <strong>${formatShortRp(Math.max(50000, rec.recIdeal - otherCommitments))}/bln</strong> agar tidak defisit.`;
+      }
+
+      box.innerHTML = `
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600">Estimasi Waktu Terkumpul</div>
+          <div class="num" style="font-size:15.5px;font-weight:800;color:var(--forest)">
+            ${monthsNeeded === 0 ? "Target Sudah Terpenuhi!" : `${monthsNeeded} bulan lagi (${etaLabel})`}
+          </div>
+          <div class="num" style="font-size:11px;color:#4A4F47">Kekurangan dana: <strong>${formatShortRp(remaining)}</strong></div>
+        </div>
+        <div style="text-align:right;max-width:340px">
+          <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px">
+            Sisa Surplus Bebas Cashflow: <strong>${formatShortRp(freeRoom)}/bln</strong>
+          </div>
+          ${statusHtml}
+          ${adviceLine ? `<div class="num" style="font-size:10.5px;color:#4A4F47;margin-top:4px">${adviceLine}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function saveGoalFromForm() {
+      const name = toSmartTitleCase(document.getElementById("gNameInput").value.trim());
+      const target = Math.max(0, Number(document.getElementById("gTargetInput").value) || 0);
+      const initial = Math.max(0, Number(document.getElementById("gInitInput").value) || 0);
+      const monthly = Math.max(0, Number(document.getElementById("gMonthlyInput").value) || 0);
+      const keywords = document.getElementById("gKeywordsInput").value.trim();
+
+      if (!name || target <= 0 || monthly <= 0) {
+        alert("Mohon isi Nama Tujuan, Target Dana, dan Rencana Nabung per Bulan.");
+        return;
+      }
+
+      if (editingGoalId) {
+        goalWallets = goalWallets.map(g => g.id === editingGoalId ? { ...g, name, target, initial, monthly, keywords } : g);
+      } else {
+        goalWallets.push({
+          id: "goal_" + Date.now(),
+          name,
+          target,
+          initial,
+          monthly,
+          keywords
+        });
+      }
+
+      saveGoalWalletsStorage();
+      closeGoalForm();
+      renderGoalWallets();
+    }
+
+    function topUpGoalManual(goalId) {
+      const g = goalWallets.find(item => item.id === goalId);
+      if (!g) return;
+      const defaultStep = g.monthly || 500000;
+      const raw = prompt(`Tambah saldo manual ke "${g.name}" (Rp):\n(Batal jika tidak jadi)`, String(defaultStep));
+      if (raw === null) return;
+      const addVal = Number(String(raw).replace(/[^\d-]/g, "")) || 0;
+      if (addVal === 0) return;
+
+      g.initial = Math.max(0, (Number(g.initial) || 0) + addVal);
+      saveGoalWalletsStorage();
+      renderGoalWallets();
+    }
+
+    function deleteGoalWallet(goalId) {
+      const g = goalWallets.find(item => item.id === goalId);
+      if (!g) return;
+      if (!confirm(`Hapus Goal Wallet "${g.name}"?`)) return;
+      goalWallets = goalWallets.filter(item => item.id !== goalId);
+      saveGoalWalletsStorage();
+      renderGoalWallets();
+    }
+
+    function exportGoalsJSON() {
+      const dataStr = JSON.stringify(goalWallets);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(dataStr).then(() => {
+          alert("Data Goal Wallet berhasil disalin ke clipboard! Simpan atau tempel di HP lain lewat tombol Restore.");
+        }).catch(() => prompt("Salin teks JSON Goal Wallet ini:", dataStr));
+      } else {
+        prompt("Salin teks JSON Goal Wallet ini:", dataStr);
+      }
+    }
+
+    function importGoalsJSON() {
+      const raw = prompt("Tempel teks JSON Goal Wallet hasil Backup di sini:");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error();
+        goalWallets = parsed;
+        saveGoalWalletsStorage();
+        renderGoalWallets();
+        alert(`Berhasil memulihkan ${goalWallets.length} Goal Wallet.`);
+      } catch (e) {
+        alert("Format JSON tidak valid.");
+      }
+    }
+
+    function renderGoalWallets() {
+      const bannerEl = document.getElementById("goalRecBanner");
+      const stripEl = document.getElementById("goalSummaryStrip");
+      const cardsEl = document.getElementById("goalCardsContainer");
+      const badgeEl = document.getElementById("goalFeasibilityBadge");
+
+      const rec = computeCashflowRecommendation();
+
+      let totalTargetAll = 0;
+      let totalCollectedAll = 0;
+      let totalMonthlyCommit = 0;
+
+      const enrichedGoals = goalWallets.map(g => {
+        const tracked = computeGoalTrackedAmount(g);
+        const rem = Math.max(0, g.target - tracked.current);
+        const pct = g.target > 0 ? Math.min(100, Math.round((tracked.current / g.target) * 100)) : 0;
+        const monthsNeeded = rem === 0 ? 0 : Math.ceil(rem / Math.max(1, g.monthly));
+        const etaText = formatEstimatedCompletionDate(monthsNeeded);
+
+        totalTargetAll += g.target;
+        totalCollectedAll += Math.min(g.target, tracked.current);
+        if (rem > 0) totalMonthlyCommit += (Number(g.monthly) || 0);
+
+        return { ...g, tracked, rem, pct, monthsNeeded, etaText };
+      });
+
+      const freeRoom = rec.avgFreeCashflow;
+      const commitRatio = freeRoom > 0 ? Math.round((totalMonthlyCommit / freeRoom) * 100) : 0;
+
+      if (totalMonthlyCommit === 0) {
+        badgeEl.className = "mode-badge mode-live";
+        badgeEl.textContent = `● Rekomendasi Ideal: ${formatShortRp(rec.recIdeal)}/bln`;
+      } else if (freeRoom > 0 && totalMonthlyCommit <= rec.recIdeal) {
+        badgeEl.className = "mode-badge mode-live";
+        badgeEl.textContent = `● Aman (${commitRatio}% surplus bebas)`;
+      } else if (freeRoom > 0 && totalMonthlyCommit <= freeRoom) {
+        badgeEl.className = "mode-badge mode-past";
+        badgeEl.textContent = `● Ketat (${commitRatio}% surplus bebas)`;
+      } else {
+        badgeEl.className = "mode-badge";
+        badgeEl.style.background = "var(--red-pill-bg)";
+        badgeEl.style.color = "var(--red-pill-fg)";
+        badgeEl.textContent = "▼ Melebihi Surplus Bebas";
+      }
+
+      // Render Banner Rekomendasi Setoran dari Cashflow Historis
+      bannerEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#C5EA75">
+              Rekomendasi Setoran Bulanan dari Riwayat Cashflow (${rec.monthsCount} Bulan)
+            </div>
+            <div class="num" style="font-size:20px;font-weight:800;margin-top:3px">
+              Sisa Surplus Bebas: ${formatRp(freeRoom)} / bulan
+            </div>
+            <div class="num" style="font-size:11.5px;color:rgba(255,255,255,0.82);margin-top:3px">
+              Rata-rata Masuk <strong>${formatShortRp(rec.avgIncome)}</strong> − Pengeluaran Riil <strong>${formatShortRp(rec.avgOpsExpense)}</strong> − Tabungan/Invest Rutin <strong>${formatShortRp(rec.avgRoutineInvest)}</strong>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:rgba(255,255,255,0.75)">Sudah Dialokasikan ke Goal</div>
+            <div class="num" style="font-size:17px;font-weight:800;color:${totalMonthlyCommit <= freeRoom ? "#C5EA75" : "#FCA5A5"}">
+              ${formatShortRp(totalMonthlyCommit)} / bln
+            </div>
+            <div class="num" style="font-size:11px;color:rgba(255,255,255,0.8)">
+              Sisa ruang aman: ${formatShortRp(Math.max(0, freeRoom - totalMonthlyCommit))}/bln
+            </div>
+          </div>
+        </div>
+
+        <div class="goal-rec-tiers num">
+          <div class="rec-tier-card" onclick="startGoalWithSuggestedAmount(${rec.recConservative})">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.85)">
+              <span>Opsi Konservatif (40%)</span>
+              <span>Paling Longgar</span>
+            </div>
+            <div style="font-size:17px;font-weight:800;margin:4px 0 2px">${formatShortRp(rec.recConservative)} / bln</div>
+            <div style="font-size:10.5px;color:rgba(255,255,255,0.78)">Menyisakan 60% (${formatShortRp(Math.max(0, freeRoom - rec.recConservative))}) untuk fleksibilitas harian.</div>
+          </div>
+
+          <div class="rec-tier-card is-recommended" onclick="startGoalWithSuggestedAmount(${rec.recIdeal})">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#C5EA75">
+              <span>★ Rekomendasi Ideal (65%)</span>
+              <span>Tap untuk Pakai →</span>
+            </div>
+            <div style="font-size:18px;font-weight:800;margin:4px 0 2px;color:#FFFFFF">${formatShortRp(rec.recIdeal)} / bln</div>
+            <div style="font-size:10.5px;color:rgba(255,255,255,0.88)">Optimal mempercepat target sambil menjaga bantalan ${formatShortRp(Math.max(0, freeRoom - rec.recIdeal))}/bln.</div>
+          </div>
+
+          <div class="rec-tier-card" onclick="startGoalWithSuggestedAmount(${rec.recAggressive})">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.85)">
+              <span>Opsi Agresif (85%)</span>
+              <span>Target Cepat</span>
+            </div>
+            <div style="font-size:17px;font-weight:800;margin:4px 0 2px">${formatShortRp(rec.recAggressive)} / bln</div>
+            <div style="font-size:10.5px;color:rgba(255,255,255,0.78)">Cocok jika pengeluaran harian disiplin; bantalan tersisa ${formatShortRp(Math.max(0, freeRoom - rec.recAggressive))}/bln.</div>
+          </div>
+        </div>
+      `;
+
+      stripEl.innerHTML = `
+        <div class="goal-stat-box">
+          <div style="font-size:11px;color:var(--muted);font-weight:600">Rekomendasi Ideal/Bln</div>
+          <div style="font-size:16px;font-weight:800;color:var(--forest);margin-top:2px">${formatShortRp(rec.recIdeal)}</div>
+          <div style="font-size:10px;color:var(--muted)">65% dr sisa surplus bebas</div>
+        </div>
+        <div class="goal-stat-box">
+          <div style="font-size:11px;color:var(--muted);font-weight:600">Komitmen Semua Goal</div>
+          <div style="font-size:16px;font-weight:800;color:var(--ink);margin-top:2px">${formatShortRp(totalMonthlyCommit)}/bln</div>
+          <div style="font-size:10px;color:${totalMonthlyCommit <= freeRoom ? "#15803D" : "#B91C1C"};font-weight:600">
+            ${freeRoom > 0 ? `Sisa ruang: ${formatShortRp(Math.max(0, freeRoom - totalMonthlyCommit))}/bln` : "Menunggu data kas"}
+          </div>
+        </div>
+        <div class="goal-stat-box">
+          <div style="font-size:11px;color:var(--muted);font-weight:600">Total Dana Terkumpul</div>
+          <div style="font-size:16px;font-weight:800;color:#1D4ED8;margin-top:2px">${formatShortRp(totalCollectedAll)}</div>
+          <div style="font-size:10px;color:var(--muted)">dr target ${formatShortRp(totalTargetAll)}</div>
+        </div>
+        <div class="goal-stat-box">
+          <div style="font-size:11px;color:var(--muted);font-weight:600">Kantong Target Aktif</div>
+          <div style="font-size:16px;font-weight:800;color:var(--ink);margin-top:2px">${enrichedGoals.length} Kantong</div>
+          <div style="font-size:10px;color:var(--muted)">${enrichedGoals.filter(x => x.rem === 0).length} sudah lunas</div>
+        </div>
+      `;
+
+      if (enrichedGoals.length === 0) {
+        cardsEl.innerHTML = `
+          <div style="grid-column:1 / -1;background:var(--bg-subtle);border:1px dashed var(--border);border-radius:14px;padding:24px;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:var(--ink)">Belum ada Goal Wallet yang dibuat</div>
+            <div style="font-size:12px;color:var(--muted);margin:5px 0 14px">Klik salah satu kartu rekomendasi di atas atau buka kalkulator untuk menghitung berapa lama target liburan/barang impianmu terkumpul.</div>
+            <button class="btn-forest" onclick="toggleGoalForm()">🧮 Buka Kalkulator Goal</button>
+          </div>
+        `;
+        return;
+      }
+
+      cardsEl.innerHTML = enrichedGoals.map(g => {
+        const isDone = g.rem === 0;
+        const syncBadge = g.tracked.matchedTxCount > 0
+          ? `<span class="delta-pill delta-up" title="Otomatis terhubung dari catatan transaksi">+${formatShortRp(g.tracked.matchedTxTotal)} dr Sheets (${g.tracked.matchedTxCount}×)</span>`
+          : (g.keywords ? `<span class="delta-pill delta-neutral">Keyword: ${g.keywords}</span>` : `<span class="delta-pill delta-neutral">Setoran Manual</span>`);
+
+        const etaPill = isDone
+          ? `<span class="delta-pill delta-up">Tercapai ✓</span>`
+          : `<span class="delta-pill ${g.monthsNeeded <= 12 ? "delta-up" : "delta-warn"}">~${g.monthsNeeded} bln (${g.etaText})</span>`;
+
+        return `
+          <div class="goal-wallet-card ${isDone ? "is-done" : ""}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div style="font-size:15px;font-weight:800;color:var(--ink)">${g.name}</div>
+                ${etaPill}
+              </div>
+
+              <div class="num" style="margin-top:8px;display:flex;justify-content:space-between;align-items:baseline">
+                <span style="font-size:18px;font-weight:800;color:${isDone ? "#15803D" : "var(--forest)"}">${formatShortRp(g.tracked.current)}</span>
+                <span style="font-size:11.5px;color:var(--muted)">target ${formatShortRp(g.target)} (${g.pct}%)</span>
+              </div>
+
+              <div class="goal-prog-bg">
+                <div class="goal-prog-fg" style="width:${g.pct}%;background:${isDone ? "#16A34A" : "#134237"}"></div>
+              </div>
+
+              <div class="num" style="display:flex;justify-content:space-between;font-size:11px;color:#4A4F47;font-weight:600">
+                <span>Rencana: ${formatShortRp(g.monthly)}/bln</span>
+                <span>${isDone ? "Dana siap dipakai" : `Kurang ${formatShortRp(g.rem)}`}</span>
+              </div>
+
+              <div style="margin-top:8px">${syncBadge}</div>
+            </div>
+
+            <div class="goal-actions-row">
+              <button class="goal-mini-btn" onclick="topUpGoalManual('${g.id}')">+ Nabung</button>
+              <div style="display:flex;gap:5px">
+                <button class="goal-mini-btn" onclick='toggleGoalForm(${JSON.stringify({ id: g.id, name: g.name, target: g.target, initial: g.initial, monthly: g.monthly, keywords: g.keywords || "" }).replace(/'/g, "&#39;")})'>✎ Edit</button>
+                <button class="goal-mini-btn" onclick="deleteGoalWallet('${g.id}')" style="color:#B91C1C">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function detectChannel(catatan, metode) {
@@ -1720,6 +2578,7 @@
       renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
       renderSpendingHeatmap(periodRows, selectedMonth, mode);
       renderEmitlyBarChart(selectedMonth);
+      renderGoalWallets();
 
       filteredTransactions = periodRows.filter(t => {
         if (activeChip === "INCOME" && t.tipe !== "Pemasukan") return false;
@@ -1848,7 +2707,6 @@
         ? `Rata-rata ${formatShortRp(totalInvest / distinctMonths)}/bln`
         : `Total akumulasi ${formatShortRp(allTimeInvest)}`;
 
-      // SWITCH KARTU KANAN: CURRENT vs HISTORICAL (PAST & ALL)
       const currentBlocks = document.getElementById("currentOnlyBlocks");
       const histCatBlock = document.getElementById("historicalCatBlock");
       const reserveBadge = document.getElementById("reserveSummaryBadge");
@@ -1976,7 +2834,6 @@
         renderCategoryBreakdown(catSpend, selectedMonth, mode);
       }
 
-      // KPI 4 + HERO PACE BAR + DEVIASI POSISI HARI INI DI KARTU GRAFIK
       const dayOfMonth = now.getDate();
       const daysInMonth = mode === "CURRENT"
         ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
@@ -2006,7 +2863,6 @@
       const projectedMonthEnd = opBalance - unpaidReserve - activeSim - (trimmedDailyRate * remAfterToday);
       const projectedNetAfterInvest = projectedMonthEnd - totalInvest;
 
-      // Update Hero Pace Bar (Hanya tampil di Bulan Ini sebagai satu-satunya pusat Sisa Bebas & Batas Aman Harian)
       const heroBox = document.getElementById("heroPaceBox");
       if (mode !== "CURRENT") {
         heroBox.classList.add("hidden");
@@ -2086,11 +2942,10 @@
           statusPill.textContent = "KETAT ▼";
         }
 
-        // Header Kartu Grafik: Deviasi Posisi Hari Ini vs Jalur Ideal (tidak mengulang angka saldo Hero Card)
         const idealCeiling = totalIn > 0 ? Math.max(0, totalIn - unpaidReserve) : 0;
         const idealToday = (idealCeiling * dayOfMonth) / daysInMonth;
         const actualToday = totalOut + activeSim;
-        const deviasiToday = idealToday - actualToday; // positif = lebih hemat dr jalur ideal, negatif = di atas jalur ideal
+        const deviasiToday = idealToday - actualToday;
 
         balTitle.textContent = "Deviasi Posisi Hari Ini vs Jalur Ideal";
         balValEl.textContent = formatSignedRp(deviasiToday);
@@ -2251,7 +3106,6 @@
         momCol = diffPct <= 0 ? "#15803D" : "#B91C1C";
       }
 
-      // Hitung Weekday vs Weekend untuk periode terpilih
       let wdTotal = 0, weTotal = 0;
       const wdDates = new Set(), weDates = new Set();
       periodRows.forEach(r => {
@@ -2656,7 +3510,7 @@
       svgEl.addEventListener("touchend", hideTip);
     }
 
-    // GRAFIK BATANG 6 BULAN TERAKHIR: NOMINAL TOTAL (ATAS) + % DARI PEMASUKAN (DALAM BATANG)
+    // GRAFIK BATANG 6 BULAN TERAKHIR
     function renderEmitlyBarChart(selectedMonth) {
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
       const map = {};
@@ -2731,7 +3585,7 @@
       `;
     }
 
-    // RENDER RIWAYAT: TABEL (DESKTOP) + GROUPED CARDS PER TANGGAL DENGAN IKON KATEGORI & TITLE CASE (HP)
+    // RENDER RIWAYAT: TABEL (DESKTOP) + GROUPED CARDS PER TANGGAL (HP)
     function renderTransactions(rows) {
       const tbody = document.getElementById("txTableBody");
       const mobList = document.getElementById("mobileTxList");
@@ -2853,23 +3707,10 @@
       URL.revokeObjectURL(url);
     }
 
-    document.querySelectorAll(".nav-pill").forEach(pill => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll(".nav-pill").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-      });
-    });
-
-    document.querySelectorAll(".mob-nav-item").forEach(item => {
-      item.addEventListener("click", () => {
-        document.querySelectorAll(".mob-nav-item").forEach(p => p.classList.remove("active"));
-        item.classList.add("active");
-      });
-    });
-
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (activeAppTab !== "dashboard") switchAppTab("dashboard", "topSection");
         document.getElementById("searchInput").focus();
       }
     });
