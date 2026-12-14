@@ -1,363 +1,392 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#134237" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Cashflow" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon.jpeg" />
-  <title>Cashflow Note — Dashboard Keluarga</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Cashflow Note — Dashboard Keuangan Shafly &amp; Ulfa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-outer: #DCE5DC;
-      --bg-canvas: #F7F8F4;
+      --bg-outer: #E8ECE4;
+      --bg-frame: #F7F8F4;
       --bg-card: #FFFFFF;
       --bg-subtle: #F3F4EF;
-      --border: #E8ECE4;
-      --lime: #C5EA75;
+      --border: #E5E8E0;
+      --ink: #181A17;
+      --muted: #7C8278;
       --forest: #134237;
       --forest-hover: #0E332A;
+      --lime: #C5EA75;
       --coral: #FF784E;
-      --yellow-card: #FCE570;
-      --pink-card: #F5D5FA;
-      --mint-card: #E3F5EC;
-      --blue-card: #E0F2FE;
+      --yellow-card: #FDF5D7;
+      --pink-card: #FCE7F3;
+      --mint-card: #E6F4EE;
       --lavender-card: #F3E8FF;
       --green-pill-bg: #E2F6EA;
       --green-pill-fg: #15803D;
+      --red-pill-bg: #FEE4E2;
+      --red-pill-fg: #B91C1C;
       --amber-pill-bg: #FEF3C7;
       --amber-pill-fg: #B45309;
-      --red-pill-bg: #FDE8E8;
-      --red-pill-fg: #B91C1C;
-      --ink: #181A17;
-      --muted: #7C8278;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-outer);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.45;
-      padding-bottom: calc(68px + env(safe-area-inset-bottom));
+      padding: 0 0 76px 0;
     }
+
+    @media (min-width: 768px) {
+      body { padding: 18px 20px; }
+    }
+
     .num { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
+    /* Main Rounded App Frame */
     .app-frame {
-      max-width: 1240px;
+      max-width: 1320px;
       margin: 0 auto;
-      background: var(--bg-canvas);
+      background: var(--bg-frame);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
     @media (min-width: 768px) {
-      body { padding: 18px; }
       .app-frame {
         border-radius: 26px;
         min-height: calc(100vh - 36px);
-        box-shadow: 0 24px 60px -15px rgba(19, 66, 55, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 18px 50px rgba(19, 66, 55, 0.07);
         overflow: hidden;
       }
     }
 
-    /* Top Bar */
+    /* Top Header Bar */
     .topbar {
+      background: var(--bg-card);
       border-bottom: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: 12px 16px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(247, 248, 244, 0.94);
-      backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
-    @media (min-width: 1024px) { .topbar { padding: 14px 30px; } }
+    @media (min-width: 768px) {
+      .topbar { padding: 14px 28px; position: static; }
+    }
 
-    .brand-group { display: flex; align-items: center; gap: 16px; }
+    .brand-group { display: flex; align-items: center; gap: 18px; }
     .logo {
-      font-size: 21px; font-weight: 800; letter-spacing: -0.04em;
-      color: var(--ink); text-decoration: none; cursor: pointer;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
     }
-    .top-nav {
-      display: none; align-items: center; gap: 6px;
-      background: var(--bg-subtle); padding: 4px;
-      border-radius: 12px; border: 1px solid var(--border);
-    }
-    @media (min-width: 960px) { .top-nav { display: flex; } }
+
+    /* Desktop Top Navigation Pills */
+    .top-nav { display: none; align-items: center; gap: 6px; }
+    @media (min-width: 900px) { .top-nav { display: flex; } }
 
     .nav-pill {
-      padding: 6px 13px; border-radius: 9px; text-decoration: none; border: 0; background: transparent;
-      font-size: 12.5px; font-weight: 600; color: #4A4F47; transition: .15s; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .nav-pill:hover { color: var(--ink); }
-    .nav-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+    .nav-pill:hover { color: var(--ink); background: var(--bg-subtle); }
+    .nav-pill.active {
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 700;
+    }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
     .search-pill {
-      display: flex; align-items: center; gap: 7px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 11px; padding: 7px 11px; width: 100%; max-width: 230px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      width: 100%;
+      max-width: 240px;
+      transition: border-color .15s, background-color .15s;
+    }
+    .search-pill:focus-within {
+      border-color: var(--forest);
+      background: #FFFFFF;
     }
     .search-pill input {
-      border: 0; outline: 0; background: transparent;
-      font-size: 13px; color: var(--ink); width: 100%;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-size: 12.5px;
+      color: var(--ink);
+      width: 100%;
     }
     .kbd-tag {
-      display: none; font-size: 10px; font-weight: 600; color: var(--muted);
-      background: var(--bg-subtle); padding: 2px 6px; border-radius: 5px; white-space: nowrap;
+      display: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
     }
-    @media (min-width: 768px) { .kbd-tag { display: inline-block; } }
+    @media (min-width: 640px) { .kbd-tag { display: inline-block; } }
 
     .circle-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--bg-card); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; color: #4A4F47; font-size: 14px; flex-shrink: 0;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 14px;
+      flex-shrink: 0;
     }
-    .circle-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .circle-btn:hover { background: var(--bg-subtle); }
 
-    .avatar-wrap { display: flex; align-items: center; gap: 8px; padding-left: 2px; flex-shrink: 0; }
-    .avatar-text { display: none; }
-    @media (min-width: 640px) { .avatar-text { display: block; } }
-
+    .avatar-wrap { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
     .avatar-circle {
       width: 34px; height: 34px; border-radius: 50%;
-      background: var(--forest); color: #fff; font-size: 11.5px; font-weight: 700;
+      background: var(--forest); color: #fff;
+      font-size: 11px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      position: relative; flex-shrink: 0;
+      position: relative;
+      flex-shrink: 0;
     }
     .online-dot {
       width: 9px; height: 9px; border-radius: 50%;
-      background: #22C55E; border: 2px solid var(--bg-canvas);
-      position: absolute; bottom: -1px; right: -1px;
+      background: #22C55E; border: 2px solid #fff;
+      position: absolute; right: -1px; bottom: -1px;
     }
+    .avatar-text { display: none; }
+    @media (min-width: 1024px) { .avatar-text { display: block; } }
 
-    /* Mobile Sync Pill */
-    .mob-sync-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 99px;
-      margin-top: 4px;
-    }
-    @media (min-width: 640px) { .mob-sync-chip { display: none; } }
-
-    /* Mobile Bottom Navigation Bar (5 Tabs) */
+    /* Mobile Bottom Navigation Bar */
     .mobile-bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -6px 24px rgba(19, 66, 55, 0.08);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 18px rgba(19, 66, 55, 0.06);
     }
-    @media (min-width: 960px) { .mobile-bottom-nav { display: none; } }
-
+    @media (min-width: 900px) {
+      .mobile-bottom-nav { display: none; }
+    }
     .mob-nav-item {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; text-decoration: none; color: var(--muted); border: 0; background: transparent;
-      font-size: 10px; font-weight: 600; padding: 5px 2px; border-radius: 10px; cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 2px;
+      border-radius: 10px;
+      cursor: pointer;
     }
-    .mob-nav-item span.ico { font-size: 14.5px; line-height: 1.1; }
-    .mob-nav-item.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+    .mob-nav-item.active {
+      color: var(--forest);
+      font-weight: 800;
+    }
+    .mob-nav-item .ico {
+      font-size: 16px;
+      line-height: 1.1;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .mob-nav-item.active .ico {
+      background: var(--lime);
+    }
 
-    .content-pad { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-    @media (min-width: 768px) { .content-pad { padding: 24px; gap: 20px; } }
-    @media (min-width: 1024px) { .content-pad { padding: 26px 30px 36px; } }
+    /* Main Content Padding */
+    .content-pad { padding: 16px 14px 28px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 768px) { .content-pad { padding: 24px 28px 34px; gap: 20px; } }
 
     .tab-view { display: flex; flex-direction: column; gap: 16px; }
     @media (min-width: 768px) { .tab-view { gap: 20px; } }
 
-    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    @media (min-width: 768px) { .page-title { font-size: 26px; } }
-    .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    /* Page Title Row */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .page-header { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .page-title {
+      font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    @media (min-width: 768px) { .page-title { font-size: 32px; } }
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
     .page-sub strong { color: var(--ink); font-weight: 600; }
 
-    .header-controls { display: flex; align-items: center; gap: 8px; width: 100%; }
-    @media (min-width: 640px) { .header-controls { width: auto; } }
-
-    /* Month Stepper */
-    .month-stepper {
+    .mob-sync-chip {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    @media (min-width: 1024px) {
+      .mob-sync-chip { display: none; }
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .mode-live { background: #DCFCE7; color: #166534; }
+    .mode-past { background: #E0E7FF; color: #3730A3; }
+    .mode-all  { background: #FEF3C7; color: #92400E; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .month-stepper {
+      display: inline-flex; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+    @media (min-width: 768px) {
+      .month-stepper { flex: initial; }
+    }
+    .step-btn {
+      background: transparent; border: 0;
+      width: 30px; height: 30px; border-radius: 9px;
+      font-size: 15px; font-weight: 700; color: var(--ink);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .month-stepper select {
+      border: 0; background: transparent; padding: 6px 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink);
+      outline: none; cursor: pointer;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .pill-select {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 11px;
-      overflow: hidden;
-      flex: 1;
-      min-height: 38px;
-    }
-    @media (min-width: 640px) { .month-stepper { flex: initial; } }
-    .step-btn {
-      background: transparent;
-      border: 0;
-      width: 34px;
-      height: 38px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--ink);
+      cursor: pointer;
+      outline: none;
+    }
+    .btn-forest {
+      background: var(--forest);
+      color: #fff;
+      border: 0;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color .15s;
+      gap: 6px;
+      white-space: nowrap;
       flex-shrink: 0;
-    }
-    .step-btn:hover:not(:disabled) { background: var(--bg-subtle); }
-    .step-btn:disabled { opacity: 0.32; cursor: not-allowed; }
-    .month-stepper select {
-      border: 0;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-radius: 0;
-      background: transparent;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-      outline: none;
-      flex: 1;
-      text-align: center;
-    }
-
-    .mode-badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 700; padding: 3px 9px;
-      border-radius: 99px; margin-left: 6px; vertical-align: middle;
-    }
-    .mode-live { background: var(--green-pill-bg); color: var(--green-pill-fg); }
-    .mode-past { background: #EDE9FE; color: #5B21B6; }
-    .mode-all { background: #E0F2FE; color: #0369A1; }
-
-    .btn-forest {
-      background: var(--forest); color: #fff; border: 0;
-      border-radius: 11px; padding: 9px 15px; min-height: 38px;
-      font-size: 12.5px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: .15s; white-space: nowrap;
     }
     .btn-forest:hover { background: var(--forest-hover); }
 
-    .pill-select {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 11px; min-height: 38px;
-      font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; outline: none;
-    }
-
+    /* Cards */
     .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; transition: border-color .2s, background-color .2s;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      transition: border-color .2s;
     }
-    @media (min-width: 768px) { .card { padding: 20px 22px; } }
-
-    .card.mode-past-accent { border-color: #DDD6FE; background: linear-gradient(180deg, #FDFCFF 0%, #FFFFFF 28%); }
-    .card.mode-all-accent { border-color: #BAE6FD; background: linear-gradient(180deg, #F8FCFF 0%, #FFFFFF 28%); }
+    @media (min-width: 768px) { .card { padding: 22px 24px; } }
+    .card.mode-past-accent { border-color: #C7D2FE; }
+    .card.mode-all-accent { border-color: #FDE68A; }
 
     .card-head {
-      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
     }
-    .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
     .card-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Hero Pace Bar */
-    .hero-pace-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 14px;
-    }
-    .hero-pace-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .hero-pace-val {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-    }
-    @media (min-width: 768px) { .hero-pace-val { font-size: 28px; } }
-    .hero-bar-bg {
-      position: relative;
-      width: 100%;
-      height: 10px;
-      background: #E2E6DE;
-      border-radius: 99px;
-      margin: 10px 0 6px;
-      overflow: visible;
-    }
-    .hero-bar-fg {
-      height: 10px;
-      border-radius: 99px;
-      transition: width .3s, background-color .3s;
-    }
-    .hero-pace-marker {
-      position: absolute;
-      top: -4px;
-      bottom: -4px;
-      width: 3px;
-      background: #181A17;
-      border: 1px solid #FFFFFF;
-      border-radius: 2px;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .hero-pace-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: #4A4F47;
-    }
-
-    /* Mobile Collapsible Toggle */
+    /* Collapsible Charts Button (Mobile Only) */
     .mob-collapse-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
     }
-    @media (min-width: 768px) { .mob-collapse-btn { display: none; } }
-
-    @media (max-width: 767px) {
-      #chartsCollapsibleArea.is-collapsed { display: none; }
+    @media (min-width: 1024px) {
+      .mob-collapse-btn { display: none; }
+    }
+    #chartsCollapsibleArea.is-collapsed {
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      #chartsCollapsibleArea.is-collapsed { display: block; }
     }
 
     /* What-If Simulator Bar */
     .whatif-bar {
       background: #FFFBEB;
-      border: 1px solid #FDE68A;
+      border: 1px dashed #F59E0B;
       border-radius: 13px;
       padding: 10px 14px;
       margin-bottom: 14px;
@@ -368,36 +397,54 @@
       gap: 10px;
     }
     .whatif-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #FFFFFF;
-      border: 1px solid #FCD34D;
-      border-radius: 9px;
-      padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px;
+      background: #FFFFFF; border: 1px solid #FCD34D;
+      border-radius: 9px; padding: 5px 10px;
     }
     .whatif-input-wrap input {
-      border: 0;
-      outline: 0;
-      width: 115px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-      background: transparent;
+      border: 0; outline: none; font-size: 13px; font-weight: 700;
+      color: var(--ink); width: 115px; background: transparent;
     }
     .quick-sim-chip {
-      border: 1px solid #FDE68A;
-      background: #FFFFFF;
-      color: #92400E;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
+      background: #FFFFFF; border: 1px solid #FDE68A;
+      border-radius: 8px; padding: 5px 9px;
+      font-size: 11px; font-weight: 700; color: #92400E;
       cursor: pointer;
     }
     .quick-sim-chip:hover { background: #FEF3C7; }
 
-    /* 4-Column Top KPI Strip */
+    /* Hero Overall Pace Bar */
+    .hero-pace-box {
+      background: linear-gradient(135deg, #F4F7F2 0%, #EDF3EA 100%);
+      border: 1px solid #DCE4D5;
+      border-radius: 15px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+    }
+    .hero-pace-top {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .hero-pace-val { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+    @media (min-width: 768px) { .hero-pace-val { font-size: 26px; } }
+    .hero-bar-bg {
+      position: relative; width: 100%; height: 11px;
+      background: #DDE3D7; border-radius: 99px; overflow: visible;
+    }
+    .hero-bar-fg {
+      height: 11px; border-radius: 99px; transition: width .35s ease, background-color .35s ease;
+    }
+    .hero-pace-marker {
+      position: absolute; top: -4px; bottom: -4px; width: 3px;
+      background: var(--ink); border-radius: 2px; z-index: 3;
+      box-shadow: 0 0 0 1.5px #FFFFFF;
+    }
+    .hero-pace-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 7px;
+    }
+
+    /* 4-Column KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     @media (min-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 0; }
@@ -405,20 +452,17 @@
       .kpi-cell:first-child { padding-left: 0; }
       .kpi-cell:last-child { padding-right: 0; border-right: 0; }
     }
-    .kpi-cell { background: var(--bg-subtle); padding: 12px; border-radius: 13px; }
-    @media (min-width: 1024px) {
-      .kpi-cell { background: transparent; border-radius: 0; padding-top: 0; padding-bottom: 0; }
-    }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
-    .kpi-value-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .kpi-num { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    @media (min-width: 768px) { .kpi-num { font-size: 24px; } }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .kpi-value-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 5px; }
+    .kpi-num { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+    @media (min-width: 768px) { .kpi-num { font-size: 23px; } }
     .delta-pill {
       font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 3px;
+      display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
     }
     .delta-up { background: var(--green-pill-bg); color: var(--green-pill-fg); }
     .delta-warn { background: var(--amber-pill-bg); color: var(--amber-pill-fg); }
+
     .delta-down { background: var(--red-pill-bg); color: var(--red-pill-fg); }
     .delta-neutral { background: var(--bg-subtle); color: #4A4F47; }
     .kpi-foot { font-size: 11px; color: var(--muted); margin-top: 4px; }
@@ -1268,10 +1312,11 @@
               Goal Wallet
               <span id="goalFeasibilityBadge" class="mode-badge mode-live">● Kapasitas Aman</span>
             </h1>
-            <p class="page-sub"><strong>Perencanaan kantong target</strong> dengan rekomendasi setoran bulanan aman berdasarkan riwayat arus kas.</p>
+            <p class="page-sub"><strong>Perencanaan kantong target</strong> tersinkron otomatis ke Google Sheets dengan rekomendasi setoran bulanan.</p>
           </div>
-          <div class="header-controls" style="justify-content:flex-end">
-            <button class="mini-edit-btn" onclick="exportGoalsJSON()" title="Salin/Backup daftar Goal untuk perangkat lain">Backup JSON</button>
+          <div class="header-controls" style="justify-content:flex-end;flex-wrap:wrap">
+            <span id="goalSyncStatusBadge" class="delta-pill delta-neutral">☁ Cloud Sync Aktif</span>
+            <button class="mini-edit-btn" onclick="exportGoalsJSON()" title="Salin/Backup daftar Goal">Backup JSON</button>
             <button class="mini-edit-btn" onclick="importGoalsJSON()" title="Pulihkan daftar Goal dari JSON">Restore</button>
             <button id="toggleGoalFormBtn" class="btn-forest" onclick="toggleGoalForm()">
               <span>+</span>
@@ -1288,7 +1333,7 @@
           <div class="card-head">
             <div>
               <h2 class="card-title">Daftar Kantong Target &amp; Progres</h2>
-              <p class="card-date">Terhubung otomatis dengan transaksi Google Sheets (via keywords) maupun setoran manual</p>
+              <p class="card-date">Terhubung otomatis dengan transaksi Google Sheets (via keywords) maupun setoran manual lintas perangkat</p>
             </div>
           </div>
 
@@ -1372,7 +1417,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxZ2adXNQB2IGXlW5ABCqwNS9ozsQ8UoNr4l4lztF3jxGYtwG4STq-_wsH5xfPQzxPW/exec";
-    const CACHE_KEY = "cashflow_emitly_cache_v13";
+    const CACHE_KEY = "cashflow_emitly_cache_v14";
     const CACHE_TS_KEY = "cashflow_last_sync_ts";
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
     const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
@@ -1384,6 +1429,15 @@
       "Hiburan & Liburan": 1000000
     };
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function loadCategoryCaps() {
       try {
         const saved = JSON.parse(localStorage.getItem(CAPS_STORAGE_KEY) || "null");
@@ -1392,7 +1446,7 @@
       return { ...DEFAULT_CAPS };
     }
 
-    function loadGoalWallets() {
+    function loadGoalWalletsLocal() {
       try {
         const saved = JSON.parse(localStorage.getItem(GOALS_STORAGE_KEY) || "null");
         if (Array.isArray(saved)) return saved;
@@ -1401,7 +1455,7 @@
     }
 
     let CATEGORY_CAPS = loadCategoryCaps();
-    let goalWallets = loadGoalWallets();
+    let goalWallets = loadGoalWalletsLocal();
     let activeAppTab = "dashboard";
     let editingGoalId = null;
     let isEditingCaps = false;
@@ -1754,10 +1808,45 @@
     }
 
     /* ============================================================
-       GOAL WALLET & REKOMENDASI SETORAN DARI CASHFLOW
+       GOAL WALLET & CLOUD SYNC GOOGLE SHEETS
        ============================================================ */
-    function saveGoalWalletsStorage() {
+    function updateGoalSyncBadge(state, text) {
+      const el = document.getElementById("goalSyncStatusBadge");
+      if (!el) return;
+      el.className = "delta-pill " + (state === "ok" ? "delta-up" : (state === "warn" ? "delta-warn" : "delta-neutral"));
+      el.textContent = text;
+    }
+
+    async function persistGoalWallets() {
+      // 1. Simpan instan ke localStorage
       localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalWallets));
+
+      // 2. Sinkronkan ke tab Goal_Wallet di Google Sheets via Apps Script
+      updateGoalSyncBadge("warn", "↻ Menyimpan ke Sheets...");
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SYNC_GOALS",
+            goals: goalWallets
+          })
+        });
+
+        // Perbarui juga cache payload lokal agar reload instan tetap sinkron
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached && typeof cached === "object" && !Array.isArray(cached)) {
+            cached.goals = goalWallets;
+            localStorage.setItem(CACHE_KEY, JSON.stringify(cached));
+          }
+        } catch (e) {}
+
+        updateGoalSyncBadge("ok", "☁ Tersimpan di Sheets ✓");
+      } catch (err) {
+        updateGoalSyncBadge("warn", "● Tersimpan Lokal (Offline)");
+      }
     }
 
     function roundToNearest50k(val) {
@@ -1781,7 +1870,6 @@
 
       const curYM = getCurrentYM();
       const allKeys = Object.keys(monthStats).sort();
-      // Utamakan bulan tutup buku penuh agar bulan berjalan yang baru sebagian hari tidak mendistorsi rata-rata
       const closedKeys = allKeys.filter(k => k < curYM);
       const sampleKeys = (closedKeys.length >= 2 ? closedKeys : allKeys).slice(-6);
 
@@ -1813,10 +1901,6 @@
       const avgRoutineInvest = sumInv / n;
       const avgFreeCashflow = sumFree / n;
 
-      // Tiga tingkat rekomendasi setoran aman tanpa mengganggu pengeluaran operasional & investasi rutin:
-      // 1. Konservatif (40% sisa surplus bersih) -> sangat longgar untuk pengeluaran tak terduga
-      // 2. Ideal (65% sisa surplus bersih) -> seimbang antara kecepatan target & bantalan harian
-      // 3. Agresif (85% sisa surplus bersih) -> mengejar target cepat dengan tetap menyisakan 15% buffer
       const recConservative = roundToNearest50k(avgFreeCashflow * 0.40);
       const recIdeal = roundToNearest50k(avgFreeCashflow * 0.65);
       const recAggressive = roundToNearest50k(avgFreeCashflow * 0.85);
@@ -1877,6 +1961,11 @@
       document.getElementById("gNameInput").focus();
     }
 
+    function editGoalById(goalId) {
+      const goal = goalWallets.find(g => g.id === goalId);
+      if (goal) toggleGoalForm(goal);
+    }
+
     function toggleGoalForm(goalToEdit = null) {
       const panel = document.getElementById("goalCalcPanel");
       const header = document.getElementById("goalFormHeader");
@@ -1908,7 +1997,6 @@
         document.getElementById("gTargetInput").value = "";
         document.getElementById("gInitInput").value = "";
 
-        // Otomatis sarankan setoran ideal yang tersisa dari ruang bebas cashflow
         const existingCommit = goalWallets.reduce((s, g) => s + (Number(g.monthly) || 0), 0);
         const remainingIdeal = Math.max(0, rec.recIdeal - existingCommit);
         document.getElementById("gMonthlyInput").value = remainingIdeal > 0 ? remainingIdeal : (rec.recConservative || "");
@@ -2013,7 +2101,7 @@
       `;
     }
 
-    function saveGoalFromForm() {
+    async function saveGoalFromForm() {
       const name = toSmartTitleCase(document.getElementById("gNameInput").value.trim());
       const target = Math.max(0, Number(document.getElementById("gTargetInput").value) || 0);
       const initial = Math.max(0, Number(document.getElementById("gInitInput").value) || 0);
@@ -2038,12 +2126,12 @@
         });
       }
 
-      saveGoalWalletsStorage();
       closeGoalForm();
       renderGoalWallets();
+      await persistGoalWallets();
     }
 
-    function topUpGoalManual(goalId) {
+    async function topUpGoalManual(goalId) {
       const g = goalWallets.find(item => item.id === goalId);
       if (!g) return;
       const defaultStep = g.monthly || 500000;
@@ -2053,40 +2141,40 @@
       if (addVal === 0) return;
 
       g.initial = Math.max(0, (Number(g.initial) || 0) + addVal);
-      saveGoalWalletsStorage();
       renderGoalWallets();
+      await persistGoalWallets();
     }
 
-    function deleteGoalWallet(goalId) {
+    async function deleteGoalWallet(goalId) {
       const g = goalWallets.find(item => item.id === goalId);
       if (!g) return;
       if (!confirm(`Hapus Goal Wallet "${g.name}"?`)) return;
       goalWallets = goalWallets.filter(item => item.id !== goalId);
-      saveGoalWalletsStorage();
       renderGoalWallets();
+      await persistGoalWallets();
     }
 
     function exportGoalsJSON() {
       const dataStr = JSON.stringify(goalWallets);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(dataStr).then(() => {
-          alert("Data Goal Wallet berhasil disalin ke clipboard! Simpan atau tempel di HP lain lewat tombol Restore.");
+          alert("Data Goal Wallet berhasil disalin ke clipboard!");
         }).catch(() => prompt("Salin teks JSON Goal Wallet ini:", dataStr));
       } else {
         prompt("Salin teks JSON Goal Wallet ini:", dataStr);
       }
     }
 
-    function importGoalsJSON() {
+    async function importGoalsJSON() {
       const raw = prompt("Tempel teks JSON Goal Wallet hasil Backup di sini:");
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error();
         goalWallets = parsed;
-        saveGoalWalletsStorage();
         renderGoalWallets();
-        alert(`Berhasil memulihkan ${goalWallets.length} Goal Wallet.`);
+        await persistGoalWallets();
+        alert(`Berhasil memulihkan & menyinkronkan ${goalWallets.length} Goal Wallet.`);
       } catch (e) {
         alert("Format JSON tidak valid.");
       }
@@ -2137,7 +2225,6 @@
         badgeEl.textContent = "▼ Melebihi Surplus Bebas";
       }
 
-      // Render Banner Rekomendasi Setoran dari Cashflow Historis
       bannerEl.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px">
           <div>
@@ -2230,9 +2317,13 @@
 
       cardsEl.innerHTML = enrichedGoals.map(g => {
         const isDone = g.rem === 0;
+        const safeName = escapeHtml(g.name);
+        const safeKeywords = escapeHtml(g.keywords);
+        const safeId = escapeHtml(g.id);
+
         const syncBadge = g.tracked.matchedTxCount > 0
           ? `<span class="delta-pill delta-up" title="Otomatis terhubung dari catatan transaksi">+${formatShortRp(g.tracked.matchedTxTotal)} dr Sheets (${g.tracked.matchedTxCount}×)</span>`
-          : (g.keywords ? `<span class="delta-pill delta-neutral">Keyword: ${g.keywords}</span>` : `<span class="delta-pill delta-neutral">Setoran Manual</span>`);
+          : (g.keywords ? `<span class="delta-pill delta-neutral">Keyword: ${safeKeywords}</span>` : `<span class="delta-pill delta-neutral">Setoran Manual</span>`);
 
         const etaPill = isDone
           ? `<span class="delta-pill delta-up">Tercapai ✓</span>`
@@ -2242,7 +2333,7 @@
           <div class="goal-wallet-card ${isDone ? "is-done" : ""}">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-                <div style="font-size:15px;font-weight:800;color:var(--ink)">${g.name}</div>
+                <div style="font-size:15px;font-weight:800;color:var(--ink)">${safeName}</div>
                 ${etaPill}
               </div>
 
@@ -2264,10 +2355,10 @@
             </div>
 
             <div class="goal-actions-row">
-              <button class="goal-mini-btn" onclick="topUpGoalManual('${g.id}')">+ Nabung</button>
+              <button class="goal-mini-btn" onclick="topUpGoalManual('${safeId}')">+ Nabung</button>
               <div style="display:flex;gap:5px">
-                <button class="goal-mini-btn" onclick='toggleGoalForm(${JSON.stringify({ id: g.id, name: g.name, target: g.target, initial: g.initial, monthly: g.monthly, keywords: g.keywords || "" }).replace(/'/g, "&#39;")})'>✎ Edit</button>
-                <button class="goal-mini-btn" onclick="deleteGoalWallet('${g.id}')" style="color:#B91C1C">Hapus</button>
+                <button class="goal-mini-btn" onclick="editGoalById('${safeId}')">✎ Edit</button>
+                <button class="goal-mini-btn" onclick="deleteGoalWallet('${safeId}')" style="color:#B91C1C">Hapus</button>
               </div>
             </div>
           </div>
@@ -2428,6 +2519,18 @@
       const raw = Array.isArray(payload) ? payload : (payload.transactions || []);
       recurringBills = Array.isArray(payload) ? [] : (payload.bills || []);
 
+      // Sinkronkan Goal Wallet dari Cloud jika tersedia di Google Sheets
+      if (!Array.isArray(payload) && Array.isArray(payload.goals)) {
+        if (payload.goals.length > 0) {
+          goalWallets = payload.goals;
+          localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalWallets));
+          updateGoalSyncBadge("ok", "☁ Sinkron Sheets ✓");
+        } else if (goalWallets.length > 0) {
+          // Migrasi otomatis data Goal lama di localStorage ke Google Sheets
+          persistGoalWallets();
+        }
+      }
+
       allTransactions = raw.map(row => {
         const tanggal = String(row["Tanggal"] || "").trim().slice(0, 10);
         const tipe = String(row["Tipe"] || "").trim();
@@ -2517,8 +2620,8 @@
       const cats = [...new Set(rows.map(r => r.kategori))].sort();
       const mets = [...new Set(rows.map(r => r.metode))].sort();
 
-      catSel.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
-      metSel.innerHTML = `<option value="ALL">Semua Bank</option>` + mets.map(m => `<option value="${m}">${m}</option>`).join("");
+      catSel.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      metSel.innerHTML = `<option value="ALL">Semua Bank</option>` + mets.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
 
       if (cats.includes(pCat)) catSel.value = pCat;
       if (mets.includes(pMet)) metSel.value = pMet;
@@ -2635,9 +2738,9 @@
         }
 
         return `
-          <div class="cat-bd-row" onclick="filterByCategory('${cat}')">
+          <div class="cat-bd-row" onclick="filterByCategory('${escapeHtml(cat)}')">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#3B0764">
-              <span>${cat}${momHtml}</span>
+              <span>${escapeHtml(cat)}${momHtml}</span>
               <span class="num">${formatShortRp(val)} (${pct}%)</span>
             </div>
             <div class="cat-bd-bar-bg">
@@ -2760,7 +2863,7 @@
                 <div class="bill-left">
                   <div class="bill-mini-ico">${getBillIconSvg(b.name)}</div>
                   <div style="min-width:0">
-                    <div style="font-weight:700;color:#181A17">${b.name}</div>
+                    <div style="font-weight:700;color:#181A17">${escapeHtml(b.name)}</div>
                     <div class="num" style="font-size:11px;color:#57534E">${rightInfo}</div>
                   </div>
                 </div>
@@ -2779,8 +2882,8 @@
         if (isEditingCaps) {
           capsBox.innerHTML = Object.entries(CATEGORY_CAPS).map(([cat, cap]) => `
             <div class="cap-edit-row">
-              <span>${cat}</span>
-              <input type="number" class="cap-edit-input" data-cat="${cat}" value="${cap}" step="50000" min="50000" />
+              <span>${escapeHtml(cat)}</span>
+              <input type="number" class="cap-edit-input" data-cat="${escapeHtml(cat)}" value="${cap}" step="50000" min="50000" />
             </div>
           `).join("") + `<div style="font-size:10.5px;color:#581C87;margin-top:4px">Klik <strong>✓ Simpan</strong> di kanan atas kartu untuk menerapkan pagu baru.</div>`;
         } else {
@@ -2794,9 +2897,9 @@
             const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
 
             return `
-              <div class="cap-row" onclick="filterByCategory('${cat}')">
+              <div class="cap-row" onclick="filterByCategory('${escapeHtml(cat)}')">
                 <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
-                  <span>${cat}</span>
+                  <span>${escapeHtml(cat)}</span>
                   <span class="num">${formatShortRp(spent)} / ${formatShortRp(cap)} (${pct}%)</span>
                 </div>
                 <div class="bar-bg">
@@ -3236,16 +3339,16 @@
       const stackedSegments = sortedChannels.map(([chan, val]) => {
         const pct = (val / grandOut) * 100;
         const col = CHANNEL_COLORS[chan] || "#64748B";
-        return `<div style="width:${pct.toFixed(1)}%;background:${col};height:100%" title="${chan}: ${pct.toFixed(1)}%"></div>`;
+        return `<div style="width:${pct.toFixed(1)}%;background:${col};height:100%" title="${escapeHtml(chan)}: ${pct.toFixed(1)}%"></div>`;
       }).join("");
 
       const channelCards = sortedChannels.map(([chan, val]) => {
         const pct = Math.round((val / grandOut) * 100);
         const col = CHANNEL_COLORS[chan] || "#64748B";
         return `
-          <div class="channel-pill-card" onclick="filterByChannel('${chan}')">
+          <div class="channel-pill-card" onclick="filterByChannel('${escapeHtml(chan)}')">
             <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700">
-              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:4px"></i>${chan}</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:4px"></i>${escapeHtml(chan)}</span>
               <span class="num" style="color:${col}">${pct}%</span>
             </div>
             <div class="num" style="font-size:11.5px;font-weight:700;margin-top:2px;color:#181A17">${formatShortRp(val)}</div>
@@ -3254,12 +3357,12 @@
       }).join("");
 
       const bankSummaryStr = sortedBanks
-        .map(([bank, val]) => `${bank} ${Math.round((val / grandOut) * 100)}% (${formatShortRp(val)})`)
+        .map(([bank, val]) => `${escapeHtml(bank)} ${Math.round((val / grandOut) * 100)}% (${formatShortRp(val)})`)
         .join(" • ");
 
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#134237">
-          <span>Dominan: ${sortedChannels[0][0]} (${Math.round((sortedChannels[0][1] / grandOut) * 100)}%)</span>
+          <span>Dominan: ${escapeHtml(sortedChannels[0][0])} (${Math.round((sortedChannels[0][1] / grandOut) * 100)}%)</span>
           <span class="num">Total: ${formatShortRp(grandOut)}</span>
         </div>
         <div class="stacked-bar">${stackedSegments}</div>
@@ -3620,18 +3723,21 @@
         const tagBg = isInc ? "#E2F6EA" : (isInv ? "#DBEAFE" : "#F3F4EF");
         const tagFg = isInc ? "#15803D" : (isInv ? "#1D4ED8" : "#3D423A");
         const vis = getCategoryVisual(r.kategori, r.tipe);
-        const cleanTitle = formatDisplayTitle(r.catatan, true);
+        const cleanTitle = escapeHtml(formatDisplayTitle(r.catatan, true));
+        const safeCat = escapeHtml(r.kategori);
+        const safeMet = escapeHtml(r.metode);
+        const safeKanal = escapeHtml(r.kanal);
         const kanalHtml = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase())
-          ? `<span class="cat-tag" style="margin-left:6px;font-size:10px">${r.kanal}</span>` : "";
+          ? `<span class="cat-tag" style="margin-left:6px;font-size:10px">${safeKanal}</span>` : "";
 
         return `
           <tr>
-            <td class="num" style="color:var(--muted);white-space:nowrap">${r.tanggal}</td>
-            <td style="white-space:nowrap"><span class="cat-tag" style="background:${tagBg};color:${tagFg}">${r.kategori}</span></td>
+            <td class="num" style="color:var(--muted);white-space:nowrap">${escapeHtml(r.tanggal)}</td>
+            <td style="white-space:nowrap"><span class="cat-tag" style="background:${tagBg};color:${tagFg}">${safeCat}</span></td>
             <td style="font-weight:600">
               <span class="tx-cat-avatar-sm" style="background:${vis.bg};color:${vis.fg}">${vis.svg}</span>${cleanTitle}
             </td>
-            <td style="color:#575D53;white-space:nowrap">${r.metode}${kanalHtml}</td>
+            <td style="color:#575D53;white-space:nowrap">${safeMet}${kanalHtml}</td>
             <td class="num" style="text-align:right;font-weight:700;color:${amtCol};white-space:nowrap">${isInc ? "+" : "-"}${formatRp(r.nominal)}</td>
           </tr>
         `;
@@ -3652,8 +3758,11 @@
         const tagBg = isInc ? "#E2F6EA" : (isInv ? "#DBEAFE" : "#FFFFFF");
         const tagFg = isInc ? "#15803D" : (isInv ? "#1D4ED8" : "#3D423A");
         const vis = getCategoryVisual(r.kategori, r.tipe);
-        const cleanTitle = formatDisplayTitle(r.catatan, true);
-        const kanalLabel = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase()) ? ` • ${r.kanal}` : "";
+        const cleanTitle = escapeHtml(formatDisplayTitle(r.catatan, true));
+        const safeCat = escapeHtml(r.kategori);
+        const safeMet = escapeHtml(r.metode);
+        const safeKanal = escapeHtml(r.kanal);
+        const kanalLabel = (r.kanal !== "Lainnya" && r.kanal.toLowerCase() !== r.metode.toLowerCase()) ? ` • ${safeKanal}` : "";
 
         let groupHeaderHtml = "";
         if (sortVal === "DATE_DESC" && r.tanggal !== lastRenderedDate) {
@@ -3680,8 +3789,8 @@
                 <div class="num" style="font-size:13.5px;font-weight:700;color:${amtCol};white-space:nowrap">${isInc ? "+" : "-"}${formatRp(r.nominal)}</div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-                <span class="cat-tag" style="background:${tagBg};color:${tagFg};font-size:10.5px">${r.kategori}</span>
-                <span class="num" style="font-size:11px;color:var(--muted)">${r.tanggal} • ${r.metode}${kanalLabel}</span>
+                <span class="cat-tag" style="background:${tagBg};color:${tagFg};font-size:10.5px">${safeCat}</span>
+                <span class="num" style="font-size:11px;color:var(--muted)">${escapeHtml(r.tanggal)} • ${safeMet}${kanalLabel}</span>
               </div>
             </div>
           </div>
