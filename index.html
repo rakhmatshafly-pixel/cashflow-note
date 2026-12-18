@@ -35,7 +35,14 @@
       --ink: #181A17;
       --muted: #7C8278;
     }
-   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-outer);
@@ -924,7 +931,7 @@
     .sync-pill.err { background: var(--red-pill-bg); color: var(--red-pill-fg); }
 
     /* Smart Insight / Anomali Banner */
-   .insight-banner {
+    .insight-banner {
       background: #FFF7ED;
       border: 1px solid #FDBA74;
       color: #9A3412;
@@ -975,6 +982,132 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    /* ============================================================
+       MOBILE UI/UX POLISH & FIX BACKGROUND TERPOTONG (MATCHED)
+       ============================================================ */
+    @media (max-width: 767px) {
+      html, body {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
+        background: var(--bg-canvas);
+      }
+
+      .app-frame {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .content-pad {
+        width: 100%;
+        padding: 12px 12px 24px;
+        gap: 14px;
+      }
+
+      /* Pastikan semua card & blok tidak tembus kanan */
+      .card,
+      .hero-pace-box,
+      .chart-box,
+      .sched-block,
+      .kpi-grid,
+      .mid-grid,
+      #scheduleSection,
+      #perfSection,
+      #historySection {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      /* Rapikan alignment kanan pada Hero Pace di layar sempit */
+      .hero-pace-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .hero-pace-top > div:last-child {
+        text-align: left !important;
+      }
+      .hero-pace-meta {
+        font-size: 10.5px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      /* Banner Lonjakan di dalam kotak Pagu */
+      #anomalyBanner,
+      .insight-banner {
+        background: #FFFFFF;
+        border: 1px solid #FDBA74;
+        border-left: 4px solid #F97316;
+        color: #9A3412;
+        box-shadow: 0 2px 6px rgba(249, 115, 22, 0.08);
+        margin-bottom: 12px;
+      }
+
+      /* Ruang napas di bawah progress bar Pagu */
+      .cap-meta-row {
+        margin-top: 5px;
+        font-size: 10.5px;
+        line-height: 1.3;
+      }
+
+      /* Area Grafik agar tidak memicu horizontal overflow halaman */
+      .chart-box {
+        overflow-x: hidden;
+      }
+      #burningRateSvg,
+      #monthlyBarSvg {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+      }
+
+      /* Heatmap 3 bulan agar tetap muat di layar 360px-390px */
+      .heatmap-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .heatmap-months-grid {
+        min-width: 290px;
+        gap: 8px;
+      }
+
+      /* Chip Filter Riwayat Transaksi bisa di-scroll ke samping */
+      .chip-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .chip-row::-webkit-scrollbar {
+        display: none;
+      }
+      .chip {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      /* Area sentuh tombol ramah jempol */
+      .mini-edit-btn,
+      .step-btn,
+      .pill-select {
+        min-height: 36px;
+      }
+    }
+
+    /* Class helper untuk toggle filter dropdown di Riwayat */
+    .filters-collapsed {
+      display: none !important;
     }
   </style>
 </head>
@@ -1027,7 +1160,6 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">
-             
               Dashboard
               <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
             </h1>
@@ -1225,13 +1357,13 @@
               </div>
 
               <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
-             <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
-             <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
-           </div>
-           <div class="sched-block sched-pink" style="display:block">
-             <div id="anomalyBanner" class="insight-banner hidden" style="margin-bottom:10px"></div>
-             <div id="budgetCapsContainer"></div>
-           </div>
+                <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
+                <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
+              </div>
+              <div class="sched-block sched-pink" style="display:block">
+                <div id="anomalyBanner" class="insight-banner hidden" style="margin-bottom:10px"></div>
+                <div id="budgetCapsContainer"></div>
+              </div>
             </div>
 
             <div id="historicalCatBlock" class="hidden">
@@ -1252,7 +1384,7 @@
             </div>
             <div class="sched-block" style="background:var(--bg-subtle);border:1px solid var(--border);display:block;margin-bottom:0">
               <div id="topSpendsContainer"></div>
-          </div>
+            </div>
           </div>
         </section>
 
@@ -1809,8 +1941,8 @@
           const val = Math.max(50000, Number(inp.value) || DEFAULT_CAPS[cat]);
           CATEGORY_CAPS[cat] = val;
         });
-          localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
-        syncCapsToGoogleSheets(CATEGORY_CAPS); // <-- TAMBAHKAN BARIS INI
+        localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
+        syncCapsToGoogleSheets(CATEGORY_CAPS);
         isEditingCaps = false;
         document.getElementById("editCapsBtn").textContent = "✎ Atur Pagu";
         applyFilters();
@@ -2633,7 +2765,6 @@
         CATEGORY_CAPS = { ...DEFAULT_CAPS, ...payload.caps };
         localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
       }
-      
 
       allTransactions = raw.map(row => {
         const tanggal = String(row["Tanggal"] || "").trim().slice(0, 10);
@@ -3959,7 +4090,6 @@
       const daysInMonth = new Date(ay, am, 0).getDate();
       const cutoffDay = mode === "CURRENT" ? Math.max(1, now.getDate()) : daysInMonth;
 
-      // Hitung pengeluaran saat ini per kategori (variabel & non-invest)
       const curCat = {};
       periodRows.forEach(r => {
         if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
@@ -3967,7 +4097,6 @@
         }
       });
 
-      // Rata-rata 3 bulan sebelumnya (disesuaikan porsi hari berjalan agar fair)
       const prevMonths = [];
       for (let i = 1; i <= 3; i++) {
         const d = new Date(ay, am - 1 - i, 1);
@@ -3991,7 +4120,6 @@
         return;
       }
 
-      // Cari 1 kategori dengan lonjakan paling signifikan (>= 30% & selisih >= Rp 150rb)
       const paceFactor = mode === "CURRENT" ? (cutoffDay / daysInMonth) : 1;
       let topAlert = null;
 
