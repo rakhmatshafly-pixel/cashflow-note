@@ -1010,7 +1010,6 @@
         gap: 14px;
       }
 
-      /* Pastikan semua card & blok tidak tembus kanan */
       .card,
       .hero-pace-box,
       .chart-box,
@@ -1025,7 +1024,6 @@
         min-width: 0;
       }
 
-      /* Rapikan alignment kanan pada Hero Pace di layar sempit */
       .hero-pace-top {
         flex-direction: column;
         align-items: flex-start;
@@ -1040,7 +1038,6 @@
         flex-wrap: wrap;
       }
 
-      /* Banner Lonjakan di dalam kotak Pagu */
       #anomalyBanner,
       .insight-banner {
         background: #FFFFFF;
@@ -1051,14 +1048,12 @@
         margin-bottom: 12px;
       }
 
-      /* Ruang napas di bawah progress bar Pagu */
       .cap-meta-row {
         margin-top: 5px;
         font-size: 10.5px;
         line-height: 1.3;
       }
 
-      /* Area Grafik agar tidak memicu horizontal overflow halaman */
       .chart-box {
         overflow-x: hidden;
       }
@@ -1069,7 +1064,6 @@
         overflow: hidden;
       }
 
-      /* Heatmap 3 bulan agar tetap muat di layar 360px-390px */
       .heatmap-wrap {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -1080,7 +1074,6 @@
         gap: 8px;
       }
 
-      /* Chip Filter Riwayat Transaksi bisa di-scroll ke samping */
       .chip-row {
         flex-wrap: nowrap;
         overflow-x: auto;
@@ -1097,7 +1090,6 @@
         white-space: nowrap;
       }
 
-      /* Area sentuh tombol ramah jempol */
       .mini-edit-btn,
       .step-btn,
       .pill-select {
@@ -1105,9 +1097,89 @@
       }
     }
 
-    /* Class helper untuk toggle filter dropdown di Riwayat */
     .filters-collapsed {
       display: none !important;
+    }
+
+    /* ============================================================
+       SMART ANALYTICS PACK (FITUR 2 - 6)
+       ============================================================ */
+    .narrative-card {
+      background: linear-gradient(135deg, #F0FDF4 0%, #F7F8F4 100%);
+      border: 1px solid #BBF7D0;
+      border-left: 4px solid var(--forest);
+      border-radius: 13px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1F2937;
+    }
+    .narrative-card strong { color: var(--forest); }
+
+    .nws-bar {
+      display: flex;
+      width: 100%;
+      height: 11px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: #E2E6DE;
+      margin: 8px 0 10px;
+      gap: 2px;
+    }
+    .nws-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 639px) {
+      .nws-grid { grid-template-columns: 1fr; }
+    }
+    .nws-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .runway-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .runway-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid #93C5FD;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .runway-input-wrap input {
+      border: 0;
+      outline: 0;
+      width: 110px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+    }
+    .spike-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: #9A3412;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -1211,6 +1283,8 @@
 
           <!-- Hero Pace Bar Keseluruhan -->
           <div id="heroPaceBox" class="hero-pace-box">
+            <!-- FITUR 6: MOM NARRATIVE SUMMARY -->
+            <div id="momNarrativeBox" class="narrative-card hidden"></div>
             <div class="hero-pace-top">
               <div>
                 <div id="heroPaceTitle" style="font-size:11.5px;font-weight:600;color:var(--muted)">Sisa Operasional Bebas (Setelah Cadangan Tagihan)</div>
@@ -1277,7 +1351,7 @@
         <!-- MIDDLE 2-COLUMN SECTION -->
         <section class="mid-grid">
 
-          <!-- LEFT: DEVIASI POSISI HARI INI + BURNING RATE + 3-MONTH HEATMAP + 6-MONTH BAR CHART -->
+          <!-- LEFT: DEVIASI POSISI HARI INI + BURNING RATE + 3-MONTH HEATMAP + 6-MONTH BAR CHART + 50/30/20 + RUNWAY -->
           <div id="perfSection" class="card">
             <div class="card-head" style="margin-bottom:6px">
               <div>
@@ -1322,6 +1396,8 @@
                   </div>
                 </div>
                 <div id="spendingHeatmapContainer"></div>
+                <!-- FITUR 4: WEEKEND SPIKE & HARI PALING BOROS -->
+                <div id="weekendSpikeBox" class="spike-box hidden"></div>
               </div>
 
               <!-- 3. GRAFIK BATANG 6 BULAN TERAKHIR -->
@@ -1331,6 +1407,16 @@
                   <span style="font-size:11px;color:var(--muted)">Nominal &amp; % dr pemasukan</span>
                 </div>
                 <div id="monthlyBarSvg" style="width:100%;height:152px"></div>
+              </div>
+
+              <!-- FITUR 2 & 3: 50/30/20 NEEDS-WANTS-SAVINGS + RUNWAY DANA DARURAT -->
+              <div class="chart-box" style="margin-top:12px">
+                <div class="chart-box-head">
+                  <span class="chart-box-title">Porsi 50/30/20 (Needs / Wants / Savings)</span>
+                  <span style="font-size:11px;color:var(--muted)">Target: 50% • 30% • 20%</span>
+                </div>
+                <div id="nwsContainer"></div>
+                <div id="runwayContainer"></div>
               </div>
             </div>
           </div>
@@ -1357,7 +1443,7 @@
               </div>
 
               <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
-                <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
+                <span>Pagu Kategori Kritis (Prediksi Akhir Bulan)</span>
                 <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
               </div>
               <div class="sched-block sched-pink" style="display:block">
@@ -1497,7 +1583,6 @@
               <button onclick="closeGoalForm()" style="background:none;border:0;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">✕ Tutup</button>
             </div>
 
-            <!-- Tombol Cepat Isi Rekomendasi Setoran -->
             <div id="goalRecQuickChips" class="goal-rec-chips"></div>
 
             <div class="goal-form-grid">
@@ -1527,7 +1612,6 @@
               </div>
             </div>
 
-            <!-- Hasil Live Kalkulator Kelayakan -->
             <div id="goalCalcPreview" class="goal-calc-preview"></div>
 
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
@@ -1536,7 +1620,6 @@
             </div>
           </div>
 
-          <!-- Daftar Kartu Goal Wallet -->
           <div id="goalCardsContainer" class="goal-cards-grid"></div>
         </section>
 
@@ -1576,12 +1659,25 @@
     const CAPS_STORAGE_KEY = "cashflow_custom_caps_v1";
     const CHARTS_COLLAPSE_KEY = "cashflow_mob_charts_collapsed";
     const GOALS_STORAGE_KEY = "cashflow_goal_wallets_v1";
+    const EMERGENCY_FUND_KEY = "cashflow_emergency_fund_v1";
 
     const DEFAULT_CAPS = {
       "Kopi & Jajan": 1000000,
       "Makanan Utama": 1000000,
       "Hiburan & Liburan": 1000000
     };
+
+    const NEEDS_CATEGORIES = new Set([
+      "Cicilan & KPR",
+      "Tagihan & Utilitas",
+      "Zakat & Donasi",
+      "Makanan Utama",
+      "Belanja Bulanan",
+      "Belanja & Dapur",
+      "Transportasi",
+      "Kesehatan & Olahraga",
+      "Kesehatan"
+    ]);
 
     function loadCategoryCaps() {
       try {
@@ -1597,6 +1693,16 @@
         if (Array.isArray(saved)) return saved;
       } catch (e) {}
       return [];
+    }
+
+    function getEmergencyFund() {
+      return Math.max(0, Number(localStorage.getItem(EMERGENCY_FUND_KEY)) || 0);
+    }
+
+    function saveEmergencyFund(val) {
+      const clean = Math.max(0, Number(val) || 0);
+      localStorage.setItem(EMERGENCY_FUND_KEY, String(clean));
+      renderRunwayBox();
     }
 
     let CATEGORY_CAPS = loadCategoryCaps();
@@ -1888,7 +1994,6 @@
       applyFilters();
     }
 
-    /* Month Stepper Controls */
     function stepMonth(delta) {
       const sel = document.getElementById("monthFilter");
       const nextIdx = sel.selectedIndex + delta;
@@ -1908,7 +2013,6 @@
       nextBtn.disabled = sel.selectedIndex <= 0;
     }
 
-    /* What-If Simulator Controls */
     function toggleWhatIf() {
       const panel = document.getElementById("whatIfPanel");
       const btn = document.getElementById("toggleWhatIfBtn");
@@ -1932,7 +2036,6 @@
       applyFilters();
     }
 
-    /* Custom Pagu Editor */
     function toggleEditCaps() {
       if (isEditingCaps) {
         const inputs = document.querySelectorAll(".cap-edit-input");
@@ -2923,6 +3026,12 @@
       const _dim = new Date(Number(_anchor.slice(0,4)), Number(_anchor.slice(5,7)), 0).getDate();
       renderZeroSpendBadge(_anchor, mode === "CURRENT" ? Math.min(_dim, _now.getDate()) : _dim);
 
+      // FITUR 2 - 6
+      renderNeedsWantsSavings(periodRows);
+      renderRunwayBox();
+      renderWeekendSpikeBreakdown(periodRows);
+      renderMomNarrative(periodRows, selectedMonth, mode);
+
       filteredTransactions = periodRows.filter(t => {
         if (activeChip === "INCOME" && t.tipe !== "Pemasukan") return false;
         if (activeChip === "FIXED" && !(t.tipe === "Pengeluaran" && FIXED_CATEGORIES.has(t.kategori))) return false;
@@ -3136,6 +3245,11 @@
             const pct = Math.min(100, Math.round(ratio * 100));
             const barCol = ratio >= 1 ? "#DC2626" : (pct > timePacePct + 10 ? "#D97706" : "#134237");
 
+            // FITUR 5: SMART CATEGORY FORECASTING
+            const projectedCat = Math.round((spent / Math.max(1, dayOfMonth)) * daysInMonth);
+            const projWarn = projectedCat > cap;
+            const projHtml = `<span style="color:${projWarn ? "#B91C1C" : "#15803D"};font-weight:700">Est. akhir: ${formatShortRp(projectedCat)}${projWarn ? " !" : ""}</span>`;
+
             return `
               <div class="cap-row" onclick="filterByCategory('${cat}')">
                 <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
@@ -3147,7 +3261,7 @@
                   <div class="pace-marker" style="left:${timePacePct}%" title="Posisi hari berjalan: ${timePacePct}%"></div>
                 </div>
                 <div class="cap-meta-row num">
-                  <span>Posisi hari: ${timePacePct}%</span>
+                  <span>${projHtml}</span>
                   <span>${sisa > 0 ? `Jatah: ${formatShortRp(sisa / remDays)}/hr` : "Pagu Habis"}</span>
                 </div>
               </div>
@@ -4050,29 +4164,6 @@
       URL.revokeObjectURL(url);
     }
 
-    document.addEventListener("keydown", (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (activeAppTab !== "dashboard") switchAppTab("dashboard", "topSection");
-        document.getElementById("searchInput").focus();
-      }
-    });
-
-    document.getElementById("monthFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("categoryFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("methodFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("channelFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("sortFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("searchInput").addEventListener("input", () => { showAllRows = false; applyFilters(); });
-    document.getElementById("whatIfInput").addEventListener("input", (e) => {
-      whatIfAmount = Math.max(0, Number(e.target.value) || 0);
-      applyFilters();
-    });
-
-    syncMobileChartsUI();
-    updateSyncLabels();
-    loadData();
-
     /* ============================================================
        ANALITIK PINTAR: ANOMALI, TOP 5 PENGELUARAN & ZERO-SPEND
        ============================================================ */
@@ -4226,6 +4317,261 @@
       `;
       container.appendChild(div);
     }
+
+    /* ============================================================
+       SMART ANALYTICS PACK (FITUR 2, 3, 4, 6)
+       ============================================================ */
+    function renderNeedsWantsSavings(periodRows) {
+      const box = document.getElementById("nwsContainer");
+      if (!box) return;
+
+      let totalIn = 0, needs = 0, wants = 0, savings = 0;
+      periodRows.forEach(r => {
+        if (r.tipe === "Pemasukan") {
+          totalIn += r.nominal;
+        } else if (r.tipe === "Pengeluaran") {
+          if (r.kategori === "Tabungan & Investasi") {
+            savings += r.nominal;
+          } else if (NEEDS_CATEGORIES.has(r.kategori)) {
+            needs += r.nominal;
+          } else {
+            wants += r.nominal;
+          }
+        }
+      });
+
+      const base = totalIn > 0 ? totalIn : Math.max(1, needs + wants + savings);
+      const pNeeds = Math.round((needs / base) * 100);
+      const pWants = Math.round((wants / base) * 100);
+      const pSave = Math.round((savings / base) * 100);
+
+      if (needs + wants + savings === 0) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--muted)">Belum ada data transaksi pada periode ini.</div>`;
+        return;
+      }
+
+      const colNeeds = pNeeds > 55 ? "#D97706" : "#134237";
+      const colWants = pWants > 35 ? "#DC2626" : "#FF784E";
+      const colSave = pSave >= 20 ? "#16A34A" : "#2563EB";
+
+      box.innerHTML = `
+        <div class="nws-bar">
+          <div style="width:${Math.min(100, pNeeds)}%;background:${colNeeds};height:100%" title="Needs: ${pNeeds}%"></div>
+          <div style="width:${Math.min(100, pWants)}%;background:${colWants};height:100%" title="Wants: ${pWants}%"></div>
+          <div style="width:${Math.min(100, pSave)}%;background:${colSave};height:100%" title="Savings: ${pSave}%"></div>
+        </div>
+        <div class="nws-grid num">
+          <div class="nws-pill">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:${colNeeds}">
+              <span>Needs (Ideal ≤50%)</span><span>${pNeeds}%</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:800;margin-top:2px">${formatShortRp(needs)}</div>
+            <div style="font-size:10px;color:var(--muted)">Wajib, makan, transport, tagihan</div>
+          </div>
+          <div class="nws-pill">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:${colWants}">
+              <span>Wants (Ideal ≤30%)</span><span>${pWants}%</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:800;margin-top:2px">${formatShortRp(wants)}</div>
+            <div style="font-size:10px;color:var(--muted)">Jajan, kopi, hiburan, lain-lain</div>
+          </div>
+          <div class="nws-pill">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:${colSave}">
+              <span>Savings (Ideal ≥20%)</span><span>${pSave}%</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:800;margin-top:2px">${formatShortRp(savings)}</div>
+            <div style="font-size:10px;color:var(--muted)">Tabungan &amp; investasi</div>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:6px">
+          *Persentase dihitung terhadap <strong>${totalIn > 0 ? "pemasukan periode ini" : "total arus keluar"}</strong>.
+        </div>
+      `;
+    }
+
+    function renderRunwayBox() {
+      const box = document.getElementById("runwayContainer");
+      if (!box) return;
+
+      const efVal = getEmergencyFund();
+      const monthOut = {};
+      allTransactions.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && r.tanggal.length >= 7) {
+          const ym = r.tanggal.slice(0, 7);
+          monthOut[ym] = (monthOut[ym] || 0) + r.nominal;
+        }
+      });
+      const curYM = getCurrentYM();
+      const closedKeys = Object.keys(monthOut).sort().filter(k => k < curYM).slice(-6);
+      const sampleKeys = closedKeys.length > 0 ? closedKeys : Object.keys(monthOut).sort().slice(-6);
+      const avgMonthlyBurn = sampleKeys.length > 0
+        ? sampleKeys.reduce((s, k) => s + monthOut[k], 0) / sampleKeys.length
+        : 0;
+
+      const runwayMonths = (efVal > 0 && avgMonthlyBurn > 0) ? (efVal / avgMonthlyBurn) : 0;
+      let statusBadge = `<span class="delta-pill delta-neutral">Isi saldo</span>`;
+      if (efVal > 0 && avgMonthlyBurn > 0) {
+        if (runwayMonths >= 6) statusBadge = `<span class="delta-pill delta-up">${runwayMonths.toFixed(1)} bln • Aman ✓</span>`;
+        else if (runwayMonths >= 3) statusBadge = `<span class="delta-pill delta-warn">${runwayMonths.toFixed(1)} bln • Cukup</span>`;
+        else statusBadge = `<span class="delta-pill delta-down">${runwayMonths.toFixed(1)} bln • Tipis !</span>`;
+      }
+
+      box.innerHTML = `
+        <div class="runway-box">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:#1E3A8A">🛡 Runway Dana Darurat (Lokal)</div>
+            <div class="num" style="font-size:11px;color:#3B82F6;margin-top:2px">
+              Acuan biaya hidup: <strong>${formatShortRp(avgMonthlyBurn)}/bln</strong> (${sampleKeys.length || 0} bln)
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="runway-input-wrap">
+              <span style="font-size:11.5px;font-weight:700;color:#1D4ED8">Rp</span>
+              <input type="number" id="efInput" value="${efVal || ""}" placeholder="50000000" min="0" step="500000"
+                onchange="saveEmergencyFund(this.value)" onblur="saveEmergencyFund(this.value)" />
+            </div>
+            ${statusBadge}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeekendSpikeBreakdown(periodRows) {
+      const box = document.getElementById("weekendSpikeBox");
+      if (!box) return;
+
+      const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const byDow = Array.from({ length: 7 }, (_, i) => ({ name: dayNames[i], total: 0, days: new Set() }));
+
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi") {
+          if (!excludeFixed || !FIXED_CATEGORIES.has(r.kategori)) {
+            const [y, m, d] = r.tanggal.split("-").map(Number);
+            const dow = new Date(y, m - 1, d).getDay();
+            byDow[dow].total += r.nominal;
+            byDow[dow].days.add(r.tanggal);
+          }
+        }
+      });
+
+      const active = byDow
+        .filter(x => x.days.size > 0 && x.total > 0)
+        .map(x => ({ ...x, avg: x.total / x.days.size }))
+        .sort((a, b) => b.avg - a.avg);
+
+      if (active.length < 2) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const topDay = active[0];
+      const lowDay = active[active.length - 1];
+      const isWeekendTop = topDay.name === "Sabtu" || topDay.name === "Minggu";
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>${isWeekendTop ? "🔥 Weekend Spike Terdeteksi:" : "📅 Hari Paling Boros:"}</strong>
+        Rata-rata pengeluaran tertinggi jatuh pada hari <strong>${topDay.name}</strong>
+        (<strong>${formatShortRp(topDay.avg)}/hr</strong>, total ${formatShortRp(topDay.total)}),
+        sedangkan paling hemat di hari <strong>${lowDay.name}</strong> (${formatShortRp(lowDay.avg)}/hr).
+      `;
+    }
+
+    function renderMomNarrative(periodRows, selectedMonth, mode) {
+      const box = document.getElementById("momNarrativeBox");
+      if (!box) return;
+
+      if (mode !== "CURRENT") {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const now = new Date();
+      const [ay, am] = selectedMonth.split("-").map(Number);
+      const daysInMonth = new Date(ay, am, 0).getDate();
+      const dayOfMonth = Math.max(1, now.getDate());
+      const prevYM = getPrevYM(selectedMonth);
+
+      const curCat = {};
+      let curVarOut = 0;
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          curVarOut += r.nominal;
+          curCat[r.kategori] = (curCat[r.kategori] || 0) + r.nominal;
+        }
+      });
+
+      if (!prevYM) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const prevDaysInMonth = new Date(Number(prevYM.slice(0, 4)), Number(prevYM.slice(5, 7)), 0).getDate();
+      const prevCutoff = Math.min(dayOfMonth, prevDaysInMonth);
+      let prevVarOut = 0;
+      const prevCat = {};
+
+      allTransactions.forEach(r => {
+        if (!r.tanggal.startsWith(prevYM)) return;
+        const d = Number(r.tanggal.slice(8, 10));
+        if (d <= prevCutoff && r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          prevVarOut += r.nominal;
+          prevCat[r.kategori] = (prevCat[r.kategori] || 0) + r.nominal;
+        }
+      });
+
+      if (prevVarOut <= 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const diff = curVarOut - prevVarOut;
+      const pct = Math.round((Math.abs(diff) / prevVarOut) * 100);
+      const trendWord = diff <= 0 ? "lebih hemat" : "lebih tinggi";
+
+      let topDriver = null;
+      Object.keys({ ...curCat, ...prevCat }).forEach(cat => {
+        const dVal = (curCat[cat] || 0) - (prevCat[cat] || 0);
+        if (!topDriver || Math.abs(dVal) > Math.abs(topDriver.diff)) {
+          topDriver = { cat, diff: dVal };
+        }
+      });
+
+      const projVarEnd = (curVarOut / dayOfMonth) * daysInMonth;
+      const driverTxt = topDriver && Math.abs(topDriver.diff) >= 50000
+        ? ` Kontributor terbesar adalah <strong>${topDriver.cat}</strong> (${topDriver.diff > 0 ? "+" : "-"}${formatShortRp(Math.abs(topDriver.diff))}).`
+        : "";
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>Ringkasan vs ${formatMonthNameID(prevYM)} (tgl 1–${prevCutoff}):</strong>
+        Belanja harian bulan ini <strong>${pct}% ${trendWord}</strong> (${diff > 0 ? "+" : "-"}${formatShortRp(Math.abs(diff))}).${driverTxt}
+        Jika laju ini bertahan, proyeksi belanja variabel akhir bulan sekitar <strong>${formatShortRp(projVarEnd)}</strong>.
+      `;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (activeAppTab !== "dashboard") switchAppTab("dashboard", "topSection");
+        document.getElementById("searchInput").focus();
+      }
+    });
+
+    document.getElementById("monthFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("categoryFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("methodFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("channelFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("sortFilter").addEventListener("change", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("searchInput").addEventListener("input", () => { showAllRows = false; applyFilters(); });
+    document.getElementById("whatIfInput").addEventListener("input", (e) => {
+      whatIfAmount = Math.max(0, Number(e.target.value) || 0);
+      applyFilters();
+    });
+
+    syncMobileChartsUI();
+    updateSyncLabels();
+    loadData();
   </script>
 </body>
 </html>
