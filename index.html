@@ -924,19 +924,19 @@
     .sync-pill.err { background: var(--red-pill-bg); color: var(--red-pill-fg); }
 
     /* Smart Insight / Anomali Banner */
-    .insight-banner {
+   .insight-banner {
       background: #FFF7ED;
       border: 1px solid #FDBA74;
       color: #9A3412;
-      border-radius: 13px;
-      padding: 10px 14px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 11.5px;
       font-weight: 600;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .insight-chip-btn {
       background: #FFFFFF;
@@ -1022,9 +1022,6 @@
            TAB 1: DASHBOARD ARUS KAS HARIAN & BULANAN
            ============================================================ -->
       <div id="dashboardTabView" class="tab-view">
-        
- <!-- SMART INSIGHT / DETEKSI ANOMALI -->
-        <div id="anomalyBanner" class="insight-banner hidden"></div>
         
         <!-- HEADER ROW WITH MONTH STEPPER (< >) -->
         <div class="page-header">
@@ -1228,12 +1225,13 @@
               </div>
 
               <div id="capsGroupLabel" class="sched-group-lbl" style="margin-top:10px">
-                <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
-                <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
-              </div>
-              <div class="sched-block sched-pink" style="display:block">
-                <div id="budgetCapsContainer"></div>
-              </div>
+             <span>Pagu Kategori Kritis (Penanda Laju Hari)</span>
+             <button id="editCapsBtn" class="mini-edit-btn" onclick="toggleEditCaps()">✎ Atur Pagu</button>
+           </div>
+           <div class="sched-block sched-pink" style="display:block">
+             <div id="anomalyBanner" class="insight-banner hidden" style="margin-bottom:10px"></div>
+             <div id="budgetCapsContainer"></div>
+           </div>
             </div>
 
             <div id="historicalCatBlock" class="hidden">
