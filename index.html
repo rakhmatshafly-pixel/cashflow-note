@@ -35,7 +35,7 @@
       --ink: #181A17;
       --muted: #7C8278;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-outer);
@@ -1022,13 +1022,15 @@
            TAB 1: DASHBOARD ARUS KAS HARIAN & BULANAN
            ============================================================ -->
       <div id="dashboardTabView" class="tab-view">
-
+        
+ <!-- SMART INSIGHT / DETEKSI ANOMALI -->
+        <div id="anomalyBanner" class="insight-banner hidden"></div>
+        
         <!-- HEADER ROW WITH MONTH STEPPER (< >) -->
         <div class="page-header">
           <div>
             <h1 class="page-title">
-              <!-- SMART INSIGHT / DETEKSI ANOMALI -->
-        <div id="anomalyBanner" class="insight-banner hidden"></div>
+             
               Dashboard
               <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
             </h1>
@@ -1245,15 +1247,15 @@
             <div class="sched-block sched-mint" style="display:block;margin-bottom:0">
               <div id="paymentChannelContainer"></div>
             </div>
-          </div>
-          
-<div class="sched-group-lbl" style="margin-top:12px">
+            
+            <div class="sched-group-lbl" style="margin-top:12px">
               <span>Top 5 Pengeluaran Terbesar</span>
               <span style="font-size:10.5px;color:var(--muted)">Non-tetap &amp; non-invest</span>
             </div>
             <div class="sched-block" style="background:var(--bg-subtle);border:1px solid var(--border);display:block;margin-bottom:0">
               <div id="topSpendsContainer"></div>
-            </div>
+          </div>
+          </div>
         </section>
 
         <!-- BOTTOM: TRANSACTION HISTORY -->
@@ -2760,6 +2762,7 @@
       renderTopSpends(periodRows);
       renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
       renderSpendingHeatmap(periodRows, selectedMonth, mode);
+      renderEmitlyBarChart(selectedMonth);
       const _now = new Date();
       const _anchor = mode === "ALL" ? getCurrentYM() : selectedMonth;
       const _dim = new Date(Number(_anchor.slice(0,4)), Number(_anchor.slice(5,7)), 0).getDate();
