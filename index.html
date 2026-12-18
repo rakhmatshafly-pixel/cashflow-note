@@ -1809,7 +1809,8 @@
           const val = Math.max(50000, Number(inp.value) || DEFAULT_CAPS[cat]);
           CATEGORY_CAPS[cat] = val;
         });
-        localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
+          localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
+        syncCapsToGoogleSheets(CATEGORY_CAPS); // <-- TAMBAHKAN BARIS INI
         isEditingCaps = false;
         document.getElementById("editCapsBtn").textContent = "✎ Atur Pagu";
         applyFilters();
@@ -1819,7 +1820,31 @@
         applyFilters();
       }
     }
+    
+    async function syncCapsToGoogleSheets(updatedCaps) {
+      const mini = document.getElementById("syncMiniLabel");
+      const mob = document.getElementById("mobSyncChip");
+      if (mini) mini.textContent = "Menyimpan Pagu ke Sheets...";
+      if (mob) mob.textContent = "↻ Menyimpan Pagu...";
 
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SYNC_CAPS",
+            caps: updatedCaps
+          })
+        });
+        localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
+        updateSyncLabels();
+      } catch (err) {
+        if (mini) mini.textContent = "Tersimpan lokal (offline)";
+        if (mob) mob.textContent = "● Tersimpan lokal";
+      }
+    }
+    
     /* ============================================================
        GOAL WALLET, KALKULATOR 2-ARAH & 2-WAY SYNC GOOGLE SHEETS
        ============================================================ */
@@ -2603,11 +2628,12 @@
     function hydrateData(payload) {
       const raw = Array.isArray(payload) ? payload : (payload.transactions || []);
       recurringBills = Array.isArray(payload) ? [] : (payload.bills || []);
-
-      if (!Array.isArray(payload) && Array.isArray(payload.goals)) {
-        goalWallets = payload.goals;
-        localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goalWallets));
+      
+      if (!Array.isArray(payload) && payload.caps && typeof payload.caps === "object") {
+        CATEGORY_CAPS = { ...DEFAULT_CAPS, ...payload.caps };
+        localStorage.setItem(CAPS_STORAGE_KEY, JSON.stringify(CATEGORY_CAPS));
       }
+      
 
       allTransactions = raw.map(row => {
         const tanggal = String(row["Tanggal"] || "").trim().slice(0, 10);
