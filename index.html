@@ -922,6 +922,60 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .sync-pill.err { background: var(--red-pill-bg); color: var(--red-pill-fg); }
+
+    /* Smart Insight / Anomali Banner */
+    .insight-banner {
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insight-chip-btn {
+      background: #FFFFFF;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .insight-chip-btn:hover { background: #FFEDD5; }
+
+    /* Top 5 Pengeluaran Terbesar */
+    .top-spend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(24, 26, 23, 0.12);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .top-spend-row:first-child { padding-top: 0; }
+    .top-spend-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .top-rank-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--forest);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -973,6 +1027,8 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">
+              <!-- SMART INSIGHT / DETEKSI ANOMALI -->
+        <div id="anomalyBanner" class="insight-banner hidden"></div>
               Dashboard
               <span id="viewModeBadge" class="mode-badge mode-live">● Bulan Ini</span>
             </h1>
@@ -1190,7 +1246,14 @@
               <div id="paymentChannelContainer"></div>
             </div>
           </div>
-
+          
+<div class="sched-group-lbl" style="margin-top:12px">
+              <span>Top 5 Pengeluaran Terbesar</span>
+              <span style="font-size:10.5px;color:var(--muted)">Non-tetap &amp; non-invest</span>
+            </div>
+            <div class="sched-block" style="background:var(--bg-subtle);border:1px solid var(--border);display:block;margin-bottom:0">
+              <div id="topSpendsContainer"></div>
+            </div>
         </section>
 
         <!-- BOTTOM: TRANSACTION HISTORY -->
@@ -2692,11 +2755,15 @@
       document.getElementById("resetFilterBtn").classList.toggle("hidden", !hasFilter);
 
       const analytics = updateKPIsAndSchedule(periodRows, selectedMonth, mode);
+      renderAnomalyInsight(periodRows, selectedMonth, mode);
       renderPaymentChannels(periodRows, mode);
+      renderTopSpends(periodRows);
       renderBurningRateChart(periodRows, selectedMonth, mode, analytics);
       renderSpendingHeatmap(periodRows, selectedMonth, mode);
-      renderEmitlyBarChart(selectedMonth);
-      renderGoalWallets();
+      const _now = new Date();
+      const _anchor = mode === "ALL" ? getCurrentYM() : selectedMonth;
+      const _dim = new Date(Number(_anchor.slice(0,4)), Number(_anchor.slice(5,7)), 0).getDate();
+      renderZeroSpendBadge(_anchor, mode === "CURRENT" ? Math.min(_dim, _now.getDate()) : _dim);
 
       filteredTransactions = periodRows.filter(t => {
         if (activeChip === "INCOME" && t.tipe !== "Pemasukan") return false;
@@ -3847,6 +3914,163 @@
     syncMobileChartsUI();
     updateSyncLabels();
     loadData();
+
+    /* ============================================================
+       ANALITIK PINTAR: ANOMALI, TOP 5 PENGELUARAN & ZERO-SPEND
+       ============================================================ */
+    function renderAnomalyInsight(periodRows, selectedMonth, mode) {
+      const banner = document.getElementById("anomalyBanner");
+      if (!banner) return;
+      if (mode === "ALL") {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const now = new Date();
+      const anchorYM = selectedMonth;
+      const [ay, am] = anchorYM.split("-").map(Number);
+      const daysInMonth = new Date(ay, am, 0).getDate();
+      const cutoffDay = mode === "CURRENT" ? Math.max(1, now.getDate()) : daysInMonth;
+
+      // Hitung pengeluaran saat ini per kategori (variabel & non-invest)
+      const curCat = {};
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          curCat[r.kategori] = (curCat[r.kategori] || 0) + r.nominal;
+        }
+      });
+
+      // Rata-rata 3 bulan sebelumnya (disesuaikan porsi hari berjalan agar fair)
+      const prevMonths = [];
+      for (let i = 1; i <= 3; i++) {
+        const d = new Date(ay, am - 1 - i, 1);
+        prevMonths.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+      }
+
+      const histCatSum = {};
+      const activePrevMonths = new Set();
+      allTransactions.forEach(r => {
+        if (r.tanggal.length < 7) return;
+        const ym = r.tanggal.slice(0, 7);
+        if (prevMonths.includes(ym) && r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          activePrevMonths.add(ym);
+          histCatSum[r.kategori] = (histCatSum[r.kategori] || 0) + r.nominal;
+        }
+      });
+
+      const nHist = activePrevMonths.size;
+      if (nHist === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      // Cari 1 kategori dengan lonjakan paling signifikan (>= 30% & selisih >= Rp 150rb)
+      const paceFactor = mode === "CURRENT" ? (cutoffDay / daysInMonth) : 1;
+      let topAlert = null;
+
+      Object.entries(curCat).forEach(([cat, curVal]) => {
+        const avgMonthly = (histCatSum[cat] || 0) / nHist;
+        if (avgMonthly <= 0) return;
+        const expectedByNow = avgMonthly * paceFactor;
+        const diff = curVal - expectedByNow;
+        const ratio = curVal / expectedByNow;
+
+        if (ratio >= 1.3 && diff >= 150000) {
+          if (!topAlert || diff > topAlert.diff) {
+            topAlert = { cat, curVal, expectedByNow, ratio, diff };
+          }
+        }
+      });
+
+      if (!topAlert) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const mult = topAlert.ratio.toFixed(1).replace(".", ",");
+      banner.classList.remove("hidden");
+      banner.innerHTML = `
+        <div>
+          ⚠️ <strong>Lonjakan ${topAlert.cat}:</strong> Sudah <strong>${formatShortRp(topAlert.curVal)}</strong>
+          (${mult}× laju rata-rata ${nHist} bln terakhir di tanggal ini, +${formatShortRp(topAlert.diff)}).
+        </div>
+        <button class="insight-chip-btn" onclick="filterByCategory('${topAlert.cat}')">Cek Rincian →</button>
+      `;
+    }
+
+    function renderTopSpends(periodRows) {
+      const box = document.getElementById("topSpendsContainer");
+      if (!box) return;
+
+      const map = {};
+      periodRows.forEach(r => {
+        if (r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          const key = formatDisplayTitle(r.catatan, true);
+          if (!map[key]) map[key] = { name: key, total: 0, count: 0, cat: r.kategori };
+          map[key].total += r.nominal;
+          map[key].count += 1;
+        }
+      });
+
+      const top5 = Object.values(map)
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 5);
+
+      if (top5.length === 0) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--muted)">Belum ada pengeluaran variabel pada periode ini.</div>`;
+        return;
+      }
+
+      box.innerHTML = top5.map((item, idx) => `
+        <div class="top-spend-row" onclick="document.getElementById('searchInput').value='${item.name.replace(/'/g, "")}';applyFilters();document.getElementById('historySection').scrollIntoView({behavior:'smooth'})">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <span class="top-rank-badge">${idx + 1}</span>
+            <div style="min-width:0">
+              <div style="font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+              <div style="font-size:10.5px;color:var(--muted)">${item.cat} • ${item.count}× transaksi</div>
+            </div>
+          </div>
+          <div class="num" style="font-weight:700;color:var(--ink);white-space:nowrap">${formatShortRp(item.total)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderZeroSpendBadge(anchorYM, cutoffDay) {
+      const container = document.getElementById("spendingHeatmapContainer");
+      if (!container) return;
+
+      const spendDates = new Set();
+      allTransactions.forEach(r => {
+        if (r.tanggal.startsWith(anchorYM) && r.tipe === "Pengeluaran" && r.kategori !== "Tabungan & Investasi" && !FIXED_CATEGORIES.has(r.kategori)) {
+          spendDates.add(Number(r.tanggal.slice(8, 10)));
+        }
+      });
+
+      let zeroDays = 0;
+      let curStreak = 0;
+      let bestStreak = 0;
+      for (let d = 1; d <= cutoffDay; d++) {
+        if (!spendDates.has(d)) {
+          zeroDays += 1;
+          curStreak += 1;
+          if (curStreak > bestStreak) bestStreak = curStreak;
+        } else {
+          curStreak = 0;
+        }
+      }
+
+      const old = document.getElementById("zeroSpendRow");
+      if (old) old.remove();
+
+      const div = document.createElement("div");
+      div.id = "zeroSpendRow";
+      div.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:7px 10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;font-size:11px;font-weight:700;color:#065F46;";
+      div.innerHTML = `
+        <span>🌿 Zero-Spend Days: ${zeroDays} hari</span>
+        <span class="num">Rekor streak hemat: ${bestStreak} hari berturut-turut</span>
+      `;
+      container.appendChild(div);
+    }
   </script>
 </body>
 </html>
